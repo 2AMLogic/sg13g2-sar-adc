@@ -1,0 +1,460 @@
+#!/usr/bin/env python3
+"""Reproducible arithmetic behind spec/target-spec.md and DR-0001.
+
+Every derived number quoted in the target spec (LSB, noise budget, kT/C floor,
+CDAC mismatch 3-sigma statistics, switching energy, FoM, timing and jitter
+budgets, area estimate) is printed by this file. Standard library only;
+deterministic (fixed seed). Run from the repository root:
+
+    python3 spec/dr-0001-support/calc.py
+
+PDK constants quoted here are read from IHP-Open-PDK v0.3.0
+(ihp-sg13g2), libs.tech/ngspice/models:
+  capacitors_mod.lib            cap_carea = 1.5 fF/um^2 (cornerCAP.lib cap_typ),
+                                CJSW = 40 aF/um (perimeter), series R = 55 mOhm
+  capacitors_mod_mismatch.lib   scale = 1 + (agauss(1, 0.01, sigma) - 1)
+                                             / sqrt(l*w*1e12)
+                                -> sigma(dC/C) = A_C / sqrt(A[um^2]),
+                                   A_C = 1.0 %-um
+"""
+
+from __future__ import annotations
+
+import math
+import random
+import statistics
+
+N_BITS = 10
+CODES = 1 << N_BITS
+VDD = 1.20
+VDD_LO, VDD_HI = 1.08, 1.32
+VREF = VDD  # VREFP - VREFN, nominal, ratiometric to VDD
+LSB = 2 * VREF / CODES  # differential LSB
+K_B = 1.380649e-23
+T_HOT = 125 + 273.15
+
+CAP_AREA_DENSITY_FF_PER_UM2 = 1.5
+CAP_PERIMETER_FF_PER_UM = 0.04  # CJSW = 40 aF/um
+A_C_PDK_PERCENT_UM = 1.0  # PDK model constant
+A_C_PLAN_PERCENT_UM = 2.0  # 2x derated planning constant
+PLATE_SIDE_UM = 3.0
+UNITS_PER_SIDE = 1 << (N_BITS - 1)
+F_S = 10e6
+F_S_STRETCH = 25e6
+CLOCK_MULTIPLE = 16
+P_TARGET = 1.2e-3
+P_STRETCH = 0.6e-3
+FOM_TARGET_FJ = 250.0
+ENOB_TARGET = 9.0
+ENOB_STRETCH = 9.4
+SNDR_TARGET_DB = 56.0
+AREA_TARGET_MM2 = 0.08
+AREA_STRETCH_MM2 = 0.045
+DNL_TARGET = 0.75
+INL_TARGET = 1.0
+DNL_MISMATCH_SHARE = 0.50
+INL_MISMATCH_SHARE = 0.70
+COMP_DECISION_NS_50MV = 0.85  # sg13g2-comparator, worst of 45 PVT points
+COMP_DECISION_NS_01MV = 1.66
+MC_SAMPLES = 20000
+MC_SEED = 20261215
+
+IDEAL_T = [k - CODES // 2 for k in range(1, CODES)]  # ideal transition levels, LSB
+MEAN_T = statistics.fmean(IDEAL_T)
+SS_T = sum((t - MEAN_T) ** 2 for t in IDEAL_T)
+
+
+def enob_to_sndr_db(enob: float) -> float:
+    return 6.02 * enob + 1.76
+
+
+def sndr_db_to_enob(db: float) -> float:
+    return (db - 1.76) / 6.02
+
+
+def cap_ff(side_um_value: float) -> float:
+    return (
+        CAP_AREA_DENSITY_FF_PER_UM2 * side_um_value**2
+        + 4 * CAP_PERIMETER_FF_PER_UM * side_um_value
+    )
+
+
+def h(title: str) -> None:
+    print(f"\n== {title}")
+
+
+def noise_budget() -> dict:
+    snr_ideal = enob_to_sndr_db(N_BITS)
+    out = {"snr_ideal_db": snr_ideal}
+    for name, sndr in (
+        ("target", SNDR_TARGET_DB),
+        ("target_enob", enob_to_sndr_db(ENOB_TARGET)),
+        ("stretch", enob_to_sndr_db(ENOB_STRETCH)),
+    ):
+        ratio = 10 ** ((snr_ideal - sndr) / 10) - 1
+        sigma_total_lsb = math.sqrt(ratio) / math.sqrt(12)
+        share_lsb = sigma_total_lsb / math.sqrt(3)
+        out[name] = {
+            "sndr_db": sndr,
+            "enob": sndr_db_to_enob(sndr),
+            "power_ratio": ratio,
+            "sigma_total_lsb": sigma_total_lsb,
+            "share_lsb": share_lsb,
+            "share_v": share_lsb * LSB,
+        }
+    return out
+
+
+def ktc_floor(share_v: float) -> float:
+    """Minimum per-side array capacitance (F) for differential kT/C noise <= share_v rms at 125 C."""
+    return 2 * K_B * T_HOT / share_v**2
+
+
+def mcs_nodes() -> list[tuple[int, int, int]]:
+    """(parent, block, sign) per transition level, parents first: the MCS differential search tree.
+
+    Level m is reached through signs s_1..s_m: e(T) = sum_i s_i * w_i * eps_i, w_i = 2^(9-i).
+    The root (midscale, free first comparison) has parent -1.
+    """
+    nodes = [(-1, 0, 0)]
+    frontier = [0]
+    for i in range(N_BITS - 1):
+        nxt = []
+        for p in frontier:
+            for s in (1, -1):
+                nxt.append(len(nodes))
+                nodes.append((p, i, s))
+        frontier = nxt
+    return nodes
+
+
+def mcs_ideal_levels(nodes: list[tuple[int, int, int]]) -> list[int]:
+    ideal = [0] * len(nodes)
+    for k in range(1, len(nodes)):
+        parent, block, sign = nodes[k]
+        ideal[k] = ideal[parent] + sign * (1 << (N_BITS - 2 - block))
+    return ideal
+
+
+def mcs_level_order(nodes: list[tuple[int, int, int]]) -> list[int]:
+    """Node indices sorted by ideal transition level, so index k is transition level k+1."""
+    return sorted(range(len(nodes)), key=lambda k: mcs_ideal_levels(nodes)[k])
+
+
+def threshold_errors(
+    scheme: str,
+    nodes: list[tuple[int, int, int]],
+    sig: list[float],
+    rng: random.Random,
+    order: list[int],
+) -> list[float]:
+    """Transition-level errors (LSB) for one Monte Carlo draw of the block errors."""
+    if scheme == "mcs":
+        contrib = [
+            w * rng.gauss(0.0, s)
+            for w, s in zip((1 << (N_BITS - 2 - i) for i in range(N_BITS - 1)), sig)
+        ]
+        e = [0.0] * len(nodes)
+        for k in range(1, len(nodes)):
+            parent, block, sign = nodes[k]
+            e[k] = e[parent] + sign * contrib[block]
+        return [e[k] for k in order]
+    # conventional differential: e_k = D(k) - (k/1024) * S, D(k) = sum_i b_i(k) 2^(10-i) eps_i
+    step = [
+        w * rng.gauss(0.0, s)
+        for w, s in zip((1 << (N_BITS - 1 - i) for i in range(N_BITS)), sig)
+    ]
+    total = sum(step)
+    d = [0.0] * CODES
+    for k in range(1, CODES):
+        low = k & -k
+        d[k] = d[k ^ low] + step[N_BITS - 1 - low.bit_length() + 1]
+    return [d[k] - (k / CODES) * total for k in range(1, CODES)]
+
+
+def mc_linearity(
+    scheme: str,
+    nodes: list[tuple[int, int, int]],
+    weights: list[int],
+    sigma_u: float,
+    samples: int,
+    seed: int,
+) -> dict:
+    """Monte Carlo of transition-level errors for a linear CDAC error model.
+
+    Block i (weight w_i units) has relative error eps_i ~ N(0, (sigma_u/sqrt(w_i))^2); the
+    differential MCS block error averages the two sides, which leaves this sigma unchanged.
+    Returns the per-threshold sigma of DNL/INL and the per-sample max statistics.
+    """
+    order = mcs_level_order(nodes)
+    rng = random.Random(seed)
+    sig = [sigma_u / math.sqrt(w) for w in weights]
+    dnl_s2 = [0.0] * (CODES - 2)
+    inl_s2 = [0.0] * (CODES - 1)
+    max_dnl, max_inl, min_dnl = [], [], []
+    for _ in range(samples):
+        e = threshold_errors(scheme, nodes, sig, rng, order)
+        sum_e = sum(e)
+        mean_e = sum_e / len(e)
+        slope = (sum(t * x for t, x in zip(IDEAL_T, e)) - mean_e * sum_e) / SS_T
+        worst_inl = 0.0
+        for k, x in enumerate(e):
+            v = x - mean_e - slope * (IDEAL_T[k] - MEAN_T)
+            inl_s2[k] += v * v
+            a = abs(v)
+            worst_inl = max(worst_inl, a)
+        worst_dnl = 0.0
+        lo = 0.0
+        for k in range(CODES - 2):
+            d = e[k + 1] - e[k]
+            dnl_s2[k] += d * d
+            a = abs(d)
+            worst_dnl = max(worst_dnl, a)
+            lo = min(lo, d)
+        max_dnl.append(worst_dnl)
+        min_dnl.append(lo)
+        max_inl.append(worst_inl)
+    stats = {}
+    for name, data in (
+        ("max_abs_dnl", max_dnl),
+        ("max_abs_inl", max_inl),
+        ("min_dnl", min_dnl),
+    ):
+        mu = statistics.fmean(data)
+        sd = statistics.stdev(data)
+        stats[name] = {
+            "mean": mu,
+            "sigma": sd,
+            "mean_plus_3sigma": mu + 3 * sd,
+            "p99_73": sorted(data)[int(0.997 * len(data))],
+        }
+    return {
+        "per_threshold": {
+            "dnl_sigma_max_lsb": math.sqrt(max(dnl_s2) / samples),
+            "inl_sigma_max_lsb": math.sqrt(max(inl_s2) / samples),
+        },
+        "per_sample": stats,
+    }
+
+
+def switching_energy_cu_vref2(scheme: str) -> float:
+    n = N_BITS
+    if scheme == "conventional":
+        return sum(2 ** (n + 1 - 2 * i) * (2**i - 1) for i in range(1, n + 1))
+    if scheme == "monotonic":
+        return sum(2 ** (n - 2 - i) for i in range(1, n))
+    if scheme == "mcs":
+        return 0.25 * sum(2 ** (n - 2 * i) * (2**i - 1) for i in range(1, n))
+    raise ValueError(scheme)
+
+
+def main() -> None:
+    h("Scale")
+    print(f"LSB (differential) = 2*VREF/2^N = {LSB * 1e3:.6f} mV at VREF = {VREF} V")
+    print(
+        f"LSB at VDD-10% = {2 * VDD_LO / CODES * 1e3:.6f} mV, at VDD+10% = {2 * VDD_HI / CODES * 1e3:.6f} mV (ratiometric)"
+    )
+
+    h(
+        "Noise budget (equal three-way split: kT/C, comparator, reference+distortion+jitter)"
+    )
+    nb = noise_budget()
+    print(f"ideal SNR = {nb['snr_ideal_db']:.2f} dB")
+    for name in ("target", "target_enob", "stretch"):
+        r = nb[name]
+        print(
+            f"{name:11s} SNDR {r['sndr_db']:.2f} dB (ENOB {r['enob']:.2f} b): non-quant power {r['power_ratio']:.3f}x, "
+            f"sigma_total {r['sigma_total_lsb']:.4f} LSB, per-share {r['share_lsb']:.4f} LSB = {r['share_v'] * 1e3:.4f} mV rms"
+        )
+    share_v = nb["target"]["share_v"]
+    share_v_stretch = nb["stretch"]["share_v"]
+
+    h("Unit capacitor (cap_cmim, square plate)")
+    area_u = PLATE_SIDE_UM**2
+    cu = cap_ff(PLATE_SIDE_UM)
+    sigma_pdk = A_C_PDK_PERCENT_UM / math.sqrt(area_u)
+    sigma_plan = A_C_PLAN_PERCENT_UM / math.sqrt(area_u)
+    print(
+        f"plate {PLATE_SIDE_UM} um x {PLATE_SIDE_UM} um = {area_u:.3f} um^2 -> C_u = {cu:.3f} fF"
+    )
+    print(
+        f"sigma_u = A_C/sqrt(A_u): PDK constant {sigma_pdk:.3f} %, planning constant (2x derated) {sigma_plan:.3f} %"
+    )
+    c_side = UNITS_PER_SIDE * cu * 1e-15
+    print(
+        f"array per side = {UNITS_PER_SIDE} units = {c_side * 1e12:.3f} pF; both sides {2 * c_side * 1e12:.3f} pF"
+    )
+    for label, sv in (("target", share_v), ("stretch", share_v_stretch)):
+        c_min = ktc_floor(sv)
+        print(
+            f"kT/C floor ({label}, 125 C): C_side >= {c_min * 1e15:.3f} fF -> C_u >= {c_min / UNITS_PER_SIDE * 1e15:.4f} fF "
+            f"(array is {c_side / c_min:.0f}x above the floor)"
+        )
+    sigma_ktc = math.sqrt(2 * K_B * T_HOT / c_side)
+    print(
+        f"differential kT/C noise of the array at 125 C: {sigma_ktc * 1e3:.4f} mV rms = {sigma_ktc / LSB:.4f} LSB"
+    )
+
+    h(
+        f"Mismatch analysis (linear CDAC model, Monte Carlo, {MC_SAMPLES} samples, seed {MC_SEED})"
+    )
+    nodes = mcs_nodes()
+    assert len(nodes) == CODES - 1
+    mcs_weights = [1 << (N_BITS - 2 - i) for i in range(N_BITS - 1)]
+    conv_weights = [1 << (N_BITS - 1 - i) for i in range(N_BITS)]
+    print(
+        f"closed form, MCS differential: sigma(DNL)max = sqrt(2^9-1)*sigma_u = {math.sqrt(255):.3f}*sigma_u; "
+        f"sigma(e(T))max = sqrt(511)*sigma_u = {math.sqrt(511):.3f}*sigma_u"
+    )
+    print(
+        f"closed form, conventional: sigma(DNL)max = sqrt(2^N-1)*sigma_u = {math.sqrt(CODES - 1):.3f}*sigma_u (Saberi 2011)"
+    )
+    results = {}
+    for scheme, weights in (("mcs", mcs_weights), ("conventional", conv_weights)):
+        for const_label, const in (
+            ("PDK", A_C_PDK_PERCENT_UM),
+            ("planning", A_C_PLAN_PERCENT_UM),
+        ):
+            su = const / math.sqrt(area_u) / 100
+            r = mc_linearity(scheme, nodes, weights, su, MC_SAMPLES, MC_SEED)
+            results[(scheme, const_label)] = r
+            pt, ps = r["per_threshold"], r["per_sample"]
+            print(
+                f"{scheme:13s} C_u = {cu:.2f} fF, {const_label:8s} A_C = {const:.1f} %-um (sigma_u = {su * 100:.3f} %): "
+                f"3*sigma(DNL) {3 * pt['dnl_sigma_max_lsb']:.3f} LSB, 3*sigma(INL) {3 * pt['inl_sigma_max_lsb']:.3f} LSB; "
+                f"per-sample max|DNL| mu {ps['max_abs_dnl']['mean']:.3f} sigma {ps['max_abs_dnl']['sigma']:.3f} -> mu+3sigma "
+                f"{ps['max_abs_dnl']['mean_plus_3sigma']:.3f} LSB; max|INL| mu {ps['max_abs_inl']['mean']:.3f} sigma "
+                f"{ps['max_abs_inl']['sigma']:.3f} -> mu+3sigma {ps['max_abs_inl']['mean_plus_3sigma']:.3f} LSB; "
+                f"99.73rd pct max|DNL| {ps['max_abs_dnl']['p99_73']:.3f} LSB"
+            )
+
+    h("Mismatch share of the linearity rows at the chosen C_u (MCS)")
+    su = sigma_plan / 100
+    ps = results[("mcs", "planning")]["per_sample"]
+    f_dnl = ps["max_abs_dnl"]["mean_plus_3sigma"] / su
+    f_inl = ps["max_abs_inl"]["mean_plus_3sigma"] / su
+    print(
+        f"max|DNL| mu+3sigma = {f_dnl:.2f} * sigma_u; max|INL| mu+3sigma = {f_inl:.2f} * sigma_u (sigma_u as a fraction)"
+    )
+    systematic_dnl = DNL_TARGET - DNL_MISMATCH_SHARE
+    for label, share, factor in (
+        ("DNL", DNL_MISMATCH_SHARE, f_dnl),
+        ("INL", INL_MISMATCH_SHARE, f_inl),
+    ):
+        sig_max = share / factor
+        a_plan = (A_C_PLAN_PERCENT_UM / (100 * sig_max)) ** 2
+        a_pdk = (A_C_PDK_PERCENT_UM / (100 * sig_max)) ** 2
+        print(
+            f"mismatch share of {label}: {share:.2f} LSB -> sigma_u <= {100 * sig_max:.3f} % -> A_u >= {a_plan:.2f} um^2 (planning), "
+            f"{a_pdk:.2f} um^2 (PDK constant); square plate side >= {math.sqrt(a_plan):.2f} um / {math.sqrt(a_pdk):.2f} um"
+        )
+    f_dnl_997 = ps["max_abs_dnl"]["p99_73"] / su
+    f_inl_997 = ps["max_abs_inl"]["p99_73"] / su
+    print(
+        f"99.73rd percentile: max|DNL| = {f_dnl_997:.2f} * sigma_u; max|INL| = {f_inl_997:.2f} * sigma_u"
+    )
+    for side in (2.0, 2.5, 3.0, 3.5):
+        su_plan = A_C_PLAN_PERCENT_UM / 100 / side
+        su_pdk = A_C_PDK_PERCENT_UM / 100 / side
+        print(
+            f"plate {side:.1f} um ({side * side:.2f} um^2, C_u = {cap_ff(side):.1f} fF, 512 units = {512 * cap_ff(side) / 1000:.2f} pF): "
+            f"planning A_C 99.73rd pct max|DNL| {f_dnl_997 * su_plan:.3f} LSB, max|INL| {f_inl_997 * su_plan:.3f} LSB; "
+            f"PDK A_C 99.73rd pct max|DNL| {f_dnl_997 * su_pdk:.3f} LSB, max|INL| {f_inl_997 * su_pdk:.3f} LSB"
+        )
+    stretch_share = 0.5 - systematic_dnl
+    sig_stretch = 100 * stretch_share / f_dnl
+    print(
+        f"stretch |DNL| < 0.5 LSB with the same {systematic_dnl:.2f} LSB systematic share leaves {stretch_share:.2f} LSB for mismatch -> "
+        f"sigma_u <= {sig_stretch:.3f} % -> A_u >= {(A_C_PLAN_PERCENT_UM / sig_stretch) ** 2:.2f} um^2 (planning), "
+        f"{(A_C_PDK_PERCENT_UM / sig_stretch) ** 2:.2f} um^2 (PDK constant)"
+    )
+
+    h("Switching energy and power (differential closed forms in units of C_u*VREF^2)")
+    e_cu = cu * 1e-15 * VREF**2
+    for scheme in ("conventional", "monotonic", "mcs"):
+        e = switching_energy_cu_vref2(scheme)
+        print(
+            f"{scheme:13s} {e:8.2f} C_u*VREF^2 = {e * e_cu * 1e15:.3f} fJ/conversion -> {e * e_cu * F_S * 1e6:.2f} uW at {F_S / 1e6:.0f} MS/s "
+            f"({e * e_cu * F_S_STRETCH * 1e6:.2f} uW at {F_S_STRETCH / 1e6:.0f} MS/s)"
+        )
+    e_mcs = switching_energy_cu_vref2("mcs") * e_cu
+    print(
+        f"CDAC share of the {P_TARGET * 1e3:.1f} mW target at {F_S / 1e6:.0f} MS/s: {e_mcs * F_S / P_TARGET * 100:.2f} %"
+    )
+
+    h("Walden FoM_W = P / (2^ENOB * f_s)")
+    for label, p, enob, fs in (
+        ("target typ", P_TARGET, ENOB_TARGET, F_S),
+        ("target, ENOB 10", P_TARGET, 10.0, F_S),
+        ("stretch", P_STRETCH, ENOB_TARGET, F_S),
+    ):
+        print(
+            f"{label:17s} P = {p * 1e3:.2f} mW, ENOB {enob:.1f} b, f_s {fs / 1e6:.0f} MS/s -> FoM_W {p / (2**enob * fs) * 1e15:.1f} fJ/conv-step"
+        )
+    print(
+        f"FoM_W {FOM_TARGET_FJ:.0f} fJ at ENOB {ENOB_TARGET} b, {F_S / 1e6:.0f} MS/s <-> P <= {FOM_TARGET_FJ * 1e-15 * 2**ENOB_TARGET * F_S * 1e3:.3f} mW"
+    )
+    print(
+        f"FoM_W {FOM_TARGET_FJ:.0f} fJ at ENOB {N_BITS} b, {F_S / 1e6:.0f} MS/s <-> P <= {FOM_TARGET_FJ * 1e-15 * CODES * F_S * 1e3:.3f} mW"
+    )
+    print(
+        f"Liu 2010 check: 0.826 mW, SNDR 57.0 dB (ENOB {sndr_db_to_enob(57.0):.2f} b), 50 MS/s -> {0.826e-3 / (2 ** sndr_db_to_enob(57.0) * 50e6) * 1e15:.1f} fJ/conv-step (published: 29)"
+    )
+
+    h(
+        "Timing budget (synchronous, M = 16 clocks per conversion: 4 sample + 10 bit trials + 2 output/reset)"
+    )
+    c_block_max = (1 << (N_BITS - 2)) * cu * 1e-15
+    settle_tau = math.log(2 ** (N_BITS + 1))
+    r_in = 100.0
+    r_on = 300.0
+    for label, fs in (("target", F_S), ("stretch", F_S_STRETCH)):
+        t_bit = 1 / (CLOCK_MULTIPLE * fs)
+        t_acq = 4 * t_bit
+        tau_max = 0.5 * t_bit / settle_tau
+        tau_acq = (r_in + r_on) * c_side
+        print(
+            f"{label:8s} f_clk {CLOCK_MULTIPLE * fs / 1e6:.0f} MHz, T_bit {t_bit * 1e9:.3f} ns, acquisition {t_acq * 1e9:.1f} ns"
+        )
+        print(
+            f"         bit trial: settle to 0.5 LSB in half a cycle -> tau <= {tau_max * 1e9:.3f} ns -> R_eff <= {tau_max / c_block_max:.0f} Ohm "
+            f"for the {c_block_max * 1e12:.2f} pF MSB block"
+        )
+        print(
+            f"         acquisition: (R_source + R_on) C_in = {(r_in + r_on) * c_side * 1e9:.2f} ns -> {settle_tau * tau_acq * 1e9:.1f} ns to 0.5 LSB "
+            f"(needs <= {t_acq * 1e9:.1f} ns); with M = 12 the acquisition slot is {t_bit * 1e9:.1f} ns"
+        )
+        print(
+            f"         logic allowance = T_bit - settle - comparator: {t_bit * 1e9 - 0.5 * t_bit * 1e9 - COMP_DECISION_NS_01MV:.2f} ns "
+            f"(comparator {COMP_DECISION_NS_01MV} ns at 0.1 mV overdrive, {COMP_DECISION_NS_50MV} ns at 50 mV)"
+        )
+
+    h(
+        "Clock aperture jitter (equal-share noise budget at f_in = f_s/2, differential sine amplitude VREF)"
+    )
+    for label, sv, fs in (
+        ("target", share_v, F_S),
+        ("stretch", share_v_stretch, F_S_STRETCH),
+    ):
+        t_j = sv * math.sqrt(2) / (2 * math.pi * (fs / 2) * VREF)
+        print(f"{label:8s} sigma_jitter <= {t_j * 1e12:.2f} ps rms")
+
+    h("Area estimate (planning only; not a spec value)")
+    pitch = PLATE_SIDE_UM + 1.6
+    array_um2 = 1.3 * 2 * UNITS_PER_SIDE * pitch**2
+    fixed_um2 = 12000.0
+    core_um2 = array_um2 + fixed_um2
+    print(
+        f"unit pitch {pitch:.1f} um, CDAC incl. dummies ~{array_um2:.0f} um^2, comparator+switches+digital+PDN ~{fixed_um2:.0f} um^2"
+    )
+    print(
+        f"core ~{core_um2 * 1e-6:.4f} mm^2; with guard ring and 30 % halo ~{core_um2 * 1.3 * 1e-6:.4f} mm^2 "
+        f"(target <= {AREA_TARGET_MM2} mm^2, stretch <= {AREA_STRETCH_MM2} mm^2)"
+    )
+    print(
+        f"PDN preset sg13g2 minimum core span: 13.6 + 2*2.2 + 4.0 = {13.6 + 2 * 2.2 + 4.0:.1f} um"
+    )
+
+
+if __name__ == "__main__":
+    main()
