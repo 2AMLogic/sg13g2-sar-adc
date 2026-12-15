@@ -303,7 +303,7 @@ def main() -> None:
     mcs_weights = [1 << (N_BITS - 2 - i) for i in range(N_BITS - 1)]
     conv_weights = [1 << (N_BITS - 1 - i) for i in range(N_BITS)]
     print(
-        f"closed form, MCS differential: sigma(DNL)max = sqrt(2^9-1)*sigma_u = {math.sqrt(255):.3f}*sigma_u; "
+        f"closed form, MCS differential: sigma(DNL)max = sqrt(2^9-1)*sigma_u = {math.sqrt(511):.3f}*sigma_u; "
         f"sigma(e(T))max = sqrt(511)*sigma_u = {math.sqrt(511):.3f}*sigma_u"
     )
     print(

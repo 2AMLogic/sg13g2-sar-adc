@@ -31,7 +31,7 @@ Design stage: spec
      — describing what this repo has produced and recorded evidence for, never
      what it is aiming at. One token; not a range, not a hedge, not prose. -->
 
-**Specification phase: the target specification is ratified; nothing is
+**Specification phase: the target specification is ratified.** Nothing is
 designed yet, nothing has been taped out, and nothing has been measured.
 
 **Not being built yet:**
