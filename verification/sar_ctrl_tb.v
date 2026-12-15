@@ -1,0 +1,69 @@
+`timescale 1ns / 1ps
+//------------------------------------------------------------------------------
+// sar_ctrl_tb: cocotb toplevel for the rtl/sar_ctrl.v regression.
+//
+// Closes the loop around the controller with ideal behavioral blocks so the
+// digital sequence -- sample phase, MSB-first bit cycling, end-of-conversion
+// handshake -- is verified on its own:
+//
+//   vin        input sample as an unsigned 16-bit fixed-point number,
+//              65536 = VREF. cocotb drives this; nothing here needs a real.
+//   S&H        captures `vin` as the sample phase closes (`sample_en`).
+//   CDAC       vn = dac * LSB, the trial word as an analog voltage.
+//   comparator rtl/models/comparator_ideal.v, zero offset.
+//------------------------------------------------------------------------------
+module sar_ctrl_tb (
+    input  wire        clk,
+    input  wire        rst_n,
+    input  wire        start,
+    input  wire        ready,
+    input  wire [15:0] vin,
+    output wire [9:0]  data,
+    output wire        valid,
+    output wire        busy,
+    output wire        sample_en,
+    output wire [9:0]  dac
+);
+
+    localparam integer N   = 10;
+    localparam real    LSB = 1.0 / 1024.0;    // VREF = 1.0 V
+
+    reg [15:0] vin_s = 16'd0;
+
+    always @(posedge clk) begin
+        if (sample_en) begin
+            vin_s <= vin;
+        end
+    end
+
+    real vp, vn;
+
+    always @* begin
+        vp = vin_s / 65536.0;
+        vn = dac * LSB;
+    end
+
+    wire cmp;
+
+    comparator_ideal u_cmp (
+        .vp  (vp),
+        .vn  (vn),
+        .cmp (cmp)
+    );
+
+    sar_ctrl #(
+        .N (N)
+    ) u_dut (
+        .clk       (clk),
+        .rst_n     (rst_n),
+        .start     (start),
+        .ready     (ready),
+        .cmp       (cmp),
+        .dac       (dac),
+        .data      (data),
+        .valid     (valid),
+        .busy      (busy),
+        .sample_en (sample_en)
+    );
+
+endmodule

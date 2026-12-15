@@ -1,0 +1,220 @@
+"""Smoke verification against the installed PDK and tools.
+
+Unlike the rest of ``sim/tests`` these tests need IHP-Open-PDK, ngspice with
+OSDI support, iverilog and cocotb. When one is missing the test *skips* with
+an explicit reason (``environment.py``) so the PDK-free unit suite stays
+green and the skip count says why. Nothing here is evidence about the ADC:
+the numbers only prove the harness-to-PDK wiring and the digital sequence.
+
+Analog (``sim/smoke-pdk`` through the real harness code path):
+
+* the composed deck loads every corner library and OSDI model, the
+  harness-owned ``vdd_val`` reaches the fragment, and the lv MOS device
+  conducts -- a device whose model did not load is silently dropped by
+  ngspice and would leave ``out`` at ``vdd``;
+* the process corners move the operating point through the composed decks;
+* the ``_mismatch`` sections randomize with ``rndseed`` while the plain
+  sections do not, which is the mechanism every capacitor-mismatch Monte
+  Carlo run will rest on;
+* the CLI's ``run`` and ``selftest`` (the corner-switching negative control).
+
+Digital: ``verification/run.py`` -- the cocotb + Icarus regression for
+``rtl/sar_ctrl.v``.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import dataclasses
+import io
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+TESTS_DIR = Path(__file__).resolve().parent
+SIM_DIR = TESTS_DIR.parent
+for entry in (str(SIM_DIR), str(TESTS_DIR)):
+    if entry not in sys.path:
+        sys.path.insert(0, entry)
+
+import environment  # noqa: E402
+from harness import cli, report, runner, testbench, toolchain  # noqa: E402
+from harness.corners import build_grid, resolve_corners, supply_points  # noqa: E402
+from harness.pdk import PdkNotFound  # noqa: E402
+
+SMOKE = SIM_DIR / "smoke-pdk"
+SEEDS = (1, 2)
+
+
+class TestEnvironmentProbes(unittest.TestCase):
+    """Hermetic: which conditions make the analog smoke skip, and with what reason."""
+
+    class FakePdk:
+        def __init__(self, missing=()):
+            self._missing = list(missing)
+
+        def missing_osdi(self):
+            return list(self._missing)
+
+    def _probe(self, *, pdk=None, which="/usr/bin/ngspice", version="ngspice-47 : Circuit"):
+        found = self.FakePdk() if pdk is None else pdk
+
+        def find(sim_dir=None):
+            if found == "missing":
+                raise PdkNotFound("not installed")
+            return found
+
+        with mock.patch.object(environment, "find_pdk", side_effect=find), \
+                mock.patch.object(environment.shutil, "which", return_value=which), \
+                mock.patch.object(runner, "ngspice_version", return_value=version):
+            return environment.analog_environment()
+
+    def test_skip_reasons_are_explicit_strings(self):
+        for reason in (environment.SKIP_PDK, environment.SKIP_NGSPICE, environment.SKIP_OSDI):
+            with self.subTest(reason=reason):
+                self.assertIsInstance(reason, str)
+                self.assertIn("skipped", reason)
+        self.assertIn("skipped", environment.SKIP_NGSPICE_OLD.format(exe="x", version="v", floor=1))
+
+    def test_a_missing_pdk_skips_and_names_the_error(self):
+        pdk, reasons = self._probe(pdk="missing")
+        self.assertIsNone(pdk)
+        self.assertEqual(reasons, [f"{environment.SKIP_PDK} (PdkNotFound)"])
+
+    def test_a_missing_ngspice_skips(self):
+        pdk, reasons = self._probe(which=None)
+        self.assertIsNone(pdk)
+        self.assertEqual(reasons, [environment.SKIP_NGSPICE])
+
+    def test_an_ngspice_below_the_pinned_floor_skips(self):
+        """The floor is read from sim/toolchain.json, never hardcoded here."""
+        pdk, reasons = self._probe(version="ngspice-42 : Circuit level simulation program")
+        self.assertIsNone(pdk)
+        self.assertEqual(len(reasons), 1)
+        self.assertIn("/usr/bin/ngspice", reasons[0])
+        self.assertIn("ngspice-42", reasons[0])
+        self.assertIn(str(toolchain.load_pins(SIM_DIR)["ngspice_min_major"]), reasons[0])
+
+    def test_an_unparseable_ngspice_banner_skips(self):
+        pdk, reasons = self._probe(version="some other spice")
+        self.assertIsNone(pdk)
+        self.assertEqual(len(reasons), 1)
+
+    def test_a_missing_osdi_library_skips_and_names_it(self):
+        pdk, reasons = self._probe(pdk=self.FakePdk(["psp103.osdi", "r3_cmc.osdi"]))
+        self.assertIsNone(pdk)
+        self.assertEqual(reasons, [environment.SKIP_OSDI.format(missing="psp103.osdi, r3_cmc.osdi")])
+
+    def test_everything_present_resolves_the_pdk(self):
+        pdk, reasons = self._probe()
+        self.assertEqual(reasons, [])
+        self.assertIsInstance(pdk, self.FakePdk)
+
+    def test_the_pinned_floor_itself_passes(self):
+        floor = toolchain.load_pins(SIM_DIR)["ngspice_min_major"]
+        pdk, reasons = self._probe(version=f"ngspice-{floor} : Circuit level simulation program")
+        self.assertEqual(reasons, [])
+
+
+class TestAnalogSmoke(unittest.TestCase):
+    def setUp(self):
+        self.pdk, reasons = environment.analog_environment()
+        if reasons:
+            self.skipTest("; ".join(reasons))
+        self.tmp = Path(tempfile.mkdtemp(prefix="smoke-pdk-"))
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self.tb = testbench.load(SMOKE)
+        self.workdirs = 0
+
+    def _point(self, corner):
+        corners = resolve_corners([corner])
+        return build_grid(corners, self.tb.temperatures_c,
+                          supply_points(self.tb.nominal_supply_v, self.tb.supply_tolerance))[0]
+
+    def _run(self, corner, seed=None):
+        self.workdirs += 1
+        workdir = self.tmp / f"{corner}-{seed}"
+        tb = self.tb if seed is None else dataclasses.replace(
+            self.tb, analyses=(f"set rndseed={seed}", "op")
+        )
+        result = runner.run_point(tb, self.pdk, self._point(corner), workdir)
+        self.assertEqual(result.status, "ok", f"{corner} seed={seed}: {result.message}")
+        return result
+
+    def _checks(self, result):
+        summary = report.summarize([result], list(self.tb.measure))
+        return report.evaluate_checks(self.tb.checks, [result], summary)
+
+    def test_composed_deck_loads_every_model_and_the_device_conducts(self):
+        result = self._run("tt")
+        text = result.deck_path.read_text()
+        lib_lines = [line for line in text.splitlines() if line.startswith(".lib ")]
+        self.assertEqual(len(lib_lines), 3)
+        for name in ("cornerMOSlv.lib", "cornerCAP.lib", "cornerRES.lib"):
+            self.assertIn(name, text)
+        for name in self.pdk.osdi:
+            self.assertIn(f"pre_osdi {self.pdk.osdi_dir / name}\n", text)
+        self.assertNotIn("Unknown model type", result.log_path.read_text())
+        self.assertEqual(self._checks(result), [])
+        # A dropped MOS device would leave `out` at vdd; the device is on.
+        self.assertLess(result.measurements["vout"], result.measurements["vdd"] - 0.2)
+
+    def test_process_corners_move_the_operating_point(self):
+        results = {corner: self._run(corner) for corner in ("tt", "ff", "ss")}
+        values = {corner: result.measurements["vout"] for corner, result in results.items()}
+        self.assertEqual(len(set(values.values())), 3, values)
+        for corner, result in results.items():
+            with self.subTest(corner=corner):
+                self.assertEqual(self._checks(result), [])
+
+    def test_mismatch_sections_randomize_with_the_seed(self):
+        for corner in ("tt", "tt_mismatch"):
+            values = {seed: self._run(corner, seed).measurements["vout"] for seed in SEEDS}
+            if resolve_corners([corner])[0].mismatch:
+                self.assertGreater(abs(values[1] - values[2]), 1e-6,
+                                   f"{corner} did not respond to rndseed")
+            else:
+                self.assertEqual(values[1], values[2], f"{corner} must not depend on rndseed")
+
+    def test_cli_run_and_selftest(self):
+        for argv in (["run", str(SMOKE), "--no-write", "--workdir", str(self.tmp / "cli")],
+                     ["selftest", str(SMOKE), "--corners", "tt,ff,ss",
+                      "--workdir", str(self.tmp / "cli")]):
+            with self.subTest(command=argv[0]):
+                out, err = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                    code = cli.main(argv)
+                self.assertEqual(code, 0, f"{argv[0]}:\n{out.getvalue()}\n{err.getvalue()}")
+                self.assertIn("ok", out.getvalue())
+        self.assertTrue((self.tmp / "cli").is_dir())
+
+    def test_smoke_leaves_no_evidence_behind(self):
+        """A smoke is not evidence: nothing is written under the experiment."""
+        for name in (report.RECORDS_DIR, report.EVIDENCE_DIR, report.SNAPSHOT_DIR, "_build",
+                     "_selftest"):
+            self.assertFalse((SMOKE / name).exists(), name)
+        self._run("tt")
+        self.assertFalse((SMOKE / "_build").exists())
+
+
+class TestDigitalSmoke(unittest.TestCase):
+    def setUp(self):
+        reasons = environment.digital_environment()
+        if reasons:
+            self.skipTest("; ".join(reasons))
+        self.tmp = Path(tempfile.mkdtemp(prefix="sar-ctrl-"))
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+
+    def test_cocotb_regression_passes(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = environment.load_verification_runner().run(self.tmp)
+        self.assertEqual(code, 0, out.getvalue())
+        self.assertIn("ok: 6 test(s): 0 failed, 0 errored, 0 skipped", out.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()

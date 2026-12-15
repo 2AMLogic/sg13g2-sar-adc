@@ -27,6 +27,9 @@ re-derive it.
 | `report.py` | Record-id minting (`<YYYYMMDD>-<HHMMSS>-<short-sha>`) and exclusive reservation of the record's `corners/<record-id>/` evidence bundle (raw per-point logs and composed decks, `INCOMPLETE` until the record is written), grid summaries, per-axis sensitivity, spec-check evaluation, and an append-only Markdown writer. |
 | `strict_json.py` | The `object_pairs_hook` both file loaders (`tb.json`, `toolchain.json`) decode through, refusing an object that declares the same key twice — the stdlib decoder would otherwise silently keep only the last value. Fully generic already — no block-specific content. |
 | `cli.py` | `list` / `run` / `selftest` subcommands wiring the above together. |
+| `grade.py` | This block's limits check, shared by the two graders below. A `limits` mapping (`{metric: {"min", "max", "max_abs"}}`), normally loaded from a JSON file, is the only place a threshold lives; an unknown metric, an empty or malformed limit and a non-finite value are refused or failed, never read as a pass. |
+| `dynamic.py` | This block's coherent-sampling FFT grader: SNDR, ENOB, SFDR and THD of an ADC output-code stream, stdlib-only (no numpy), plus the ideal-quantizer fixtures. Modeled on `2AMLogic/sky130-sar-adc`'s `dynamic_enob.py`. |
+| `static.py` | This block's DNL / INL graders from code transition levels or a code-density histogram, against an endpoint or a best-fit reference line, with `quantize` / `ideal_ramp` fixtures for planted defects. |
 
 Every module's docstring opens with a `GENERIC CORE` paragraph (what it is
 safe to use unmodified) and, where one exists, an `EXTENSION POINT`
@@ -70,6 +73,50 @@ This core deliberately does not know:
   block's evidence convention wants a specific layout (a toolchain-drift
   banner, a rendered per-axis sensitivity table, etc.).
 
+## SG13G2 wiring (this block)
+
+What this block layered onto the core for IHP SG13G2 (`sim/pdk.json`,
+`sim/tests/`), all of it exercised without the real PDK by fake installs in
+`sim/tests/test_pdk_wiring.py` and with it by `sim/tests/test_smoke.py`:
+
+- **Corners** (`corners.py`). A corner bundles one `LIB` section per family
+  in `FAMILIES = ("mos", "cap", "res")`: `tt` / `ff` / `ss` / `fs` / `sf` as
+  the classic set plus `cap_ff` / `cap_ss` and `res_ff` / `res_ss` for the
+  passive families a CDAC-heavy block cares about, and a `_mismatch` twin of
+  every one of them (the section that also `include`s the family's
+  `*_mod_mismatch.lib`). `FAMILY_LIB_KEYS` names the `sim/pdk.json` key
+  holding each family's library. `sabotage()` collapses to plain `tt`, which
+  on this PDK also switches mismatch off.
+- **One `.lib` line per family** (`runner.compose_deck`), resolved through
+  `Pdk.lib_for()`; a corner carrying any other number of sections is refused
+  (`runner.corner_sections`) rather than truncated by a `zip`.
+- **OSDI preload.** Every library in `sim/pdk.json`'s `osdi` is loaded with
+  `pre_osdi <absolute path>` as the first lines of the control block. The
+  path is unquoted on purpose: quoted, ngspice treats the quotes as part of
+  the file name and fails to open it. A path containing whitespace cannot be
+  expressed that way and is refused up front.
+- **An ignored model is a failed point** (`runner.run_point`). For a PDK
+  that configures `osdi`, a device whose model type ngspice does not know --
+  printed as `Warning: ... Unknown model type <name> - ignored` -- fails the
+  point, although ngspice exits 0 with a full set of measurements. For a PDK
+  without `osdi` the generic behaviour is unchanged.
+- **`.param` after the libraries.** The harness-owned parameters and the
+  manifest's `params` are emitted after the corner `.lib` lines and before
+  the fragment include. SG13G2's `LIB` sections carry dozens of `.param`
+  lines of their own, and a top-level `.param` block ahead of them did not
+  survive ngspice-46's parse (`2AMLogic/sg13g2-comparator`, issue #8); after
+  them it is known good on ngspice-46 and -47.
+- **Version marker.** `Pdk.version` reads `SOURCES` first and then
+  `.fetched-version`, the release marker of a fetched IHP-Open-PDK checkout
+  (`0.3.0` for the pinned release).
+- **PDK-input preflight** (`cli._pdk_inputs_ok`). `run` and `selftest`
+  refuse, before the toolchain preflight and before any workspace or
+  simulator, when a family's library or a configured OSDI library is missing,
+  naming it.
+- **Limits from config** (`grade.py`). `dynamic.grade` and `static.grade`
+  check a result against a `limits` mapping; no specification value is in
+  code. See `sim/README.md` ("Graders and limits").
+
 ## Result reconciliation
 
 `report.build_record()` requires a nonempty requested grid and exactly one
@@ -97,6 +144,10 @@ stderr and exits 1. A recorded run still writes its error record first.
   symlink resolution) against the cwd at discovery time, so a relative root
   such as `PDK_ROOT=../pdks` keeps working when ngspice runs in its own
   workdir. The `.include`/`.lib` lines in the deck are always absolute.
+  Optional keys for a multi-family or OSDI PDK (this block uses all of them):
+  `cap_lib` and `res_lib` name further per-family corner libraries, and
+  `osdi_dir` + `osdi` name Verilog-A model libraries `compose_deck`
+  `pre_osdi`-loads (see "SG13G2 wiring" below).
 - `sim/pdk.local.json` — optional, git-ignored, same shape, overrides
   `pdk.json` per-machine.
 - `sim/toolchain.json` — optional. `{"pdk_version": "...",

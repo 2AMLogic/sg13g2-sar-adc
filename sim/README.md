@@ -1,3 +1,120 @@
 # sim
 
-Testbenches and PVT corner results (ngspice). harness/ carries the generic sim-harness-core scaffold (see harness/README.md); testbenches and results are empty until there is something to simulate.
+Analog testbenches, the PVT-corner harness and its results (ngspice). Nothing
+here is evidence about the ADC yet: the only experiment is a harness smoke,
+and its numbers say nothing about the specification.
+
+| Path | What it is |
+|---|---|
+| `harness/` | The sim-harness-core scaffold extended for IHP SG13G2 (see [harness/README.md](harness/README.md)). Standard library only. |
+| `pdk.json` | Where the PDK is and which of its files the harness reads: `cornerMOSlv.lib`, `cornerCAP.lib`, `cornerRES.lib` and the OSDI model libraries. |
+| `toolchain.json` | Pinned PDK release and the ngspice / Python floors, checked before any `run`. |
+| `smoke-pdk/` | A one-device testbench that proves the harness-to-PDK wiring. Not a design netlist; never record it. |
+| `tests/` | Hermetic unit tests (`unittest`, also runnable under pytest) plus the PDK- and tool-dependent smoke tests, which skip with an explicit reason when their tools are absent. |
+
+## PDK
+
+The harness looks for the IHP SG13G2 variant directory `ihp-sg13g2` in this
+order: `$SG13G2_PDK_PATH`, then `$PDK_ROOT/ihp-sg13g2` (`$PDK` overrides the
+variant name), then `sim/pdk.local.json` (git-ignored), then the built-in
+search roots (`~/.volare`, `~/.ciel`, `/usr/share/pdk`, `~/share/pdk`, ...).
+
+```sh
+export PDK_ROOT=/path/to/pdk-root      # the directory that contains ihp-sg13g2/
+```
+
+Two things the install must provide beyond the model files:
+
+- **A release marker.** `.fetched-version` (or `SOURCES`) gives the release
+  the toolchain pin (`0.3.0`) is checked against.
+- **OSDI model libraries** under `libs.tech/ngspice/osdi/`: `psp103.osdi`,
+  `psp103_nqs.osdi` and `r3_cmc.osdi`. SG13G2's PSP103 MOS and r3_cmc resistor
+  models are Verilog-A; ngspice loads them with `pre_osdi`, which needs an
+  ngspice built with OSDI support. The distro's ngspice-42 does not load
+  them: it prints `Library ... couldn't be loaded` and exits 1. Build the
+  libraries with `sim/tools/build-osdi.sh` from
+  [2AMLogic/sg13g2-comparator](https://github.com/2AMLogic/sg13g2-comparator)
+  (the same PDK release) if the install lacks them.
+
+## Running it
+
+From `sim/` (or from the root with `PYTHONPATH=sim`):
+
+```sh
+python3 -m harness.cli list
+python3 -m harness.cli run      smoke-pdk --no-write
+python3 -m harness.cli selftest smoke-pdk --corners tt,ff,ss
+```
+
+`run` and `selftest` take `sim/<experiment-slug>/` relative to the current
+directory. Both refuse, before anything is launched, when a corner library or
+an OSDI library the decks need is missing, and when the toolchain has drifted
+from `toolchain.json` (exit 3; `--allow-toolchain-drift` overrides drift only).
+
+A point whose device model ngspice silently dropped (`Unknown model type ...
+- ignored`, which ngspice reports as a warning while still exiting 0) is
+recorded as **failed**, never as a result.
+
+## Tests
+
+One command, no installs, no PDK:
+
+```sh
+python3 -m unittest discover -s sim/tests -p 'test_*.py'
+# or, with pytest installed:
+python3 -m pytest sim/tests
+```
+
+The hermetic tests cover the FFT and DNL/INL graders over synthetic
+waveforms (ideal ones, and planted failures: a stuck bit, clipping, a
+missing code, a bowed transfer characteristic), the config-driven limits
+check, the corner and deck wiring against fake PDK installs, and the digital
+runner's logic with the simulator mocked out.
+
+The smoke tests need the PDK and the tools, and **skip** -- with the reason
+printed -- when one is missing, so a PDK-free job stays green and says why:
+
+| Missing | Skip reason |
+|---|---|
+| PDK | `IHP-Open-PDK variant ihp-sg13g2 is not installed (set PDK_ROOT or SG13G2_PDK_PATH, see sim/README.md); the PDK-dependent test was skipped` |
+| ngspice | `ngspice is not on PATH; the simulator-dependent test was skipped` |
+| ngspice older than the pinned floor | `<exe> is <version>, older than the pinned floor <n> (sim/toolchain.json), and cannot load the PDK's OSDI models; the simulator-dependent test was skipped` |
+| OSDI libraries | `the installed PDK lacks OSDI model libraries (<names>); build them under libs.tech/ngspice/osdi (see sim/README.md); the test was skipped` |
+| iverilog | `iverilog not found on PATH; the cocotb + Icarus regression was skipped` |
+| cocotb | `cocotb is not importable (pip install cocotb); the cocotb + Icarus regression was skipped` |
+
+With everything installed the analog smoke runs `smoke-pdk` through the real
+harness: every corner library and OSDI model loads, the harness-owned
+`vdd_val` reaches the fragment, the MOS device conducts (a dropped device
+would leave the output at the supply), the process corners move the operating
+point, and the `_mismatch` sections respond to `rndseed` while the plain
+sections do not. The digital smoke runs `verification/run.py`.
+
+## Corners and Monte Carlo
+
+A corner is one `LIB` section per device family, in the order MOS, MIM cap,
+resistor: `tt` is `mos_tt` / `cap_typ` / `res_typ`; `ff` and `ss` skew every
+family; `fs` and `sf` skew only the MOS; `cap_ff` / `cap_ss` and `res_ff` /
+`res_ss` skew one passive family. Corner sets: `tt`, `mos` (the default),
+`cap`, `res`.
+
+Every corner has a `_mismatch` twin whose sections also include the PDK's
+per-instance mismatch models (`*_mod_mismatch.lib`), selected by name, e.g.
+`--corners tt_mismatch` or the `mos_mismatch` / `cap_mismatch` / `res_mismatch`
+sets. IHP's instruction in `cornerMOSlv.lib` applies: Monte Carlo runs on the
+typical-mean sections (`tt_mismatch`, `cap_typ_mismatch`, `res_typ_mismatch`),
+never `ss` / `ff` with mismatch. `selftest` sabotages a selection back to
+plain `tt` -- mismatch off -- and fails if the result does not change.
+
+A Monte Carlo runner (seeded draws, recorded seed and count, a mismatch-off
+negative control) is not part of this tree yet; the corners it needs are.
+
+## Graders and limits
+
+`harness/dynamic.py` grades a coherently sampled code stream (SNDR, ENOB,
+SFDR, THD) and `harness/static.py` grades DNL / INL from transition levels or
+a code-density histogram, against an endpoint or a best-fit line. Both are
+pure Python and carry no specification value: a result is checked with
+`grade(result, limits)`, where `limits` comes from a JSON file
+(`harness.grade.load_limits`). Once issue #1 ratifies the bounds, they become
+that file; until then there is no limits file, by design.

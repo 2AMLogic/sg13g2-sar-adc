@@ -1,0 +1,23 @@
+{
+  "_comment": [
+    "Pinned toolchain for this repo's evidence, CHECKED by the harness (`run` /",
+    "`selftest`) after PDK resolution and before any simulator is launched. Drift",
+    "exits 3 with zero simulator calls; --allow-toolchain-drift overrides drift only",
+    "(malformed pins always fail). An absent key means that pin is not checked.",
+    "  pdk_version        EXACT. The IHP-Open-PDK release the evidence was generated",
+    "                     against, read from the install's .fetched-version marker.",
+    "                     The release IS the device models, so a different one yields",
+    "                     numbers no other record is comparable with.",
+    "  ngspice_min_major  floor, not an exact match. SG13G2's PSP103 / r3_cmc models",
+    "                     are Verilog-A loaded with pre_osdi, which needs an ngspice",
+    "                     built with OSDI support; 46 is the oldest major any 2AMLogic",
+    "                     canary has confirmed that on (2AMLogic/sg13g2-comparator),",
+    "                     and this repo's smoke was confirmed on ngspice-47. The floor",
+    "                     is real: the distro's ngspice-42 exits 1 with 'Library",
+    "                     ... couldn't be loaded' on psp103.osdi (checked 2026-12-15).",
+    "  python_min         floor. The harness and its tests are stdlib-only."
+  ],
+  "pdk_version": "0.3.0",
+  "ngspice_min_major": 46,
+  "python_min": "3.10"
+}
