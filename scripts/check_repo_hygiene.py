@@ -10,9 +10,9 @@ Four legs, run over the repository's tracked files (`git ls-files`):
      rewritten on every resync, and their own test fixtures carry the marker
      on purpose.
 
-  2. README status fence. `README.md`'s `## Status` section opens with a
-     fenced two-field block, before any prose, in exactly this form and
-     order:
+  2. Required files. Git must track `LICENSE` and `README.md`. The README's
+     `## Status` section opens with a fenced two-field block, before any prose,
+     in exactly this form and order:
 
          Area (measured, post-layout): <number with units | not yet measured>
          Design stage: <spec | schematic-sim | layout-DRC-LVS-clean |
@@ -36,12 +36,11 @@ Four legs, run over the repository's tracked files (`git ls-files`):
 
   4. Signoff manifest structure. `signoff/block-manifest.json` is well-formed
      input for `klt signoff --manifest`: an object whose `kind` is one of
-     analog/digital/mixed-signal, whose `evidence` is an object and whose
-     optional `partition_boundary` is a valid declaration. This mirrors the
-     grader's own malformed-manifest rules (its exit 1), so CI needs no `klt`
-     install; the grader stays the authority on the verdict, and its exit 3
-     (below T1) is the expected result while the block is unbuilt -- not an
-     error.
+     analog/digital/mixed-signal, whose optional `evidence` is an object and
+     whose optional `partition_boundary` is a valid declaration. The guard
+     also requires a nonblank `block` name for the fleet roll-up. CI checks
+     these fields without installing `klt`. The grader returns exit 1 for
+     malformed input and exit 3 (below T1) for this valid, unbuilt block.
 
 Every problem is reported, then:
 
@@ -153,7 +152,7 @@ def status_fence_problems(text: str) -> list[str]:
 
 
 def manifest_problems(data: object) -> list[str]:
-    """Mirror `klt signoff --manifest`'s malformed-manifest rules (exit 1)."""
+    """Check manifest structure and the block name used by the fleet roll-up."""
     if not isinstance(data, dict):
         return [(f"{MANIFEST}: top level must be a JSON object, "
                  f"got {type(data).__name__}")]
@@ -297,6 +296,9 @@ class Checker:
         if tracked is None:
             return
         self.check_placeholders(tracked)
+        for rel in (README, "LICENSE"):
+            if rel not in tracked:
+                self.fail(f"{rel}: not tracked")
         self.check_status_fence()
         self.check_json_files(tracked)
 

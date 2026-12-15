@@ -18,10 +18,10 @@
 #                   sim/, verification/ and views/ may hold no tests yet,
 #                   which is fine there: nothing collected is not a pass.
 #   Repo hygiene    scripts/check_repo_hygiene.py over the tracked files: no
-#                   unfilled scaffold FILL: placeholder, the README status
-#                   fence (Area / Design stage rung), strict JSON for
-#                   layout/toolchain.json, signoff/*.json and flow/*.json, and
-#                   the klt signoff block manifest's structure.
+#                   unfilled scaffold FILL: placeholder, tracked LICENSE and
+#                   README with its status fence (Area / Design stage rung),
+#                   strict JSON for layout/toolchain.json, signoff/*.json and
+#                   flow/*.json, and the klt signoff block manifest's structure.
 #
 # NOT RUN HERE: `klt signoff --manifest signoff/block-manifest.json` (it needs
 # a pinned klt install this repo has not chosen yet -- see
@@ -41,11 +41,11 @@ on:
   push:
     branches: [main]
 
-# Only the newest commit's verdict matters: a run superseded by a new push to
-# the same pull request, branch or merge-queue entry is cancelled.
+# A new push to a PR cancels its superseded run. On main, an active run
+# finishes while the latest push waits. Each merge-queue entry has its own ref.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read

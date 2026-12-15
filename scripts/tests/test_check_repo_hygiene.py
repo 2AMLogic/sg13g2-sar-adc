@@ -172,6 +172,17 @@ class CleanTree(RepoHygieneTestCase):
         self.assertIn("4 JSON file(s)", report)
 
 
+class RequiredFiles(RepoHygieneTestCase):
+    def test_readme_and_license_must_be_tracked(self):
+        for name in ("README.md", "LICENSE"):
+            with self.subTest(name=name):
+                self.repo.git("rm", "--cached", "--", name)
+                rc, report = self.check()
+                self.repo.git("add", "--", name)
+                self.assertEqual(rc, 1, report)
+                self.assertProblem(report, name, "not tracked")
+
+
 class FillMarkers(RepoHygieneTestCase):
     def test_planted_marker_in_a_tracked_file_fails_and_names_it(self):
         self.repo.write("flow/request-par.json", "{\n" + MARKER + "\n}\n")
