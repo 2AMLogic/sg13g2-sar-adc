@@ -82,6 +82,8 @@ signoff/       T1 signoff block manifest (graded by `klt signoff`)
 sim/           analog testbenches + PVT corner results
 spec/          ratified spec + decision records
 verification/  cocotb testbenches
+WORK_LOG.md    merged PRs and closed issues, newest first (maintained by the Guide role)
+WORK_PLAN.md   backlog snapshot from GitHub label state (maintained by the Guide role)
 ```
 
 ## License
