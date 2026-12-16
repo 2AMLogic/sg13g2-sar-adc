@@ -6,7 +6,9 @@ this file:
     list      discover(sim/) and print every experiment with a testbench
     run       load a testbench, select its corners (--corners if given, else
               the manifest's ``corners``, else corners.DEFAULT_CORNER_SET),
-              resolve the PDK, check toolchain pins, build the PVT grid, run
+              resolve the PDK, check that it can supply every corner library
+              and OSDI library the decks reference, check toolchain pins,
+              build the PVT grid, run
               it, and (unless --no-write) write an append-only Markdown
               record. Selection is validated before anything is written, and
               a recorded run that is a subset of the mandated PVT matrix is
@@ -57,6 +59,7 @@ from pathlib import Path
 from . import HARNESS_VERSION
 from . import toolchain as toolchain_mod
 from .corners import (
+    FAMILIES,
     Corner,
     CornerSelectionError,
     DuplicateArtifactError,
@@ -108,6 +111,36 @@ def _resolve_pdk() -> Pdk | None:
     except (PdkNotFound, PdkConfigError) as exc:
         print(str(exc), file=sys.stderr)
         return None
+
+
+def _pdk_inputs_ok(pdk: Pdk) -> bool:
+    """Is every corner library and OSDI library this run's decks reference present?
+
+    Called after PDK resolution and before the toolchain preflight, any
+    workspace, record or simulator launch, so a missing input costs nothing
+    and is named explicitly -- instead of surfacing as a simulator error, or,
+    for an OSDI library, as a dropped device that fails every point only
+    after the whole grid has run.
+    """
+    problems: list[str] = []
+    for family in FAMILIES:
+        try:
+            lib = pdk.lib_for(family)
+        except PdkConfigError as exc:
+            problems.append(str(exc))
+            continue
+        if not lib.is_file():
+            problems.append(f"{family} corner library {lib} does not exist")
+    for name in pdk.missing_osdi():
+        problems.append(
+            f"OSDI library {pdk.osdi_dir / name} is missing; ngspice would drop "
+            "every device that needs it"
+        )
+    if problems:
+        print("error: the resolved PDK cannot supply this run's decks:\n  - "
+              + "\n  - ".join(problems), file=sys.stderr)
+        return False
+    return True
 
 
 def _select_corners(args: argparse.Namespace, tb) -> list[Corner] | None:
@@ -271,6 +304,8 @@ def cmd_run(args: argparse.Namespace) -> int:
 
     pdk = _resolve_pdk()
     if pdk is None:
+        return 1
+    if not _pdk_inputs_ok(pdk):
         return 1
 
     pre = _toolchain_preflight(pdk, args.allow_toolchain_drift)
@@ -475,6 +510,8 @@ def cmd_selftest(args: argparse.Namespace) -> int:
 
     pdk = _resolve_pdk()
     if pdk is None:
+        return 1
+    if not _pdk_inputs_ok(pdk):
         return 1
 
     # Same pin preflight as `run`, before any workspace or grid launch.

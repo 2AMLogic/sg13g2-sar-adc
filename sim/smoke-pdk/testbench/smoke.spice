@@ -1,0 +1,18 @@
+* Harness smoke fixture: one sg13_lv_nmos with an rhigh pull-up and a MIM cap.
+*
+* Exercises every device family this block's corners bundle (MOS, MIM cap,
+* poly resistor) and the OSDI models they need, so a run proves the composed
+* deck loads all three corner libraries and every pre_osdi'd model -- and
+* that the MOS device really conducts. When a device model fails to load,
+* ngspice drops the device with only a warning and `out` simply floats to
+* vdd, which the manifest's `vout` check refuses.
+*
+* The harness owns models (.lib), .temp, the PVT parameters and the .control
+* block; this fragment supplies only the circuit. {vdd_val} / {vin} are the
+* harness-emitted .param values, so `vdd` measures that they reached the
+* fragment.
+Vdd vdd 0 {vdd_val}
+XRH vdd out 0 rhigh w=0.5e-6 l=5e-6
+XM1 out in 0 0 sg13_lv_nmos w=1u l=0.13u
+XC out 0 cap_cmim l=7u w=7u
+Vin in 0 {vin}

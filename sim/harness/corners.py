@@ -33,6 +33,30 @@ as-is). Two ways to extend:
    to add block-specific corners on top -- see
    ``gf180-sar-adc/sim/harness/corners.py`` for a worked example that adds
    MiM/MOS-cap-dominated corners for a CDAC-heavy block.
+
+ADAPTED FOR IHP SG13G2 (this block; the gf180-sar-adc reference above and
+``2AMLogic/sg13g2-comparator`` on this PDK are the patterns):
+
+- A named corner is a bundle of one ``.LIB`` section per family in
+  :data:`FAMILIES`, and the sections live in *separate* library files:
+  ``mos_*`` in ``cornerMOSlv.lib``, ``cap_*`` in ``cornerCAP.lib`` and
+  ``res_*`` in ``cornerRES.lib`` (:data:`FAMILY_LIB_KEYS` names the
+  ``sim/pdk.json`` key holding each file). The global ``ff`` / ``ss`` corners
+  skew every family together (the PDK calls the passive extremes "best case"
+  ``bcs`` = low C / low sheet, and "worst case" ``wcs`` = high C / high
+  sheet); ``fs`` / ``sf`` and the family-specific ``cap_*`` / ``res_*``
+  corners leave the other families typical.
+- There is no global mismatch switch in SG13G2. Local mismatch is a property
+  of the ``.LIB`` section loaded. Every built-in corner has a
+  ``<name>_mismatch`` twin (:data:`MISMATCH_SUFFIX`) that enables the
+  per-instance models. ``tt_mismatch`` selects ``mos_tt_mismatch``,
+  ``cap_typ_mismatch``, and ``res_typ_mismatch`` for local mismatch at
+  typical process conditions. Process-variation Monte Carlo uses the PDK's
+  separate typical-mean statistical sections: ``mos_tt_stat``,
+  ``cap_typ_stat``, and ``res_typ_stat``. Those sections have no built-in
+  corner selection.
+- ``sabotage`` selects each family's plain typical section, removing
+  corner skew and local mismatch for the negative control.
 """
 
 from __future__ import annotations
@@ -50,8 +74,18 @@ DEFAULT_NOMINAL_SUPPLY_V: float = 1.2
 #: Device families in the order their ``.lib`` sections are included in the
 #: generated deck (see runner.compose_deck). The generic core sweeps only
 #: "mos" by default; a block adds families (and per-corner sections for them)
-#: as it needs them.
-FAMILIES: tuple[str, ...] = ("mos",)
+#: as it needs them. MOS first, then passives -- the PDK's own order.
+FAMILIES: tuple[str, ...] = ("mos", "cap", "res")
+
+#: The ``sim/pdk.json`` key naming the ``.lib`` file that holds each family's
+#: ``.LIB`` sections (resolved by ``pdk.Pdk.lib_for``).
+FAMILY_LIB_KEYS: dict[str, str] = {"mos": "model_lib", "cap": "cap_lib", "res": "res_lib"}
+
+#: Suffix SG13G2 puts on the section that additionally ``.include``s the
+#: family's per-instance local-mismatch model.
+MISMATCH_SUFFIX = "_mismatch"
+
+_MOS, _CAP, _RES = range(len(FAMILIES))
 
 
 @dataclass(frozen=True)
@@ -63,24 +97,68 @@ class Corner:
     sections: tuple[str, ...]
     description: str = ""
 
+    @property
+    def mismatch(self) -> bool:
+        """Do the sections load the per-instance local-mismatch models?"""
+        return all(section.endswith(MISMATCH_SUFFIX) for section in self.sections)
 
-#: The classic five MOS corners. Section names match FAMILIES = ("mos",);
-#: most open PDKs use exactly these strings as their `.lib` section names --
-#: if this PDK's model library uses different ones, edit the tuples below
-#: rather than the surrounding mechanics.
-CORNERS: dict[str, Corner] = {
-    "tt": Corner("tt", ("tt",), "typical NMOS / typical PMOS"),
-    "ff": Corner("ff", ("ff",), "fast NMOS / fast PMOS"),
-    "ss": Corner("ss", ("ss",), "slow NMOS / slow PMOS"),
-    "fs": Corner("fs", ("fs",), "fast NMOS / slow PMOS"),
-    "sf": Corner("sf", ("sf",), "slow NMOS / fast PMOS"),
+
+def _bundle(mos: str, cap: str, res: str) -> tuple[str, ...]:
+    """One ``.LIB`` section per family, in :data:`FAMILIES` order."""
+    return (mos, cap, res)
+
+
+_TYPICAL = _bundle("mos_tt", "cap_typ", "res_typ")
+
+
+def _skew(name: str, overrides: dict[int, str], description: str) -> Corner:
+    """Typical everywhere except the named family indices."""
+    sections = list(_TYPICAL)
+    for index, section in overrides.items():
+        sections[index] = section
+    return Corner(name=name, sections=tuple(sections), description=description)
+
+
+#: Mismatch off. The classic five MOS corners plus the capacitor- and
+#: resistor-dominated corners a CDAC-heavy block needs (the MOS corners leave
+#: the passives typical, so without them the MIM-cap and resistor models
+#: would never be exercised off-typical).
+_BASE_CORNERS: dict[str, Corner] = {
+    "tt": Corner("tt", _TYPICAL, "all families typical"),
+    "ff": Corner("ff", _bundle("mos_ff", "cap_bcs", "res_bcs"),
+                 "all families fast (fast MOS, low C, low sheet)"),
+    "ss": Corner("ss", _bundle("mos_ss", "cap_wcs", "res_wcs"),
+                 "all families slow (slow MOS, high C, high sheet)"),
+    "fs": _skew("fs", {_MOS: "mos_fs"}, "fast NMOS / slow PMOS, passives typical"),
+    "sf": _skew("sf", {_MOS: "mos_sf"}, "slow NMOS / fast PMOS, passives typical"),
+    "cap_ff": _skew("cap_ff", {_CAP: "cap_bcs"}, "MIM caps low (best case), rest typical"),
+    "cap_ss": _skew("cap_ss", {_CAP: "cap_wcs"}, "MIM caps high (worst case), rest typical"),
+    "res_ff": _skew("res_ff", {_RES: "res_bcs"}, "resistors low (best case), rest typical"),
+    "res_ss": _skew("res_ss", {_RES: "res_wcs"}, "resistors high (worst case), rest typical"),
 }
+
+#: Every mismatch-off corner, plus its ``_mismatch`` twin (same process
+#: sections, per-instance mismatch models loaded) for local mismatch studies.
+CORNERS: dict[str, Corner] = dict(_BASE_CORNERS)
+for _name, _corner in _BASE_CORNERS.items():
+    CORNERS[_name + MISMATCH_SUFFIX] = Corner(
+        name=_name + MISMATCH_SUFFIX,
+        sections=tuple(section + MISMATCH_SUFFIX for section in _corner.sections),
+        description=_corner.description + ", mismatch ON",
+    )
 
 CORNER_SETS: dict[str, tuple[str, ...]] = {
     # Minimum bar for a quick smoke run. Not a valid evidence matrix on its own.
     "tt": ("tt",),
     # The five classic MOS corners -- the default.
     "mos": ("tt", "ff", "ss", "fs", "sf"),
+    # Passive-dominated corners, alone (combine with --corners tt,mos as needed).
+    "cap": ("cap_ff", "cap_ss"),
+    "res": ("res_ff", "res_ss"),
+    # The same selections with the per-instance mismatch models loaded.
+    "mos_mismatch": ("tt_mismatch", "ff_mismatch", "ss_mismatch", "fs_mismatch", "sf_mismatch"),
+    "cap_mismatch": ("cap_ff_mismatch", "cap_ss_mismatch"),
+    "res_mismatch": ("res_ff_mismatch", "res_ss_mismatch"),
 }
 DEFAULT_CORNER_SET = "mos"
 
@@ -207,6 +285,10 @@ def sabotage(corner_list: list[Corner]) -> list[Corner]:
     fail. If they pass, corner switching is not taking effect and every
     downstream evidence record is worthless. Force ``--no-write`` whenever
     this is used -- a sabotaged run must never enter the evidence tree.
+
+    On this PDK "typical" also means *mismatch off*: a ``<name>_mismatch``
+    corner is sabotaged to the plain typical sections, so a mismatch bench's
+    statistical spread collapses along with the process skew.
     """
     typical = CORNERS["tt"].sections
     return [
