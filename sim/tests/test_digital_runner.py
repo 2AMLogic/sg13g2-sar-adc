@@ -192,7 +192,7 @@ class TestVerdict(unittest.TestCase):
     def test_counts_from_cocotb_2_x_with_count_attributes(self):
         xml = (
             '<?xml version="1.0" encoding="utf-8"?>'
-            '<testsuites name="cocotb tests"><testsuite name="test_sar_ctrl" errors="0" '
+            '<testsuites name="cocotb tests"><testsuite name="sar_ctrl_cocotb" errors="0" '
             'failures="0" skipped="0" tests="2">'
             '<testcase classname="c" name="a" /><testcase classname="c" name="b" />'
             "</testsuite></testsuites>"

@@ -6,7 +6,7 @@ controller.
 
 | Path | What it is |
 |---|---|
-| `test_sar_ctrl.py` | The cocotb tests for `rtl/sar_ctrl.v`. |
+| `sar_ctrl_cocotb.py` | The cocotb tests for `rtl/sar_ctrl.v`. Not named `test_*.py` on purpose: the CI's stdlib `unittest discover` over `verification/` would import it and fail where cocotb is not installed. |
 | `sar_ctrl_tb.v` | Toplevel: `sar_ctrl` closed around an ideal sample-and-hold, an ideal CDAC and `rtl/models/comparator_ideal.v`. `vin` is an unsigned 16-bit fixed-point input (65536 = VREF), so nothing here needs a real-valued signal. |
 | `run.py` | The runner: builds with `iverilog -g2012`, runs cocotb, and turns the JUnit results into an exit status. |
 

@@ -12,7 +12,7 @@ runner prints ``SKIP: <reason>`` and exits 0, so a PDK-free unit-test job can
 call it and stay green. The reason is an explicit string
 (:data:`SKIP_ICARUS` / :data:`SKIP_COCOTB`), never a bare "ok".
 
-The testbench is cocotb (``verification/test_sar_ctrl.py``) against the
+The testbench is cocotb (``verification/sar_ctrl_cocotb.py``) against the
 ``sar_ctrl_tb`` toplevel in ``verification/sar_ctrl_tb.v``, compiled with
 ``iverilog -g2012``. Build products go to ``verification/sim_build/``
 (git-ignored). Standard library only apart from cocotb itself.
@@ -39,7 +39,7 @@ SOURCES = (
     HERE / "sar_ctrl_tb.v",
 )
 TOPLEVEL = "sar_ctrl_tb"
-TEST_MODULE = "test_sar_ctrl"
+TEST_MODULE = "sar_ctrl_cocotb"
 BUILD_ARGS = ("-g2012", "-Wall")
 DEFAULT_BUILD_DIR = HERE / "sim_build"
 RESULTS_XML = "results.xml"
