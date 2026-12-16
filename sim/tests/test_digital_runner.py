@@ -309,6 +309,29 @@ class TestRun(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("FAIL: 1 test(s): 1 failed", out.getvalue())
 
+    def test_failing_simulator_exit_is_not_excused_by_passing_results(self):
+        """cocotb 1.9.2: every test passes, then the simulator process exits
+        non-zero; the run is a failure and says why."""
+        for exit_code in (3, "vvp failed"):
+            with self.subTest(code=exit_code):
+                out = io.StringIO()
+                fake = FakeRunner(junit([CASES["pass"]] * 6), exit_test=exit_code)
+                with contextlib.redirect_stdout(out):
+                    code = run.run(self.tmp / "build", get_runner=lambda simulator: fake)
+                self.assertEqual(code, 1)
+                self.assertNotIn("ok:", out.getvalue())
+                self.assertIn("FAIL: the simulator exited unsuccessfully", out.getvalue())
+                self.assertIn("6 test(s): 0 failed", out.getvalue())
+
+    def test_clean_exit_with_passing_results_is_a_pass(self):
+        for exit_code in (0, None):
+            with self.subTest(code=exit_code):
+                out = io.StringIO()
+                fake = FakeRunner(junit([CASES["pass"]]), exit_test=exit_code)
+                with contextlib.redirect_stdout(out):
+                    code = run.run(self.tmp / "build", get_runner=lambda simulator: fake)
+                self.assertEqual(code, 0)
+
     def test_results_written_finds_the_newest_xml(self):
         self.assertIsNone(run._results_written(self.tmp))
         (self.tmp / "old.xml").write_text("<a/>")

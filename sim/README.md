@@ -38,7 +38,7 @@ Two things the install must provide beyond the model files:
 
 ## Running it
 
-From `sim/` (or from the root with `PYTHONPATH=sim`):
+From `sim/`:
 
 ```sh
 python3 -m harness.cli list
@@ -46,8 +46,12 @@ python3 -m harness.cli run      smoke-pdk --no-write
 python3 -m harness.cli selftest smoke-pdk --corners tt,ff,ss
 ```
 
-`run` and `selftest` take `sim/<experiment-slug>/` relative to the current
-directory. Both refuse, before anything is launched, when a corner library or
+From the repo root, set `PYTHONPATH=sim` and name the experiment by its path
+(`sim/smoke-pdk`), e.g.
+`PYTHONPATH=sim python3 -m harness.cli run sim/smoke-pdk --no-write`.
+
+`run` and `selftest` take an experiment directory, `sim/<experiment-slug>/`;
+a bare slug is resolved relative to the current directory. Both refuse, before anything is launched, when a corner library or
 an OSDI library the decks need is missing, and when the toolchain has drifted
 from `toolchain.json` (exit 3; `--allow-toolchain-drift` overrides drift only).
 

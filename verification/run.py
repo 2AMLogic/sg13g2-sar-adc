@@ -123,7 +123,8 @@ def run(build_dir: Path = DEFAULT_BUILD_DIR, verbose: bool = False, get_runner=N
     duration of the run (``python verification/run.py`` gets that for free;
     a test process that imports this module does not). cocotb's runner may
     also exit the process on a simulator failure, which is turned into a
-    verdict read from whatever results were written.
+    verdict read from whatever results were written; a non-zero exit
+    status is never turned into a pass by those results.
     """
     get_runner = get_runner if get_runner is not None else load_runner()
     build_dir = Path(build_dir)
@@ -133,6 +134,7 @@ def run(build_dir: Path = DEFAULT_BUILD_DIR, verbose: bool = False, get_runner=N
     runner = get_runner("icarus")
     saved_path = list(sys.path)
     sys.path.insert(0, str(HERE))
+    exit_failed = False
     try:
         runner.build(
             sources=list(SOURCES),
@@ -155,12 +157,17 @@ def run(build_dir: Path = DEFAULT_BUILD_DIR, verbose: bool = False, get_runner=N
     except SystemExit as exc:
         print(f"FAIL: cocotb's runner exited (code {exc.code!r}); reading any results it wrote")
         written = _results_written(test_dir) or results
+        # Passing XML never excuses a failing simulator: the results are read
+        # for diagnostics, but a non-zero exit status stays a failed run.
+        exit_failed = exc.code not in (None, 0)
     except Exception as exc:  # a build or simulator failure is a failed run
         print(f"FAIL: cocotb + Icarus regression did not complete: {type(exc).__name__}: {exc}")
         return 1
     finally:
         sys.path[:] = saved_path
     code, summary = verdict(Path(written))
+    if exit_failed and code == 0:
+        code, summary = 1, f"the simulator exited unsuccessfully although the results read: {summary}"
     print(("ok: " if code == 0 else "FAIL: ") + summary + f" ({Path(written)})")
     return code
 

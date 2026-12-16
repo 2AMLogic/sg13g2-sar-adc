@@ -230,8 +230,17 @@ def analyze_ramp(transitions, n_bits: int, line: str = "endpoint") -> dict:
 
 
 def analyze_histogram(counts, n_bits: int, line: str = "endpoint") -> dict:
-    """:func:`linearity` on a code-density histogram (see the module docstring)."""
-    return linearity(transitions_from_histogram(counts, n_bits), n_bits, line)
+    """:func:`linearity` on a code-density histogram (see the module docstring).
+
+    ``missing_codes`` is read from every bin, rails included: a code with no
+    hits is missing whether or not a transition width exists for it. The
+    transition-only path cannot see the end codes, so their DNL stays undefined.
+    """
+    result = linearity(transitions_from_histogram(counts, n_bits), n_bits, line)
+    missing = [code for code, count in enumerate(counts) if count == 0]
+    result["missing_codes"] = missing
+    result["missing_code_count"] = len(missing)
+    return result
 
 
 def grade(result: dict, limits: dict) -> list[dict]:

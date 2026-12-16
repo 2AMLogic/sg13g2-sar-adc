@@ -192,12 +192,23 @@ class TestAnalogSmoke(unittest.TestCase):
         self.assertTrue((self.tmp / "cli").is_dir())
 
     def test_smoke_leaves_no_evidence_behind(self):
-        """A smoke is not evidence: nothing is written under the experiment."""
-        for name in (report.RECORDS_DIR, report.EVIDENCE_DIR, report.SNAPSHOT_DIR, "_build",
-                     "_selftest"):
-            self.assertFalse((SMOKE / name).exists(), name)
+        """A smoke is not evidence: running it adds nothing under the experiment.
+
+        Judged by what this test's own invocations created, not by what is
+        there: the documented CLI examples leave the git-ignored ``_build``
+        and ``_selftest`` scratch directories behind, and that must not break
+        the suite.
+        """
+        def tree():
+            return {path.relative_to(SMOKE).as_posix() for path in SMOKE.rglob("*")
+                    if "__pycache__" not in path.parts}
+
+        before = tree()
         self._run("tt")
-        self.assertFalse((SMOKE / "_build").exists())
+        self.assertEqual(tree() - before, set())
+        for name in (report.RECORDS_DIR, report.EVIDENCE_DIR, report.SNAPSHOT_DIR):
+            if name not in {entry.split("/")[0] for entry in before}:
+                self.assertFalse((SMOKE / name).exists(), name)
 
 
 class TestDigitalSmoke(unittest.TestCase):
@@ -213,7 +224,7 @@ class TestDigitalSmoke(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             code = environment.load_verification_runner().run(self.tmp)
         self.assertEqual(code, 0, out.getvalue())
-        self.assertIn("ok: 6 test(s): 0 failed, 0 errored, 0 skipped", out.getvalue())
+        self.assertIn("ok: 7 test(s): 0 failed, 0 errored, 0 skipped", out.getvalue())
 
 
 if __name__ == "__main__":

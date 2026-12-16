@@ -50,6 +50,7 @@ fault and not a modelling difference.
 | `test_conversion_resolves_every_code_region` | Result equals the reference model for inputs across the whole code range, including both rails. |
 | `test_valid_is_held_until_ready` | `valid` and `data` hold while `ready` is low, a `start` offered meanwhile is ignored, and the controller returns to idle once the result is taken. |
 | `test_start_is_ignored_while_busy` | A `start` mid-conversion changes nothing and the conversion takes exactly N + 2 cycles. |
+| `test_back_to_back_conversions_take_n_plus_3_cycles` | With `start` and `ready` held high, `sample_en` and `valid` each recur every N + 3 cycles (the sustained rate) and every result matches the reference model. |
 
 Every test has a simulation timeout and bounded waits, so a controller that
 never completes fails instead of hanging the simulator.

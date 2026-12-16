@@ -162,8 +162,8 @@ class TestWindowlessCoherentSine(unittest.TestCase):
 
 
 class TestKnownAnswers(unittest.TestCase):
-    """Closed-form records: N = 256, tone on bin 13, so harmonics up to the
-    8th (bin 117) sit below Nyquist -- the 9th, bin 130, does not."""
+    """Closed-form records: N = 256, tone on bin 13, so orders 2..9 (bins 26
+    .. 117) sit below Nyquist and order 10 (bin 130) folds to bin 126."""
 
     N, BIN = 256, 13
 
@@ -189,7 +189,7 @@ class TestKnownAnswers(unittest.TestCase):
             self._tone(a1, 0.2), dyn.sine_samples(self.N, 3 * self.BIN, a3, 0.9),
         )]
         result = dyn.analyze(x, self.BIN, n_bits=N_BITS)
-        self.assertEqual(result["harmonic_bins"], [26, 39, 52, 65, 78, 91, 104, 117])
+        self.assertEqual(result["harmonic_bins"], [26, 39, 52, 65, 78, 91, 104, 117, 126])
         self.assertAlmostEqual(result["thd_db"], 20 * math.log10(a3 / a1), places=6)
         self.assertAlmostEqual(result["sndr_db"], 60.0, places=6)
         self.assertAlmostEqual(result["sfdr_db"], 60.0, places=6)
@@ -206,13 +206,38 @@ class TestKnownAnswers(unittest.TestCase):
         only_two = dyn.analyze(x, self.BIN, n_bits=N_BITS, n_harmonics=1)
         self.assertAlmostEqual(only_two["thd_db"], 20 * math.log10(0.4 / a1), places=6)
 
-    def test_harmonic_bins_stop_at_nyquist_and_n_harmonics(self):
-        self.assertEqual(dyn.harmonic_bins(13, 256), [26, 39, 52, 65, 78, 91, 104, 117])
+    def test_harmonic_bins_fold_above_nyquist_and_stop_at_n_harmonics(self):
+        self.assertEqual(dyn.harmonic_bins(13, 256), [26, 39, 52, 65, 78, 91, 104, 117, 126])
         self.assertEqual(dyn.harmonic_bins(13, 256, n_harmonics=2), [26, 39])
         self.assertEqual(dyn.harmonic_bins(13, 256, n_harmonics=0), [])
         self.assertEqual(dyn.harmonic_bins(13, 512), [26, 39, 52, 65, 78, 91, 104, 117, 130])
-        self.assertEqual(dyn.harmonic_bins(13, 64), [26])
-        self.assertEqual(dyn.harmonic_bins(17, 64), [])
+        # Aliased orders land at h*tone mod N, mirrored about N/2.
+        self.assertEqual(dyn.harmonic_bins(13, 64), [26, 25, 12, 1, 14, 27, 24, 11, 2])
+        self.assertEqual(dyn.harmonic_bins(17, 64, n_harmonics=2), [30, 13])
+        self.assertEqual(dyn.harmonic_bins(201, 1024, n_harmonics=2), [402, 421])
+
+    def test_harmonic_bins_count_each_bin_once_and_skip_dc_and_tone(self):
+        bins = dyn.harmonic_bins(13, 64)
+        self.assertEqual(len(bins), len(set(bins)))
+        for n, tone in ((64, 13), (64, 17), (256, 13), (1024, 201), (8, 3)):
+            with self.subTest(n=n, tone=tone):
+                found = dyn.harmonic_bins(tone, n)
+                self.assertEqual(len(found), len(set(found)))
+                self.assertNotIn(0, found)
+                self.assertNotIn(tone, found)
+                self.assertTrue(all(0 < k <= n // 2 for k in found))
+
+    def test_thd_counts_a_harmonic_that_aliases(self):
+        """-20 dBc third harmonic of bin 201 in 1024 samples lands in bin 421."""
+        n, tone = 1024, 201
+        x = [round(512 + 400 * math.sin(2 * math.pi * tone * i / n)
+                   + 40 * math.sin(2 * math.pi * 3 * tone * i / n)) for i in range(n)]
+        result = dyn.analyze(x, tone, n_bits=N_BITS)
+        self.assertEqual(result["harmonic_bins"][:2], [402, 421])
+        self.assertEqual(result["spur_bin"], 421)
+        self.assertAlmostEqual(result["thd_db"], -20.0, delta=0.2)
+        failures = dyn.grade(result, {"thd_db": {"max": -40.0}})
+        self.assertEqual([f["metric"] for f in failures], ["thd_db"])
 
     def test_ideal_ten_bit_quantizer_approaches_the_textbook_snr(self):
         """An ideal 10-bit quantizer reads ~61.96 dB (6.02*10 + 1.76) on a long record."""
@@ -366,9 +391,9 @@ class TestValidation(unittest.TestCase):
             with self.subTest(length=len(codes)), self.assertRaises(ValueError):
                 dyn.analyze(codes, 1, N_BITS)
 
-    def test_thd_is_none_when_no_harmonic_fits_and_grading_says_so(self):
-        """Bin 17 of 64 is coprime to 64 but its 2nd harmonic (34) aliases."""
-        result = dyn.analyze(ideal_stream(64, 17), 17, N_BITS)
+    def test_thd_is_none_when_no_harmonic_is_requested_and_grading_says_so(self):
+        """With ``n_harmonics=0`` there is nothing to sum; THD is None, not a number."""
+        result = dyn.analyze(ideal_stream(64, 17), 17, N_BITS, n_harmonics=0)
         self.assertEqual(result["harmonic_bins"], [])
         self.assertIsNone(result["thd_db"])
         self.assertEqual(result["harmonic_power"], 0.0)

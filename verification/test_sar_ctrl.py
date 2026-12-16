@@ -19,7 +19,9 @@ CDAC modeled in ``sar_ctrl_tb.v`` and checks the digital sequence on its own:
 Timing, in rising edges after the edge that accepts ``start`` (E0): the
 sample phase is [E0, E1); trial word ``k`` is on ``dac`` during
 [E(k+1), E(k+2)) for ``k = 0..9``; ``valid`` rises at E11 and the controller
-is idle again at E12 when ``ready`` is high. A conversion takes N+2 cycles.
+is idle again at E12 when ``ready`` is high. A conversion takes N+2 cycles,
+and back-to-back conversions (``start`` and ``ready`` held high) open a new
+sample every N+3 cycles.
 
 Written against cocotb 1.9 and 2.x: signal values are read through
 :func:`value` (2.x returns ``LogicArray``, 1.x a ``BinaryValue``), time units
@@ -39,6 +41,10 @@ COUNTS_PER_LSB = FS // CODES
 CLK_NS = 10
 #: Sample phase + one trial per bit + the ``valid`` cycle.
 CONVERSION_CYCLES = 1 + N_BITS + 1
+#: Sustained sample-to-sample interval with ``start`` and ``ready`` held high:
+#: the result is accepted on the edge that returns the controller to idle, and
+#: ``start`` is only taken from idle, so the next sample opens one cycle later.
+BACK_TO_BACK_CYCLES = CONVERSION_CYCLES + 1
 #: Settle time after a rising edge before the DUT's registers are read.
 SETTLE_NS = 1
 #: Simulation time one test may take (the longest healthy test needs ~4 us).
@@ -342,3 +348,40 @@ async def test_start_is_ignored_while_busy(dut):
     )
     assert trials == expected_trials, trials
     assert value(dut.data) == expected_code
+
+
+@sar_test
+async def test_back_to_back_conversions_take_n_plus_3_cycles(dut):
+    """With ``start`` and ``ready`` held high the controller converts
+    continuously; the sample-to-sample interval is N + 3 cycles, not N + 2,
+    because ``start`` is only taken from idle, one edge after the result is
+    accepted."""
+    await bring_up(dut)
+    vins = [(k * 311 + 17) % CODES * COUNTS_PER_LSB + 7 for k in (3, 5, 8)]
+    dut.vin.value = vins[0]
+    dut.ready.value = 1
+    dut.start.value = 1
+    sample_edges, valid_edges, codes = [], [], []
+    for edge in range(4 * BACK_TO_BACK_CYCLES):
+        await sync(dut)
+        if value(dut.sample_en):
+            sample_edges.append(edge)
+            # The input is captured as this sample phase closes, at the next edge.
+            dut.vin.value = vins[min(len(sample_edges), len(vins)) - 1]
+        if value(dut.valid):
+            valid_edges.append(edge)
+            codes.append(value(dut.data))
+        if len(codes) == len(vins):
+            break
+    dut.start.value = 0
+    assert len(codes) == len(vins), f"expected {len(vins)} results, saw {len(codes)}"
+    steps = [b - a for a, b in zip(sample_edges, sample_edges[1:])]
+    assert steps == [BACK_TO_BACK_CYCLES] * (len(vins) - 1), (
+        f"sample_en must recur every {BACK_TO_BACK_CYCLES} cycles, saw {steps}"
+    )
+    steps = [b - a for a, b in zip(valid_edges, valid_edges[1:])]
+    assert steps == [BACK_TO_BACK_CYCLES] * (len(vins) - 1), (
+        f"valid must recur every {BACK_TO_BACK_CYCLES} cycles, saw {steps}"
+    )
+    assert valid_edges[0] - sample_edges[0] == CONVERSION_CYCLES - 1
+    assert codes == [reference_sar(v)[1] for v in vins], codes

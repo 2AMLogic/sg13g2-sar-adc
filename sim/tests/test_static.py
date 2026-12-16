@@ -124,6 +124,27 @@ class TestPlantedDefects(unittest.TestCase):
                     {"metric": "missing_code_count", "kind": "max", "limit": 0, "value": 1},
                 ])
 
+    def test_histogram_reports_a_missing_rail_code(self):
+        """A rail bin with no hits is a missing code, alone or together; the
+        transition-only path has no width for an end code and cannot see it."""
+        for label, counts, expected in (
+            ("bottom", [0, 128, 128, 128], [0]),
+            ("top", [128, 128, 128, 0], [3]),
+            ("both", [0, 128, 128, 0], [0, 3]),
+            ("interior", [128, 0, 128, 128], [1]),
+        ):
+            with self.subTest(rail=label):
+                result = st.analyze_histogram(counts, 2)
+                self.assertEqual(result["missing_codes"], expected)
+                self.assertEqual(result["missing_code_count"], len(expected))
+                failures = st.grade(result, {"missing_code_count": {"max": 0}})
+                self.assertEqual([f["metric"] for f in failures], ["missing_code_count"])
+
+    def test_histogram_without_missing_codes_still_passes(self):
+        result = st.analyze_histogram([128] * 4, 2)
+        self.assertEqual(result["missing_codes"], [])
+        self.assertEqual(st.grade(result, {"missing_code_count": {"max": 0}}), [])
+
     def test_negative_width_is_non_monotonic(self):
         levels = self._levels()
         levels[500] = levels[499] - 0.5

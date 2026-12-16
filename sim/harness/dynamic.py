@@ -22,9 +22,11 @@ METHOD (IEEE 1241-style dynamic test):
 * ``SFDR = 10*log10(P_signal / P_largest spur)``, the spur being the largest
   non-DC, non-tone bin (harmonic or not).
 * ``THD = 10*log10(P_harmonics / P_signal)`` over the first ``n_harmonics``
-  harmonics (``k * tone_bin``) that fit below ``N/2``; 0 dB means the
-  harmonics carry as much power as the signal, more negative is better. When
-  no harmonic bin fits the record it is ``None``, never a made-up number.
+  harmonics, each folded into the one-sided spectrum (``k * tone_bin mod N``,
+  mirrored about ``N/2``) so an aliased harmonic is still counted, once per
+  distinct bin; 0 dB means the harmonics carry as much power as the signal,
+  more negative is better. When every harmonic folds onto DC or the tone it is
+  ``None``, never a made-up number.
 * ENOB is also reported normalised to a full-scale sine
   (``sndr_fs_db`` / ``enob_fs_bit``). That assumes the noise floor does not
   depend on amplitude -- true of quantization and thermal noise, false of
@@ -175,13 +177,22 @@ def ideal_quantized_sine(
 
 
 def harmonic_bins(tone_bin: int, n: int, n_harmonics: int = 9) -> list[int]:
-    """FFT bins of harmonics ``2 .. n_harmonics+1`` of the tone that fall at or
-    below ``N/2``. Higher ones alias and are deliberately not folded."""
-    return [
-        k * tone_bin
-        for k in range(2, n_harmonics + 2)
-        if k * tone_bin <= n // 2
-    ]
+    """One-sided FFT bins holding harmonics ``2 .. n_harmonics+1`` of the tone.
+
+    A harmonic above Nyquist is not lost in a sampled record: it folds back
+    into ``0 .. N/2`` (``h*tone mod N``, mirrored about ``N/2``). Each order is
+    folded, and a bin is listed once, in order of first appearance. A harmonic
+    that folds onto DC or onto the tone itself cannot be told apart from them
+    and is left out.
+    """
+    bins: list[int] = []
+    for order in range(2, n_harmonics + 2):
+        folded = (order * tone_bin) % n
+        folded = min(folded, n - folded)
+        if folded in (0, tone_bin) or folded in bins:
+            continue
+        bins.append(folded)
+    return bins
 
 
 def _check_code_stream(codes, n_bits: int) -> list[float]:

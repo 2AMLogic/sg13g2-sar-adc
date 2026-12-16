@@ -25,10 +25,14 @@ from idle:
 So a conversion takes N + 2 cycles with `ready` high, and the comparator must
 settle within one clock period after `dac` changes. `start` is a level,
 taken in idle only; `busy` is high from the sample phase until the result is
-accepted. The sequence is not pipelined: at the README's 10 MS/s target one
-conversion per 12 cycles implies a 120 MHz clock. That is a property of this
-first cut, not a decision -- a sequence that gives each bit more cycles, or
-overlaps sampling with the trials, would change it.
+accepted. The sequence is not pipelined: `start` is taken from idle only, and
+idle is reached one edge after the result is accepted, so back-to-back
+conversions (`start` and `ready` held high) open a new sample every N + 3
+cycles -- 13 for N = 10. Sustaining 10 MS/s therefore needs a 130 MHz clock,
+not the 120 MHz a bare N + 2 count suggests. That is a property of this first
+cut, not a decision -- a sequence that gives each bit more cycles, overlaps
+sampling with the trials, or takes `start` in the accepting cycle would
+change it.
 
 The sequence is verified by `verification/` against a Python reference model
 of the same binary search.
