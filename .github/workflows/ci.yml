@@ -1,0 +1,97 @@
+# CI for sg13g2-sar-adc.
+#
+# SCOPE: tool-light, PDK-free self-checks only. Analog verification is not
+# hermetic -- the IHP SG13G2 PDK and ngspice are not on a hosted runner -- so
+# the pull-request path is limited to what reproduces from a bare Ubuntu
+# image plus CPython, with nothing installed:
+#
+#   Python syntax   every *.py under the repo-owned trees byte-compiles:
+#                   sim/ and scripts/ always, verification/ and views/ once
+#                   those directories exist. The vendored tooling installs
+#                   (.loom, .claude, .codex, .agents) are never compiled here.
+#   Unit tests      unittest discovery over the same trees, one discovery per
+#                   directory that holds test_*.py files, so a test directory
+#                   needs no __init__.py. Each tree is its own import root
+#                   (PYTHONPATH), the way its code is run (`cd sim && python3
+#                   -m harness.cli`). scripts/tests holds the repo-hygiene
+#                   tests and MUST yield at least one test, none skipped;
+#                   sim/, verification/ and views/ may hold no tests yet,
+#                   which is fine there: nothing collected is not a pass.
+#   Repo hygiene    scripts/check_repo_hygiene.py over the tracked files: no
+#                   unfilled scaffold FILL: placeholder, tracked LICENSE and
+#                   README with its status fence (Area / Design stage rung),
+#                   strict JSON for layout/toolchain.json, signoff/*.json and
+#                   flow/*.json, and the klt signoff block manifest's structure.
+#
+# NOT RUN HERE: `klt signoff --manifest signoff/block-manifest.json` (it needs
+# a pinned klt install this repo has not chosen yet -- see
+# layout/toolchain.json) and every PDK-dependent simulation. Run the grader
+# locally whenever the manifest changes: its exit 3 is the below-T1 verdict
+# of an unbuilt block, not an error; its exit 1 (malformed manifest) is.
+#
+# Pinning policy: third-party actions are pinned by full commit SHA (tags kept
+# as trailing comments) so verdicts are reproducible. Bumps are deliberate
+# changes, made by hand in a reviewed PR.
+
+name: CI
+
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+
+# A new push to a PR cancels its superseded run. On main, an active run
+# finishes while the latest push waits. Each merge-queue entry has its own ref.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: syntax, unit tests and repo hygiene (stdlib only, no installs)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+
+      - name: Python syntax check
+        run: |
+          set -eu
+          test -d sim
+          test -d scripts
+          for tree in sim scripts verification views; do
+            if [ -d "$tree" ]; then
+              python3 -m compileall -q "$tree"
+            fi
+          done
+
+      # bash, for the process substitution in the loop below.
+      - name: Unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The repo-hygiene tests are the suite's floor: they exist from the
+          # first commit of this workflow, so zero tests here, or a skipped
+          # one, means collection broke -- never a pass.
+          test -d scripts/tests
+          log="$(mktemp)"
+          PYTHONPATH=scripts python3 -m unittest discover -s scripts/tests -t scripts/tests -p 'test_*.py' 2>&1 | tee "$log"
+          grep -Eq '^Ran [1-9][0-9]* tests? ' "$log" || { echo "::error::scripts/tests ran no tests"; exit 1; }
+          grep -Eq '^(OK|FAILED)' "$log" || { echo "::error::scripts/tests reported no verdict"; exit 1; }
+          ! grep -Eq 'skipped|NO TESTS RAN' "$log" || { echo "::error::scripts/tests skipped a test"; exit 1; }
+          for tree in sim verification views; do
+            [ -d "$tree" ] || continue
+            while IFS= read -r dir; do
+              PYTHONPATH="$tree" python3 -m unittest discover -s "$dir" -t "$dir" -p 'test_*.py'
+            done < <(find "$tree" -type f -name 'test_*.py' -not -path '*/__pycache__/*' -printf '%h\n' | sort -u)
+          done
+
+      - name: Repo hygiene
+        run: python3 scripts/check_repo_hygiene.py
