@@ -33,7 +33,7 @@ INPUT FORMS. :func:`analyze_ramp` takes measured transition levels directly
 (a ramp or servo test); :func:`analyze_histogram` takes a code-density
 histogram (a linear ramp or servo sweep over the full scale, where
 ``T[k]`` is the cumulative count up to code ``k-1`` divided by the total,
-in units of the ideal LSB). Both share :func:`linearity`.
+expressed as a fraction of full scale). Both share :func:`linearity`.
 
 LIMITS come from config, never from code: :func:`grade` checks the metrics in
 :data:`METRICS` against a ``limits`` mapping (:mod:`grade`). The spec-shaped
@@ -130,7 +130,8 @@ def _check_transitions(transitions, n_bits: int) -> list[float]:
 
 
 def transitions_from_histogram(counts, n_bits: int) -> list[float]:
-    """Transition levels from a code-density histogram, in ideal LSB:
+    """Transition levels from a code-density histogram, as fractions of full scale.
+
     ``T[k] = sum(counts[0..k-1]) / total`` for ``k = 1 .. M-1``."""
     _check_n_bits(n_bits)
     expected = 2**n_bits

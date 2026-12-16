@@ -498,11 +498,12 @@ class TestComposeDeck(TempDirTestCase):
             runner.compose_deck(bad, self.pdk, self.point)
 
     def test_analyses_pass_through_to_the_control_block(self):
-        seeded = wiring_testbench(self.tmp, analyses=("set rndseed=1", "op"),
+        seeded = wiring_testbench(self.tmp, analyses=("setseed 1", "reset", "op"),
                                   measure={"vout": "v(out)"})
         lines = self._lines(tb=seeded)
-        self.assertLess(lines.index("  set rndseed=1"), lines.index("  op"))
-        self.assertEqual(lines[lines.index("  op") + 1], "  let m_vout = v(out)")
+        op = lines.index("  op")
+        self.assertEqual(lines[op - 2:op + 2],
+                         ["  setseed 1", "  reset", "  op", "  let m_vout = v(out)"])
 
     def test_generic_extension_point_still_works(self):
         lines = runner.compose_deck(self.tb, self.pdk, self.point,

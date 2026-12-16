@@ -20,9 +20,10 @@
     "               model only prints 'Unknown model type ... - ignored', the run",
     "               exits 0, and the device is silently dropped. sim/harness/runner.py",
     "               therefore fails such a point instead of trusting the exit code.",
-    "Statistical note (cornerMOSlv.lib header, IHP's own instruction): Monte Carlo of",
-    "process variation uses the typical-mean mismatch sections (tt_mismatch and the",
-    "cap / res *_typ_mismatch twins), never ss / ff with mismatch.",
+    "The harness's tt_mismatch corner enables per-instance local mismatch at typical",
+    "process conditions: mos_tt_mismatch, cap_typ_mismatch, and res_typ_mismatch.",
+    "Process-variation Monte Carlo uses the PDK's typical-mean statistical sections",
+    "mos_tt_stat, cap_typ_stat, and res_typ_stat, which have no built-in harness corner.",
     "Pinned release: IHP-Open-PDK v0.3.0 (the install's .fetched-version reads",
     "0.3.0); sim/toolchain.json checks it before any recorded run."
   ],

@@ -91,8 +91,11 @@ With everything installed the analog smoke runs `smoke-pdk` through the real
 harness: every corner library and OSDI model loads, the harness-owned
 `vdd_val` reaches the fragment, the MOS device conducts (a dropped device
 would leave the output at the supply), the process corners move the operating
-point, and the `_mismatch` sections respond to `rndseed` while the plain
-sections do not. The digital smoke runs `verification/run.py`.
+point, and `tt_mismatch` reproduces its operating point for repeated seeds
+and varies across different seeds. Each run executes `setseed <seed>`,
+`reset`, then `op` so ngspice re-evaluates the model's random expressions
+with the chosen seed. Plain `tt` gives the same result across seeds. The
+digital smoke runs `verification/run.py`.
 
 ## Corners and Monte Carlo
 
@@ -102,16 +105,19 @@ family; `fs` and `sf` skew only the MOS; `cap_ff` / `cap_ss` and `res_ff` /
 `res_ss` skew one passive family. Corner sets: `tt`, `mos` (the default),
 `cap`, `res`.
 
-Every corner has a `_mismatch` twin whose sections also include the PDK's
-per-instance mismatch models (`*_mod_mismatch.lib`), selected by name, e.g.
-`--corners tt_mismatch` or the `mos_mismatch` / `cap_mismatch` / `res_mismatch`
-sets. IHP's instruction in `cornerMOSlv.lib` applies: Monte Carlo runs on the
-typical-mean sections (`tt_mismatch`, `cap_typ_mismatch`, `res_typ_mismatch`),
-never `ss` / `ff` with mismatch. `selftest` sabotages a selection back to
-plain `tt` -- mismatch off -- and fails if the result does not change.
+Every corner has a `_mismatch` twin that enables the PDK's per-instance
+local mismatch models. Use `--corners tt_mismatch` for local mismatch at
+typical process conditions. It selects `mos_tt_mismatch`,
+`cap_typ_mismatch`, and `res_typ_mismatch`. The `mos_mismatch`,
+`cap_mismatch`, and `res_mismatch` sets enable local mismatch across
+their respective corner sweeps.
 
-A Monte Carlo runner (seeded draws, recorded seed and count, a mismatch-off
-negative control) is not part of this tree yet; the corners it needs are.
+For process-variation Monte Carlo, the PDK provides separate typical-mean
+statistical sections: `mos_tt_stat`, `cap_typ_stat`, and `res_typ_stat`.
+The harness has no built-in corner selection for these sections.
+`selftest` uses plain `tt` as its negative control for corner switching.
+A Monte Carlo runner that records seeds and the number of draws remains
+future work.
 
 ## Graders and limits
 

@@ -47,17 +47,16 @@ ADAPTED FOR IHP SG13G2 (this block; the gf180-sar-adc reference above and
   sheet); ``fs`` / ``sf`` and the family-specific ``cap_*`` / ``res_*``
   corners leave the other families typical.
 - There is no global mismatch switch in SG13G2. Local mismatch is a property
-  of the ``.LIB`` section loaded: every section has a ``_mismatch`` twin
-  (:data:`MISMATCH_SUFFIX`) that also ``.include``s the family's
-  ``*_mod_mismatch.lib``, whose device subckts carry ``agauss()``-bound
-  terms. So every corner here is registered twice -- mismatch off, and a
-  ``<name>_mismatch`` twin with it on -- and a Monte Carlo run selects the
-  twin. IHP's own instruction (``cornerMOSlv.lib`` header) is to run Monte
-  Carlo on the typical-mean sections only: ``tt_mismatch`` (MOS) and the
-  ``*_typ_mismatch`` twins, never ``ss`` / ``ff`` with mismatch.
-- ``sabotage`` forces every family to its typical section *with mismatch
-  off*, so it collapses both process skew and statistical spread -- the
-  negative control for a mismatch bench as well as a corner sweep.
+  of the ``.LIB`` section loaded. Every built-in corner has a
+  ``<name>_mismatch`` twin (:data:`MISMATCH_SUFFIX`) that enables the
+  per-instance models. ``tt_mismatch`` selects ``mos_tt_mismatch``,
+  ``cap_typ_mismatch``, and ``res_typ_mismatch`` for local mismatch at
+  typical process conditions. Process-variation Monte Carlo uses the PDK's
+  separate typical-mean statistical sections: ``mos_tt_stat``,
+  ``cap_typ_stat``, and ``res_typ_stat``. Those sections have no built-in
+  corner selection.
+- ``sabotage`` selects each family's plain typical section, removing
+  corner skew and local mismatch for the negative control.
 """
 
 from __future__ import annotations
@@ -139,7 +138,7 @@ _BASE_CORNERS: dict[str, Corner] = {
 }
 
 #: Every mismatch-off corner, plus its ``_mismatch`` twin (same process
-#: sections, per-instance mismatch models loaded) for Monte Carlo runs.
+#: sections, per-instance mismatch models loaded) for local mismatch studies.
 CORNERS: dict[str, Corner] = dict(_BASE_CORNERS)
 for _name, _corner in _BASE_CORNERS.items():
     CORNERS[_name + MISMATCH_SUFFIX] = Corner(

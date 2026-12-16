@@ -13,9 +13,8 @@ Analog (``sim/smoke-pdk`` through the real harness code path):
   conducts -- a device whose model did not load is silently dropped by
   ngspice and would leave ``out`` at ``vdd``;
 * the process corners move the operating point through the composed decks;
-* the ``_mismatch`` sections randomize with ``rndseed`` while the plain
-  sections do not, which is the mechanism every capacitor-mismatch Monte
-  Carlo run will rest on;
+* local mismatch draws repeat for a given seed and vary across seeds.
+  The plain ``tt`` operating point stays constant across seeds;
 * the CLI's ``run`` and ``selftest`` (the corner-switching negative control).
 
 Digital: ``verification/run.py`` -- the cocotb + Icarus regression for
@@ -46,7 +45,6 @@ from harness.corners import build_grid, resolve_corners, supply_points  # noqa: 
 from harness.pdk import PdkNotFound  # noqa: E402
 
 SMOKE = SIM_DIR / "smoke-pdk"
-SEEDS = (1, 2)
 
 
 class TestEnvironmentProbes(unittest.TestCase):
@@ -136,9 +134,10 @@ class TestAnalogSmoke(unittest.TestCase):
 
     def _run(self, corner, seed=None):
         self.workdirs += 1
-        workdir = self.tmp / f"{corner}-{seed}"
+        workdir = self.tmp / f"{self.workdirs}-{corner}-{seed}"
+        # Reset re-elaborates the circuit so the model expressions use this seed.
         tb = self.tb if seed is None else dataclasses.replace(
-            self.tb, analyses=(f"set rndseed={seed}", "op")
+            self.tb, analyses=(f"setseed {seed}", "reset", "op")
         )
         result = runner.run_point(tb, self.pdk, self._point(corner), workdir)
         self.assertEqual(result.status, "ok", f"{corner} seed={seed}: {result.message}")
@@ -170,14 +169,19 @@ class TestAnalogSmoke(unittest.TestCase):
             with self.subTest(corner=corner):
                 self.assertEqual(self._checks(result), [])
 
-    def test_mismatch_sections_randomize_with_the_seed(self):
+    def test_mismatch_draws_repeat_for_the_same_seed(self):
         for corner in ("tt", "tt_mismatch"):
-            values = {seed: self._run(corner, seed).measurements["vout"] for seed in SEEDS}
-            if resolve_corners([corner])[0].mismatch:
-                self.assertGreater(abs(values[1] - values[2]), 1e-6,
-                                   f"{corner} did not respond to rndseed")
-            else:
-                self.assertEqual(values[1], values[2], f"{corner} must not depend on rndseed")
+            with self.subTest(corner=corner):
+                first, second, first_repeat, second_repeat = (
+                    self._run(corner, seed).measurements["vout"] for seed in (1, 2, 1, 2)
+                )
+                self.assertEqual(first, first_repeat, "seed 1 must reproduce vout")
+                self.assertEqual(second, second_repeat, "seed 2 must reproduce vout")
+                if corner == "tt_mismatch":
+                    self.assertGreater(abs(first - second), 1e-6,
+                                       "different seeds must change the local mismatch draw")
+                else:
+                    self.assertEqual(first, second, "plain tt must be independent of seed")
 
     def test_cli_run_and_selftest(self):
         for argv in (["run", str(SMOKE), "--no-write", "--workdir", str(self.tmp / "cli")],
