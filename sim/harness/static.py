@@ -48,10 +48,10 @@ planted defects included) and :func:`histogram_from_codes`.
 
 from __future__ import annotations
 
-import math
 from bisect import bisect_right
 
 from .grade import grade as _grade
+from .numeric import finite_real
 
 #: Metrics :func:`grade` holds to limits, as returned by the analyzers.
 #: ``*_abs_max`` is the spec-shaped figure (``|DNL| < 0.75 LSB`` becomes
@@ -123,7 +123,7 @@ def _check_transitions(transitions, n_bits: int) -> list[float]:
         )
     levels: list[float] = []
     for k, value in enumerate(transitions, start=1):
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        if not finite_real(value):
             raise ValueError(f"transition level T[{k}] is missing or non-finite ({value!r})")
         levels.append(float(value))
     return levels
@@ -141,7 +141,7 @@ def transitions_from_histogram(counts, n_bits: int) -> list[float]:
         raise ValueError(f"expected {expected} histogram bins for {n_bits} bits, got {len(counts)}")
     values: list[float] = []
     for code, count in enumerate(counts):
-        if isinstance(count, bool) or not isinstance(count, (int, float)) or not math.isfinite(count):
+        if not finite_real(count):
             raise ValueError(f"histogram count for code {code} is non-finite ({count!r})")
         if count < 0:
             raise ValueError(f"histogram count for code {code} is negative ({count!r})")
