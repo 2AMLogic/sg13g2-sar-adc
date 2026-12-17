@@ -51,6 +51,7 @@ import cmath
 import math
 
 from .grade import grade as _grade
+from .numeric import finite_real
 
 ENOB_DB_PER_BIT = 6.02
 ENOB_DB_OFFSET = 1.76
@@ -201,7 +202,7 @@ def _check_code_stream(codes, n_bits: int) -> list[float]:
     top = 2**n_bits - 1
     values: list[float] = []
     for i, code in enumerate(codes):
-        if isinstance(code, bool) or not isinstance(code, (int, float)) or not math.isfinite(code):
+        if not finite_real(code):
             raise ValueError(f"code stream sample {i} is missing or non-finite ({code!r})")
         if not 0 <= code <= top:
             raise ValueError(

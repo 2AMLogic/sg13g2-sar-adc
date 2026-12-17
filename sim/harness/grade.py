@@ -16,9 +16,9 @@ held to.
 from __future__ import annotations
 
 import json
-import math
 from pathlib import Path
 
+from .numeric import finite_real
 from .strict_json import no_duplicate_keys
 
 #: Keys one metric's limit object may carry.
@@ -27,14 +27,6 @@ LIMIT_KEYS = ("min", "max", "max_abs")
 
 class LimitsError(ValueError):
     """A limits mapping (or limits file) is malformed or names an unknown metric."""
-
-
-def _is_finite_number(value) -> bool:
-    return (
-        not isinstance(value, bool)
-        and isinstance(value, (int, float))
-        and math.isfinite(value)
-    )
 
 
 def validate_limits(limits, known, source: str = "limits") -> dict:
@@ -76,7 +68,7 @@ def validate_limits(limits, known, source: str = "limits") -> dict:
                 f"{source}[{name!r}]: is empty; give at least one of {', '.join(LIMIT_KEYS)}"
             )
         for key, value in spec.items():
-            if not _is_finite_number(value):
+            if not finite_real(value):
                 raise LimitsError(
                     f"{source}[{name!r}][{key!r}]: must be a finite number, got {value!r}"
                 )
@@ -111,7 +103,7 @@ def grade(metrics: dict, limits: dict, known=None) -> list[dict]:
     failures: list[dict] = []
     for name, spec in limits.items():
         value = metrics.get(name)
-        if not _is_finite_number(value):
+        if not finite_real(value):
             failures.append(
                 {"metric": name, "kind": "nonfinite", "limit": dict(spec), "value": value}
             )

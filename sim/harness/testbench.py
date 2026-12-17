@@ -98,7 +98,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 import os
 import re
 import stat
@@ -112,6 +111,7 @@ from .corners import (
     DEFAULT_SUPPLY_TOLERANCE,
     DEFAULT_TEMPERATURES_C,
 )
+from .numeric import finite_real, is_real_number
 from .strict_json import no_duplicate_keys
 
 MANIFEST_NAME = "tb.json"
@@ -551,13 +551,18 @@ def _require(manifest: dict, key: str, path: Path):
 
 
 def _finite_number(value, where: str, path: Path) -> float:
-    """``value`` as a float, or ValueError naming ``where`` if not a finite number."""
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
+    """``value`` as a float, or ValueError naming ``where`` if not a finite number.
+
+    A value that is not a number at all is reported with its type name; a
+    number that is not finite (JSON ``1e999`` decodes to ``inf``) by its
+    value alone.
+    """
+    if not is_real_number(value):
         raise ValueError(
             f"{path}: {where} must be a finite number, got {type(value).__name__} {value!r}"
         )
     number = float(value)
-    if not math.isfinite(number):
+    if not finite_real(number):
         raise ValueError(f"{path}: {where} must be a finite number, got {value!r}")
     return number
 

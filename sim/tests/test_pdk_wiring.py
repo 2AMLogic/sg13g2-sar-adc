@@ -15,6 +15,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import math
 import os
 import re
 import shutil
@@ -562,6 +563,71 @@ class TestRunPointDiagnostics(TempDirTestCase):
         conducting = runner.PointResult(point=self.point, status="ok",
                                         measurements={"vout": 0.85, "vdd": 1.2})
         self.assertEqual(evaluate_checks(checks, [conducting], {}), [])
+
+    def test_checks_refuse_a_non_finite_value_or_limit(self):
+        """NaN compares False against every limit, i.e. it would read as a pass."""
+        good = runner.PointResult(point=self.point, status="ok", measurements={"vout": 0.85})
+        for bad in (math.nan, math.inf, -math.inf, True, "0.5"):
+            measured = runner.PointResult(point=self.point, status="ok", measurements={"vout": bad})
+            with self.subTest(measurement=bad):
+                failures = evaluate_checks({"vout": {"min": 0.2, "max": 1.1}}, [measured], {})
+                self.assertEqual([(f["measurement"], f["kind"], f["value"]) for f in failures],
+                                 [("vout", "min/max", bad)])
+                self.assertIn("nonfinite", failures[0]["note"])
+            with self.subTest(limit=bad):
+                failures = evaluate_checks({"vout": {"min": bad}}, [good], {})
+                self.assertEqual([(f["measurement"], f["kind"]) for f in failures],
+                                 [("vout", "min/max")])
+                self.assertIn("nonfinite", failures[0]["note"])
+            with self.subTest(spread=bad):
+                failures = evaluate_checks({"vout": {"max_spread_pct": 5.0}}, [good],
+                                           {"vout": {"spread_pct": bad}})
+                self.assertEqual([(f["measurement"], f["kind"]) for f in failures],
+                                 [("vout", "max_spread_pct")])
+                self.assertIn("nonfinite", failures[0]["note"])
+        self.assertEqual(evaluate_checks({"vout": {"min": 0.2, "max": 1.1}}, [good], {}), [])
+
+
+class TestManifestNumericFields(TempDirTestCase):
+    """A numeric manifest field that is not a finite real number is refused at
+    load, naming the field and the offending value."""
+
+    def _load(self, raw_value: str) -> testbench.Testbench:
+        experiment = self.tmp / "experiment"
+        (experiment / "testbench").mkdir(parents=True, exist_ok=True)
+        (experiment / "testbench" / "tb.json").write_text(
+            '{"name": "x", "netlist": "x.spice", "measure": {"vout": "v(out)"},\n'
+            ' "analyses": ["op"], "nominal_supply_v": ' + raw_value + ',\n'
+            ' "evidence": {"record_kind": "characterization", "data_provenance": "unit test"}}\n'
+        )
+        (experiment / "testbench" / "x.spice").write_text("V1 a 0 1\nR1 a 0 1\n")
+        return testbench.load(experiment)
+
+    def test_a_value_that_is_not_a_number_is_reported_with_its_type(self):
+        for raw, described in (("true", "bool True"), ("false", "bool False"),
+                               ('"1.2"', "str '1.2'"), ("null", "NoneType None"),
+                               ("[1.2]", "list [1.2]")):
+            with self.subTest(value=raw), self.assertRaises(ValueError) as caught:
+                self._load(raw)
+            self.assertIn(f"'nominal_supply_v' must be a finite number, got {described}",
+                          str(caught.exception))
+
+    def test_a_number_that_overflows_to_infinity_is_reported_by_value(self):
+        """``1e999`` is a JSON number, not the ``Infinity`` constant: it decodes
+        to ``inf`` and is refused by the numeric check, without a type name."""
+        for raw, value in (("1e999", "inf"), ("-1e999", "-inf")):
+            with self.subTest(value=raw), self.assertRaises(ValueError) as caught:
+                self._load(raw)
+            self.assertTrue(str(caught.exception).endswith(
+                f"'nominal_supply_v' must be a finite number, got {value}"
+            ), str(caught.exception))
+
+    def test_a_finite_number_loads_as_a_float(self):
+        for raw, expected in (("1.8", 1.8), ("2", 2.0), ("2e0", 2.0)):
+            with self.subTest(value=raw):
+                supply = self._load(raw).nominal_supply_v
+            self.assertIsInstance(supply, float)
+            self.assertEqual(supply, expected)
 
 
 class TestCliPreflight(TempDirTestCase):
