@@ -11,6 +11,12 @@ _None yet._
 
 ## Entries
 
+### 2026-12-17
+
+- **PR #12**: Bump Repo Skills 0.29.15 -> 0.29.20
+- **PR #11**: refactor: consolidate sim/harness finite-number validation
+- **Issue #10** (closed): Consolidate repeated finite-number validation in sim/harness
+
 ### 2026-12-16
 
 - **PR #7**: feat: wire SG13G2 harness, FFT and DNL/INL graders, SAR cocotb testbench
