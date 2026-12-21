@@ -146,12 +146,37 @@ defines them:
   reference-side net in the report's `net_correspondence`. The LVS part is
   item 4's own report, so it cannot be met while that comparison is
   mismatched.
-- **Post-layout verification** (T1 item 7). Analog: the spec suite re-run on
-  the RC-extracted netlist, closing the dynamic FFT rows as
-  [`CLAUDE.md`](CLAUDE.md) requires. Digital: the functional suite re-run on
-  the post-route gate-level netlist with back-annotated SDF timing.
-- **Characterization report and cold-start attestation** (T1 items 8, 9), then
-  the item 10 attestation produced by `klt signoff --attest 10`.
+- **Post-layout verification** (T1 item 7). Digital: the functional suite
+  re-run on the post-route gate-level netlist with back-annotated SDF timing.
+  Analog: for a mixed-signal block the
+  [T1 checklist](https://github.com/2AMLogic/klayout-tools/blob/main/docs/design-evidence-tiers.md)
+  reads this claim with the digital partition in place. It is the analog spec
+  suite re-run on parasitics extracted with the routed controller placed,
+  while the controller switches, closing the dynamic FFT rows as
+  [`CLAUDE.md`](CLAUDE.md) requires. A `klt pex` of the analog cell alone
+  does not make that claim, even beside a passing SDF-annotated digital run:
+  neither run exercises the coupling of the controller's switching into the
+  analog partition.
+  - **This milestone depends on a tool capability that does not exist yet.**
+    No `klt` verb produces that evidence today. `klt pex` runs one cell's
+    testbench unchanged on the schematic leg and the extracted leg, so
+    nothing can be added to the extracted leg alone and nothing crosses the
+    boundary to a neighbouring cell
+    ([`klt signoff` reference](https://github.com/2AMLogic/klayout-tools/blob/main/docs/cli/signoff.md),
+    "Item 7: a declared gap records the claim it cannot make").
+  - **Until one does, declare the gap and leave the item unmet.** The
+    manifest cites the analog-only `klt pex` report and declares the
+    shortfall beside it as a gap row under `spec_rows."7"` (the key
+    `"7.analog"` scopes the row to the analog partition), naming the open
+    klayout-tools issue that would close it. `klt signoff` then keeps item 7
+    `unmet` with reason `partial_coverage`. The declaration records the
+    missing claim and never satisfies it, so **T1 stays open** until the
+    suite has passed with the routed controller placed and switching.
+- **Characterization report** (T1 item 8): per-row performance across
+  conditions, and for the digital partition Fmax, area and power across the
+  corner set, not only functional pass or fail. Then the **cold-start
+  attestation** (T1 item 9) and the item 10 attestation produced by
+  `klt signoff --attest 10`.
 
 ## Blocked and waiting
 
@@ -161,6 +186,7 @@ defines them:
 | #4 (gap-to-T1 tracker) | Rests blocked until all 11 items pass. Its table marks items 1 to 8 and 11 as blocked on #1. Grading against the bounds is the confirmed part of that (see Now); whether work toward those items may start before ratification is open direction question 1. |
 | The limits file | #1 ([`sim/README.md`](sim/README.md)). |
 | `flow/request-par.json` and its `power` block (T1 item 11, digital, gate 1) | No verified tap and endcap masters or strap layers are established for this PDK in the scaffold ([`flow/README.md`](flow/README.md)); pull request #5 proposes the answer. |
+| T1 item 7, the analog claim with the controller placed and switching | A klayout-tools capability: no `klt` verb produces that evidence today (see Later). The declared gap keeps item 7 `unmet` / `partial_coverage`, and T1 open, until one does. The gap must name the open tool issue that would close it; raising that issue is the friction protocol's job ([`CLAUDE.md`](CLAUDE.md)). |
 | Running `klt signoff` in CI | The workflow says the repository has not chosen a pinned `klt` install, and `layout/toolchain.json` describes its pin as a bootstrap starter ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)). |
 | [`measurements/`](measurements/README.md) | Empty until tape-out. |
 
