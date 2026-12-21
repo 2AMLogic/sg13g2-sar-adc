@@ -21,6 +21,16 @@ Analog (``sim/smoke-pdk`` through the real harness code path):
   under an ordinary manifest is recorded (``test_disposable.py`` checks the
   same thing without the PDK).
 
+A second analog fixture, ``sim/smoke-cap-corners``, covers what that operating
+point cannot. The operating point is the same at every capacitor corner, so
+all of the above passing says nothing about whether the ``cap_*`` sections
+reach the ``cap_cmim`` model. This fixture derives the capacitance from a
+unit AC current and, through the same real harness code path, requires it
+positive and ordered low, typical, high across ``cap_ff``, ``tt`` and
+``cap_ss``. With every corner forced to typical (``corners.sabotage``, which
+is what ``selftest`` and ``run --sabotage`` do) the three readings agree and
+that ordering fails.
+
 Digital: ``verification/run.py`` -- the cocotb + Icarus regression for
 ``rtl/sar_ctrl.v``.
 """
@@ -46,10 +56,11 @@ for entry in (str(SIM_DIR), str(TESTS_DIR)):
 
 import environment  # noqa: E402
 from harness import cli, report, runner, testbench, toolchain  # noqa: E402
-from harness.corners import build_grid, resolve_corners, supply_points  # noqa: E402
+from harness.corners import build_grid, resolve_corners, sabotage, supply_points  # noqa: E402
 from harness.pdk import PdkNotFound  # noqa: E402
 
 SMOKE = SIM_DIR / "smoke-pdk"
+CAP_SMOKE = SIM_DIR / "smoke-cap-corners"
 
 
 class TestEnvironmentProbes(unittest.TestCase):
@@ -122,20 +133,32 @@ class TestEnvironmentProbes(unittest.TestCase):
         self.assertEqual(reasons, [])
 
 
-class TestAnalogSmoke(unittest.TestCase):
+class InstalledPdkCase(unittest.TestCase):
+    """What both analog smokes share: the installed PDK, ngspice and the OSDI
+    libraries, and a skip that names whatever is missing. Holds no tests."""
+
+    FIXTURE = SMOKE
+
     def setUp(self):
         self.pdk, reasons = environment.analog_environment()
         if reasons:
             self.skipTest("; ".join(reasons))
         self.tmp = Path(tempfile.mkdtemp(prefix="smoke-pdk-"))
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
-        self.tb = testbench.load(SMOKE)
+        self.tb = testbench.load(self.FIXTURE)
         self.workdirs = 0
 
-    def _point(self, corner):
-        corners = resolve_corners([corner])
+    def _grid(self, corners):
+        """One point per corner at the fixture's single temperature and supply."""
         return build_grid(corners, self.tb.temperatures_c,
-                          supply_points(self.tb.nominal_supply_v, self.tb.supply_tolerance))[0]
+                          supply_points(self.tb.nominal_supply_v, self.tb.supply_tolerance))
+
+    def _point(self, corner):
+        return self._grid(resolve_corners([corner]))[0]
+
+
+class TestAnalogSmoke(InstalledPdkCase):
+    """``sim/smoke-pdk``: the harness-to-PDK wiring."""
 
     def _run(self, corner, seed=None):
         self.workdirs += 1
@@ -266,6 +289,102 @@ class TestAnalogSmoke(unittest.TestCase):
         self.assertFalse((ordinary / report.EVIDENCE_DIR / record_id
                           / report.INCOMPLETE_MARKER).exists())
         self.assertTrue((ordinary / report.SNAPSHOT_DIR / f"{record_id}.spice").is_file())
+
+
+class TestCapacitorCornerSmoke(InstalledPdkCase):
+    """``sim/smoke-cap-corners``: the capacitor-only corners change the MIM
+    capacitance.
+
+    The operating point of ``smoke-pdk`` is the same at ``cap_ff``, ``tt`` and
+    ``cap_ss``, so that fixture cannot tell whether ``cap_bcs`` / ``cap_typ``
+    / ``cap_wcs`` reach the ``cap_cmim`` model. This one measures the
+    capacitance itself, so the ordering low, typical, high is the proof, and
+    the typical-only control is what shows that ordering can fail.
+    """
+
+    FIXTURE = CAP_SMOKE
+    #: The capacitor-only corners, lowest MIM capacitance first.
+    ORDER = ("cap_ff", "tt", "cap_ss")
+    #: Relative spread below which three readings count as one capacitance.
+    #: The real corners step by about 10 % each; decks that differ in nothing
+    #: agree far more closely than this.
+    AGREEMENT_RELTOL = 1e-9
+
+    def _measure(self, corners, label):
+        """Simulate one point per corner; every point must succeed."""
+        points = self._grid(corners)
+        self.workdirs += 1
+        results = runner.run_grid(self.tb, self.pdk, points, self.tmp / f"{self.workdirs}-{label}")
+        for result in results:
+            self.assertEqual(result.status, "ok", f"{result.point.corner_id}: {result.message}")
+        return points, results
+
+    @staticmethod
+    def _capacitances(results):
+        return {result.point.corner.name: result.measurements["c"] for result in results}
+
+    def _assert_ordered(self, values):
+        """Three positive capacitances: low at ``cap_ff``, typical at ``tt``,
+        high at ``cap_ss``."""
+        for corner, value in values.items():
+            self.assertGreater(value, 0.0, f"{corner}: capacitance must be positive")
+        low, typical, high = (values[corner] for corner in self.ORDER)
+        self.assertGreater(typical, low, values)
+        self.assertGreater(high, typical, values)
+
+    def _failures(self, points, results):
+        """The manifest's own limits, as ``(kind, axis)`` per failure."""
+        analysis = report.analyze_results(self.tb, points, results)
+        self.assertTrue(analysis["reconciliation"]["complete"])
+        return [(failure["kind"], failure.get("axis")) for failure in analysis["failures"]]
+
+    def test_capacitor_corners_order_the_mim_capacitance(self):
+        points, results = self._measure(resolve_corners(self.ORDER), "normal")
+        self._assert_ordered(self._capacitances(results))
+        self.assertEqual(self._failures(points, results), [])
+
+    def test_typical_only_control_agrees_and_fails_the_ordering(self):
+        """``corners.sabotage`` keeps the names and forces every section to
+        typical: the same deck three times, so one capacitance three times.
+        The readings agree, the ordering that passes above fails, and the
+        manifest's process-spread limit is the only one that notices."""
+        corners = sabotage(resolve_corners(self.ORDER))
+        self.assertEqual({corner.sections for corner in corners},
+                         {resolve_corners(["tt"])[0].sections})
+        points, results = self._measure(corners, "sabotaged")
+        values = self._capacitances(results)
+        mean = sum(values.values()) / len(values)
+        self.assertLessEqual(max(values.values()) - min(values.values()),
+                             self.AGREEMENT_RELTOL * abs(mean), values)
+        with self.assertRaises(AssertionError):
+            self._assert_ordered(values)
+        self.assertEqual(self._failures(points, results),
+                         [("min_spread_pct_by_axis", "process")])
+
+    def test_cli_run_selftest_and_sabotage(self):
+        """The same verdicts through the CLI, on the manifest's own corners: a
+        plain run passes and, being disposable, records nothing, ``selftest``
+        (the harness's corner-switching control) passes, and ``run
+        --sabotage`` fails the process-spread limit. Each case is ``(argv,
+        exit code, line in stdout, line in stderr)``."""
+        cases = (
+            (["run", str(CAP_SMOKE)], 0, "3/3 points ok", ""),
+            (["selftest", str(CAP_SMOKE)], 0,
+             "ok: corner switching demonstrably changes the simulated result", ""),
+            (["run", str(CAP_SMOKE), "--sabotage"], 1, "3/3 points ok",
+             "FAIL: c min_spread_pct_by_axis on the process axis="),
+        )
+        for argv, code, in_stdout, in_stderr in cases:
+            with self.subTest(command=" ".join(argv)):
+                out, err = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                    status = cli.main([*argv, "--workdir", str(self.tmp / "cli")])
+                self.assertEqual(status, code, f"{out.getvalue()}\n{err.getvalue()}")
+                self.assertIn(in_stdout, out.getvalue())
+                if argv[0] == "run":
+                    self.assertIn("nothing recorded", out.getvalue())
+                if in_stderr:
+                    self.assertIn(in_stderr, err.getvalue())
 
 
 class TestDigitalSmoke(unittest.TestCase):

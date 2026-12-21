@@ -2,8 +2,10 @@
 ``sim/pdk.json``, ``harness/pdk.py`` (multi-family libraries, OSDI, the
 ``.fetched-version`` marker), ``harness/corners.py`` (per-family corner
 bundles and their mismatch twins), ``harness/runner.py`` (per-family
-``.lib`` lines, unquoted ``pre_osdi``, the ignored-model diagnostic) and the
-CLI's PDK-input preflight.
+``.lib`` lines, unquoted ``pre_osdi``, the ignored-model diagnostic), the
+CLI's PDK-input preflight, and the committed capacitor-corner smoke fixture
+``sim/smoke-cap-corners`` (its corners, its decks and its limits, without
+simulating it).
 
 Everything here runs against fake PDK installs written into a temporary
 directory -- no real PDK, no ngspice. The one class that reads the installed
@@ -33,9 +35,9 @@ for entry in (str(SIM_DIR), str(TESTS_DIR)):
         sys.path.insert(0, entry)
 
 import environment  # noqa: E402
-from harness import cli, corners, runner, testbench, toolchain  # noqa: E402
+from harness import cli, corners, report, runner, testbench, toolchain  # noqa: E402
 from harness import pdk as pdk_mod  # noqa: E402
-from harness.corners import Corner, PvtPoint  # noqa: E402
+from harness.corners import Corner, PvtPoint, build_grid, resolve_corners, supply_points  # noqa: E402
 from harness.pdk import Pdk, PdkConfigError, PdkNotFound  # noqa: E402
 from harness.report import evaluate_checks  # noqa: E402
 
@@ -51,6 +53,7 @@ IGNORED_MODEL_OUTPUT = (
     "  .model xm1:sg13g2_lv_nmos_psp_rf pspnqs103va type=+1 level=103.60 tr=27. ...\n"
     "Unknown model type pspnqs103va - ignored\n\n" + GOOD_OUTPUT
 )
+CAP_SMOKE = SIM_DIR / "smoke-cap-corners"
 
 
 def section_names(text: str) -> set[str]:
@@ -512,6 +515,63 @@ class TestComposeDeck(TempDirTestCase):
                                                                               ".ends"]).splitlines()
         self.assertEqual(lines[lines.index(".subckt wrap a b") + 1], ".ends")
         self.assertIn("set num_threads=2", lines)
+
+
+class TestCapacitorCornerFixture(TempDirTestCase):
+    """``sim/smoke-cap-corners`` without the PDK: the committed manifest
+    selects the capacitor-only corners, each deck carries its corner's MIM
+    section, and the manifest's own limits tell an ordered grid from a flat
+    one. What the installed PDK measures is ``test_smoke.py``'s job."""
+
+    #: Plausible readings for a 7 x 7 um ``cap_cmim``: ``cap_carea`` at 0.9 x,
+    #: 1 x and 1.1 x 1.5 fF/um^2 over 49 um^2, plus the 1.12 fF perimeter term
+    #: that no corner scales.
+    LOW_TYPICAL_HIGH = (67.27e-15, 74.62e-15, 81.97e-15)
+
+    def setUp(self):
+        super().setUp()
+        self.fake = FakeInstall(self.tmp)
+        self.tb = testbench.load(CAP_SMOKE)
+        self.corners = resolve_corners(self.tb.corners)
+
+    def _failures(self, values):
+        """``(kind, axis)`` of every limit the manifest fails on synthetic
+        successful results that carry ``values``, one per corner."""
+        points = build_grid(self.corners, self.tb.temperatures_c,
+                            supply_points(self.tb.nominal_supply_v, self.tb.supply_tolerance))
+        results = [runner.PointResult(point=point, status="ok", measurements={"c": value})
+                   for point, value in zip(points, values)]
+        analysis = report.analyze_results(self.tb, points, results)
+        self.assertTrue(analysis["reconciliation"]["complete"])
+        return [(failure["kind"], failure.get("axis")) for failure in analysis["failures"]]
+
+    def test_the_manifest_selects_the_capacitor_only_corners(self):
+        self.assertEqual([corner.name for corner in self.corners], ["cap_ff", "tt", "cap_ss"])
+        for corner, section in zip(self.corners, ("cap_bcs", "cap_typ", "cap_wcs")):
+            with self.subTest(corner=corner.name):
+                self.assertEqual(corner.sections, ("mos_tt", section, "res_typ"))
+
+    def test_each_deck_carries_its_corner_section_in_the_cap_library_line(self):
+        cap_lib = self.fake.variant / MODELS / LIB_NAMES[1]
+        sections = []
+        for corner in self.corners:
+            deck = runner.compose_deck(self.tb, self.fake.pdk(),
+                                       PvtPoint(corner=corner, temp_c=27.0, vdd=1.2))
+            lines = [line for line in deck.splitlines() if line.startswith(f'.lib "{cap_lib}" ')]
+            self.assertEqual(len(lines), 1, deck)
+            sections.append(lines[0].rsplit(" ", 1)[1])
+        self.assertEqual(sections, ["cap_bcs", "cap_typ", "cap_wcs"])
+
+    def test_the_manifest_limits_tell_an_ordered_grid_from_a_flat_one(self):
+        """An ordered grid passes; three equal readings fail only the
+        process-spread limit; a non-positive or implausibly small reading
+        fails its own minimum."""
+        low, typical, high = self.LOW_TYPICAL_HIGH
+        self.assertEqual(self._failures((low, typical, high)), [])
+        self.assertEqual(self._failures((typical, typical, typical)),
+                         [("min_spread_pct_by_axis", "process")])
+        self.assertEqual(self._failures((-low, typical, high)), [("min", None)])
+        self.assertEqual(self._failures((low / 100, typical, high)), [("min", None)])
 
 
 class TestRunPointDiagnostics(TempDirTestCase):

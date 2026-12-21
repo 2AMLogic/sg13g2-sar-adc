@@ -1,8 +1,8 @@
 # sim
 
 Analog testbenches, the PVT-corner harness and its results (ngspice). Nothing
-here is evidence about the ADC yet: the only experiment is a harness smoke,
-and its numbers say nothing about the specification.
+here is evidence about the ADC yet: the only experiments are harness smokes,
+and their numbers say nothing about the specification.
 
 | Path | What it is |
 |---|---|
@@ -10,6 +10,7 @@ and its numbers say nothing about the specification.
 | `pdk.json` | Where the PDK is and which of its files the harness reads: `cornerMOSlv.lib`, `cornerCAP.lib`, `cornerRES.lib` and the OSDI model libraries. |
 | `toolchain.json` | Pinned PDK release and the ngspice / Python floors, checked before any `run`. |
 | `smoke-pdk/` | A one-device testbench that proves the harness-to-PDK wiring. Not a design netlist and never evidence: its manifest declares `"disposable": true`, so `run` records nothing for it. |
+| `smoke-cap-corners/` | A one-capacitor testbench that shows the MIM capacitor corners change the capacitance the simulator uses. Disposable like `smoke-pdk`: not a design netlist, never recorded. |
 | `tests/` | Hermetic unit tests (`unittest`, also runnable under pytest) plus the PDK- and tool-dependent smoke tests, which skip with an explicit reason when their tools are absent. |
 
 ## PDK
@@ -44,6 +45,7 @@ From `sim/`:
 python3 -m harness.cli list
 python3 -m harness.cli run      smoke-pdk --no-write
 python3 -m harness.cli selftest smoke-pdk --corners tt,ff,ss
+python3 -m harness.cli run      smoke-cap-corners
 ```
 
 From the repo root, set `PYTHONPATH=sim` and name the experiment by its path
@@ -55,13 +57,19 @@ a bare slug is resolved relative to the current directory. Both refuse, before a
 an OSDI library the decks need is missing, and when the toolchain has drifted
 from `toolchain.json` (exit 3; `--allow-toolchain-drift` overrides drift only).
 
-`smoke-pdk` is a disposable testbench, so `run` always takes the `--no-write`
-path for it: the flag above is redundant, and passing `--subset-reason` (what
+Both smokes are disposable testbenches, so `run` always takes the `--no-write`
+path for them: the flag above is redundant, and passing `--subset-reason` (what
 admits a reduced grid into the record trail for a design manifest) does not
 turn the smoke into a record. The run reports its scratch workspace, exits
 with the simulator/check verdict, and writes no record, evidence bundle or
 netlist snapshot. See "Disposable testbenches" in
 [harness/README.md](harness/README.md).
+
+`smoke-cap-corners` drives one `cap_cmim` with a unit AC current at `cap_ff`,
+`tt` and `cap_ss` and derives the capacitance from the node voltage. A plain
+`run` passes; `run --sabotage` forces every corner to typical, the three
+capacitances agree, and the run exits 1 on the manifest's process-spread
+limit; `selftest smoke-cap-corners` makes the same comparison and passes.
 
 A point whose device model ngspice silently dropped (`Unknown model type ...
 - ignored`, which ngspice reports as a warning while still exiting 0) is
@@ -80,7 +88,10 @@ python3 -m pytest sim/tests
 The hermetic tests cover the FFT and DNL/INL graders over synthetic
 waveforms (ideal ones, and planted failures: a stuck bit, clipping, a
 missing code, a bowed transfer characteristic), the config-driven limits
-check, the corner and deck wiring against fake PDK installs, the digital
+check, the corner and deck wiring against fake PDK installs, the
+`smoke-cap-corners` fixture on synthetic readings (which corners its manifest
+selects, which MIM section each deck carries, and that its limits fail a grid
+that does not move), the digital
 runner's logic with the simulator mocked out, and the recording policy: the
 real CLI run against a temporary copy of `smoke-pdk` records nothing with or
 without `--subset-reason`, while the same grid under an ordinary manifest is
@@ -105,7 +116,12 @@ would leave the output at the supply), the process corners move the operating
 point, and `tt_mismatch` reproduces its operating point for repeated seeds
 and varies across different seeds. Each run executes `setseed <seed>`,
 `reset`, then `op` so ngspice re-evaluates the model's random expressions
-with the chosen seed. Plain `tt` gives the same result across seeds. The
+with the chosen seed. Plain `tt` gives the same result across seeds. It also
+runs `smoke-cap-corners`: the MIM capacitance it derives from a unit AC
+current is positive and ordered low, typical, high across `cap_ff`, `tt` and
+`cap_ss`, which the operating point cannot show because it is the same at
+every capacitor corner; with every corner forced to typical
+(`corners.sabotage`) the three readings agree and that ordering fails. The
 digital smoke runs `verification/run.py`.
 
 ## Corners and Monte Carlo
@@ -114,7 +130,8 @@ A corner is one `LIB` section per device family, in the order MOS, MIM cap,
 resistor: `tt` is `mos_tt` / `cap_typ` / `res_typ`; `ff` and `ss` skew every
 family; `fs` and `sf` skew only the MOS; `cap_ff` / `cap_ss` and `res_ff` /
 `res_ss` skew one passive family. Corner sets: `tt`, `mos` (the default),
-`cap`, `res`.
+`cap`, `res`. `smoke-cap-corners` is where `cap_ff` / `cap_ss` are shown to
+move a `cap_cmim`.
 
 Every corner has a `_mismatch` twin that enables the PDK's per-instance
 local mismatch models. Use `--corners tt_mismatch` for local mismatch at
