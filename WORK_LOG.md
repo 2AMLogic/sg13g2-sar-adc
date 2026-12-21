@@ -11,6 +11,11 @@ _None yet._
 
 ## Entries
 
+### 2026-12-21
+
+- **PR #14**: docs: write the roadmap
+- **Issue #20** (closed): tb.json corner-matrix checks support inclusive bounds only (no strict upper bound)
+
 ### 2026-12-17
 
 - **PR #12**: Bump Repo Skills 0.29.15 -> 0.29.20
