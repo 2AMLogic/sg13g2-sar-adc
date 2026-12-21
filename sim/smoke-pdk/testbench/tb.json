@@ -4,6 +4,7 @@
   "description": "Harness smoke: one sg13_lv_nmos with an rhigh pull-up and a MIM cap, simulated at the selected SG13G2 corner sections with every configured OSDI model preloaded. Verifies the harness-to-PDK wiring, not any ADC specification.",
   "claim": "The composed deck loads every configured corner library and OSDI model, the harness-owned vdd_val reaches the fragment, and the lv MOS device conducts (it was not silently dropped).",
   "netlist_provenance": "schematic (harness smoke fixture, not a design netlist)",
+  "disposable": true,
   "nominal_supply_v": 1.2,
   "supply_tolerance": 0.0,
   "temperatures_c": [27.0],
@@ -30,7 +31,7 @@
   },
   "evidence": {
     "notes": [
-      "Harness wiring smoke only; its numbers are not evidence about the ADC and a run must stay --no-write.",
+      "Harness wiring smoke only; its numbers are not evidence about the ADC. The manifest is disposable, so run never records it.",
       "MIM-cap corners only move transient results, so the op analysis here exercises the cap model's loading, not its corner skew."
     ]
   }

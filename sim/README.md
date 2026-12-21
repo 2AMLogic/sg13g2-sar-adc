@@ -9,7 +9,7 @@ and its numbers say nothing about the specification.
 | `harness/` | The sim-harness-core scaffold extended for IHP SG13G2 (see [harness/README.md](harness/README.md)). Standard library only. |
 | `pdk.json` | Where the PDK is and which of its files the harness reads: `cornerMOSlv.lib`, `cornerCAP.lib`, `cornerRES.lib` and the OSDI model libraries. |
 | `toolchain.json` | Pinned PDK release and the ngspice / Python floors, checked before any `run`. |
-| `smoke-pdk/` | A one-device testbench that proves the harness-to-PDK wiring. Not a design netlist; never record it. |
+| `smoke-pdk/` | A one-device testbench that proves the harness-to-PDK wiring. Not a design netlist and never evidence: its manifest declares `"disposable": true`, so `run` records nothing for it. |
 | `tests/` | Hermetic unit tests (`unittest`, also runnable under pytest) plus the PDK- and tool-dependent smoke tests, which skip with an explicit reason when their tools are absent. |
 
 ## PDK
@@ -55,6 +55,14 @@ a bare slug is resolved relative to the current directory. Both refuse, before a
 an OSDI library the decks need is missing, and when the toolchain has drifted
 from `toolchain.json` (exit 3; `--allow-toolchain-drift` overrides drift only).
 
+`smoke-pdk` is a disposable testbench, so `run` always takes the `--no-write`
+path for it: the flag above is redundant, and passing `--subset-reason` (what
+admits a reduced grid into the record trail for a design manifest) does not
+turn the smoke into a record. The run reports its scratch workspace, exits
+with the simulator/check verdict, and writes no record, evidence bundle or
+netlist snapshot. See "Disposable testbenches" in
+[harness/README.md](harness/README.md).
+
 A point whose device model ngspice silently dropped (`Unknown model type ...
 - ignored`, which ngspice reports as a warning while still exiting 0) is
 recorded as **failed**, never as a result.
@@ -72,8 +80,11 @@ python3 -m pytest sim/tests
 The hermetic tests cover the FFT and DNL/INL graders over synthetic
 waveforms (ideal ones, and planted failures: a stuck bit, clipping, a
 missing code, a bowed transfer characteristic), the config-driven limits
-check, the corner and deck wiring against fake PDK installs, and the digital
-runner's logic with the simulator mocked out.
+check, the corner and deck wiring against fake PDK installs, the digital
+runner's logic with the simulator mocked out, and the recording policy: the
+real CLI run against a temporary copy of `smoke-pdk` records nothing with or
+without `--subset-reason`, while the same grid under an ordinary manifest is
+recorded.
 
 The smoke tests need the PDK and the tools, and **skip** -- with the reason
 printed -- when one is missing, so a PDK-free job stays green and says why:
