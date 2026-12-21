@@ -21,7 +21,7 @@ re-derive it.
 | `pdk.py` | PDK discovery: env var / `PDK_ROOT` / `sim/pdk.local.json` / `sim/pdk.json` / built-in search-root resolution order. PDK name, variant scheme, and model-file paths come from `sim/pdk.json` (block-authored config, not part of this package) rather than being hardcoded. |
 | `corners.py` | The classic five MOS process corners (`tt`/`ff`/`ss`/`fs`/`sf`) as the default corner set, plus the PVT-grid arithmetic (`Corner`, `PvtPoint`, `build_grid`, `supply_points`, `resolve_corners`) and the `sabotage()` negative control. |
 | `toolchain.py` | Toolchain pin/drift checking against `sim/toolchain.json` (PDK version, ngspice floor, Python floor). Fully generic already — no block-specific content. |
-| `testbench.py` | The `tb.json` manifest schema: netlist-fragment discipline (forbidden directives and reserved PVT parameter names the harness owns), `checks` validation, `netlist_provenance` semantics. Fully generic already. |
+| `testbench.py` | The `tb.json` manifest schema: netlist-fragment discipline (forbidden directives and reserved PVT parameter names the harness owns), `checks` validation, `netlist_provenance` semantics, and the `disposable` recording policy. Fully generic already. |
 | `runner.py` | `compose_deck()` — assembles one complete ngspice deck from a testbench fragment, the resolved PDK's models, and one PVT point's corner sections. `run_point()` / `run_grid()` execute it and parse measurements. |
 | `evidence.py` | `BaseExtensions` — an open, unstructured evidence-record extension slot (`extra` dict + `notes`), so a fresh block has a working evidence path before it has ratified its own schema. |
 | `report.py` | Record-id minting (`<YYYYMMDD>-<HHMMSS>-<short-sha>`) and exclusive reservation of the record's `corners/<record-id>/` evidence bundle (raw per-point logs and composed decks, `INCOMPLETE` until the record is written), grid summaries, per-axis sensitivity, spec-check evaluation, and an append-only Markdown writer. |
@@ -130,10 +130,11 @@ order does not matter.
 
 `run` applies the same reconciliation to its exit code. A recorded run
 exits 0 only when its record's status is `pass` or `characterized`, so the
-exit code and the record verdict always agree. A `--no-write` run, which
-saves no record, also requires complete reconciliation, all points ok and
-every limit met. A mismatch prints its problems and sample identities to
-stderr and exits 1. A recorded run still writes its error record first.
+exit code and the record verdict always agree. A `--no-write` run (or a run
+of a disposable testbench), which saves no record, also requires complete
+reconciliation, all points ok and every limit met. A mismatch prints its
+problems and sample identities to stderr and exits 1. A recorded run still
+writes its error record first.
 
 ## Configuration this core reads (block-authored, not shipped here)
 
@@ -210,6 +211,12 @@ stderr and exits 1. A recorded run still writes its error record first.
   intended supply/temperature choice to `nominal_supply_v` /
   `supply_tolerance` / `temperatures_c`, whose manifest `params` collision
   check this extends.
+
+  `disposable` (default `false`) is the manifest's recording policy: `true`
+  declares that the testbench is not evidence, and `run` then never records
+  it (see "Disposable testbenches" below). It must be a JSON boolean;
+  `"false"`, `0`, `null` and any other value are rejected at load, naming
+  the manifest and the field, rather than read for their truthiness.
 
   A corner-matrix manifest must also carry at least one executable limit in
   `checks`; omitted, empty and description-only checks are rejected at load
@@ -289,7 +296,9 @@ nothing behind. The reason is recorded verbatim as the record's
 turn the run into full-matrix evidence — the record still says "Subset of the
 mandated PVT matrix" with its gaps, and evidence review judges whether the
 reason is adequate. Full-matrix runs need no reason. `--no-write` and
-`--sabotage` runs record nothing, so they explore reduced grids freely.
+`--sabotage` runs record nothing, so they explore reduced grids freely; so
+does every run of a disposable testbench, for which a reason is ignored
+rather than accepted.
 
 **Behaviour change.** Earlier versions recorded such a subset with
 "Justification: (none given)". Scripts that record a reduced matrix must now
@@ -302,7 +311,32 @@ name a finished record of the same experiment, `sim/<slug>/records/<record-id>.m
 — a netlist snapshot or `corners/<record-id>/` bundle alone does not count —
 or the run is refused before anything is created (exit 2, error listing the
 nearest existing ids). Blank means no supersession; `--no-write` and
-`--sabotage` runs skip the check.
+`--sabotage` runs, and runs of a disposable testbench, skip the check.
+
+### Disposable testbenches
+
+A manifest that declares `"disposable": true` says its testbench is not
+evidence: a harness smoke fixture whose numbers prove wiring and nothing
+about the block (`sim/smoke-pdk` is this repo's). The declaration is the
+testbench's own recording policy, not a default the command line can
+override. `run` switches such a run to the scratch-only path — the one
+`--no-write` selects — before the subset and supersession checks, so:
+
+- no record, no `corners/<record-id>/` bundle and no netlist snapshot is
+  created, with or without `--no-write`;
+- `--subset-reason`, `--supersedes` and `--claim` apply to nothing. Whichever
+  of them was passed is named in a `note:` on stderr, so a caller who
+  expected a record is told why there is none; the run is not refused;
+- the exit status is the simulator/check verdict, exactly as for
+  `--no-write`: 0 only when the results reconcile with the grid, every point
+  is ok and every limit is met;
+- the scratch workspace is reported as usual (`scratch workspace: …`, then
+  `decks and logs: …`), and the closing line reads `disposable testbench
+  (its manifest declares "disposable": true): nothing recorded`.
+
+A manifest without the key is recorded as before: the full matrix freely, a
+subset only with `--subset-reason`. `selftest` writes no evidence for any
+manifest and is unaffected.
 
 ### Where a run writes
 
@@ -311,9 +345,9 @@ nearest existing ids). Blank means no supersession; `--no-write` and
 | Recorded run's record, netlist snapshot | `sim/<slug>/records/`, `sim/<slug>/netlist-snapshots/` (append-only) |
 | Recorded run's per-point logs and retained decks | `sim/<slug>/corners/<record-id>/` (the evidence bundle; `INCOMPLETE` until the record is written) |
 | Frozen inputs of a recorded run (exact `tb.json` and netlist fragment bytes) | `sim/<slug>/corners/<record-id>/frozen/` (read-only where the platform allows) |
-| Frozen inputs of a `--no-write` / `--sabotage` run and of `selftest` | `frozen/` inside that invocation's scratch workspace (nothing permanent) |
+| Frozen inputs of a `--no-write` / `--sabotage` run, of any run of a disposable testbench, and of `selftest` | `frozen/` inside that invocation's scratch workspace (nothing permanent) |
 | Executed decks and simulator scratch (`run`) | `<parent>/run-<UTC>-<random>/`, parent = `--workdir` or `sim/<slug>/_build/` |
-| `--no-write` / `--sabotage` decks and logs | `<parent>/nowrite-…/` or `<parent>/sabotage-…/` (nothing under `corners/`) |
+| `--no-write` / `--sabotage` / disposable-testbench decks and logs | `<parent>/nowrite-…/` or `<parent>/sabotage-…/` (nothing under `corners/`) |
 | `selftest` grids | `<parent>/selftest-…/normal/` and `…/sabotaged/`, parent = `--workdir` or `sim/<slug>/_selftest/` |
 
 Every `run` / `selftest` invocation creates its **own** scratch workspace

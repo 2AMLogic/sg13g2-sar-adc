@@ -15,7 +15,11 @@ Analog (``sim/smoke-pdk`` through the real harness code path):
 * the process corners move the operating point through the composed decks;
 * local mismatch draws repeat for a given seed and vary across seeds.
   The plain ``tt`` operating point stays constant across seeds;
-* the CLI's ``run`` and ``selftest`` (the corner-switching negative control).
+* the CLI's ``run`` and ``selftest`` (the corner-switching negative control);
+* the fixture's recording policy: its manifest is disposable, so ``run``
+  records nothing for it even with ``--subset-reason``, while the same grid
+  under an ordinary manifest is recorded (``test_disposable.py`` checks the
+  same thing without the PDK).
 
 Digital: ``verification/run.py`` -- the cocotb + Icarus regression for
 ``rtl/sar_ctrl.v``.
@@ -26,6 +30,7 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import io
+import json
 import shutil
 import sys
 import tempfile
@@ -213,6 +218,54 @@ class TestAnalogSmoke(unittest.TestCase):
         for name in (report.RECORDS_DIR, report.EVIDENCE_DIR, report.SNAPSHOT_DIR):
             if name not in {entry.split("/")[0] for entry in before}:
                 self.assertFalse((SMOKE / name).exists(), name)
+
+    def _fixture_copy(self, name, *, disposable=True):
+        """The committed testbench copied to ``<tmp>/<name>/``, so a recording
+        regression cannot write into the committed experiment. With
+        ``disposable=False`` the declaration is dropped: an ordinary manifest
+        with the same fragment and the same one-point grid."""
+        experiment = self.tmp / name
+        shutil.copytree(SMOKE / testbench.TESTBENCH_DIRNAME,
+                        experiment / testbench.TESTBENCH_DIRNAME)
+        if not disposable:
+            path = experiment / testbench.TESTBENCH_DIRNAME / testbench.MANIFEST_NAME
+            manifest = json.loads(path.read_text())
+            del manifest["disposable"]
+            path.write_text(json.dumps(manifest, indent=2) + "\n")
+        return experiment
+
+    def _cli(self, *argv):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = cli.main(list(argv))
+        return code, out.getvalue(), err.getvalue()
+
+    def test_cli_run_never_records_the_smoke(self):
+        """``run`` without ``--no-write`` -- bare, then with the subset reason
+        that admits an ordinary one-corner run into the record trail -- still
+        leaves nothing but its scratch workspace."""
+        reason = ("--subset-reason", "harness bring-up")
+        for name, flags in (("bare", ()), ("reasoned", reason)):
+            with self.subTest(flags=flags):
+                experiment = self._fixture_copy(name)
+                code, out, err = self._cli("run", str(experiment), *flags)
+                self.assertEqual(code, 0, f"{out}\n{err}")
+                self.assertIn(f"scratch workspace: {experiment / '_build'}", out)
+                self.assertIn("1/1 points ok", out)
+                self.assertIn("nothing recorded", out)
+                self.assertEqual({path.name for path in experiment.iterdir()},
+                                 {testbench.TESTBENCH_DIRNAME, "_build"})
+        # Positive control: without the declaration the same run is recorded.
+        ordinary = self._fixture_copy("ordinary", disposable=False)
+        code, out, err = self._cli("run", str(ordinary), *reason)
+        self.assertEqual(code, 0, f"{out}\n{err}")
+        records = list((ordinary / report.RECORDS_DIR).glob("*.md"))
+        self.assertEqual(len(records), 1, out)
+        record_id = records[0].stem
+        self.assertTrue((ordinary / report.EVIDENCE_DIR / record_id / "tt_27c_1.20v.log").is_file())
+        self.assertFalse((ordinary / report.EVIDENCE_DIR / record_id
+                          / report.INCOMPLETE_MARKER).exists())
+        self.assertTrue((ordinary / report.SNAPSHOT_DIR / f"{record_id}.spice").is_file())
 
 
 class TestDigitalSmoke(unittest.TestCase):
