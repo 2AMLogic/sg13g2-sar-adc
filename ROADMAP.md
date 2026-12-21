@@ -20,8 +20,12 @@ results under `sim/` and `verification/`; the bounds are the target table in
 
 ## Where it stands
 
-- **Design stage: `spec`. Area: not yet measured.** Nothing is designed, taped
-  out or measured ([`README.md`](README.md) status fence).
+- **Design stage: `spec`. Area: not yet measured**
+  ([`README.md`](README.md) status fence). No analog schematic is drawn
+  ([`design/`](design/README.md)) and nothing is physically implemented: the
+  tree holds no synthesized netlist, routed design or layout. Nothing is taped
+  out or measured. The one design source on `main` is the first-cut SAR
+  controller RTL listed below.
 - **The target specification is still DRAFT on `main`.** The eight-row table in
   [`README.md`](README.md) is marked DRAFT and [`spec/`](spec/README.md) is
   empty. Pull request #5 proposes the specification and its decision record; it
@@ -51,17 +55,52 @@ results under `sim/` and `verification/`; the bounds are the target table in
   [`CLAUDE.md`](CLAUDE.md): an EE review and a market review by distinct
   non-author reviewers against the pull request's head, then operator
   ratification with `2am/ratification` green, then merge of that head. A new
-  push restarts the reviews. Everything below waits on this.
+  push restarts the reviews.
+
+What is confirmed to wait on ratification:
+
+- **The limits file.** By design there is none until issue #1 ratifies the
+  bounds, and the graders carry no specification value of their own
+  ([`sim/README.md`](sim/README.md) §Graders and limits).
+- **Any verdict graded against the bounds.** T1 item 5 requires the spec table
+  itself to be ratified; a verdict against a draft row is provisional by
+  construction
+  ([T1 checklist](https://github.com/2AMLogic/klayout-tools/blob/main/docs/design-evidence-tiers.md)).
+- **The controller's clocking and the final `partition_boundary`** (see Next).
+- **The content of [`spec/`](spec/README.md)**, empty until issue #1 closes.
+
+Whether exploratory work may start before ratification, meaning schematics and
+bench development against the DRAFT rows, is **not decided**. That is open
+direction question 1, and nothing in this file answers it.
 
 ## Next
 
-Each of these is named in the repository as the step that follows
-ratification. None has its own issue yet; the gap-to-T1 tracker (#4) lists the
-checklist items they close.
+None of these has its own issue yet; the gap-to-T1 tracker (#4) lists the
+checklist items they close. They are split by what is known about their
+dependence on ratification.
+
+**Confirmed to wait on ratification**, each by the source it cites:
 
 - **Write the limits file from the ratified bounds.** The graders carry no
   specification value until issue #1 ratifies the bounds; then the bounds become
   the limits file ([`sim/README.md`](sim/README.md) §Graders and limits).
+- **Settle the controller's cycle allocation against the ratified clock row.**
+  The controller on `main` takes N + 3 cycles per back-to-back conversion,
+  which [`rtl/README.md`](rtl/README.md) calls "a property of this first cut,
+  not a decision"; pull request #5 proposes a different clocking, so the RTL and
+  its regression follow whatever is ratified.
+- **Rewrite `partition_boundary`** in the manifest with the instantiated cells,
+  nets and boundary crossings. The manifest keeps it provisional until the
+  target specification is ratified and the schematic and RTL exist
+  ([`signoff/block-manifest.json`](signoff/block-manifest.json)).
+
+**Start awaiting a decision** (open direction question 1). The tracker marks
+items 1, 5 and 6 as blocked on #1, and the operator has not yet said whether
+the work itself may begin against the DRAFT rows and be re-graded once the
+bounds are ratified. Plan these as pending that answer, not as deferred.
+Either way, any result they produce is graded only against the ratified
+bounds:
+
 - **Bring the block's benches into the harness**: coherent-FFT dynamic
   characterization, static ramp / code-density DNL/INL, and capacitor-mismatch
   Monte Carlo ([`CLAUDE.md`](CLAUDE.md) §Harness bootstrap). The Monte Carlo
@@ -69,32 +108,48 @@ checklist items they close.
   ([`sim/README.md`](sim/README.md) §Corners and Monte Carlo). T1 items 5, 6, 9.
 - **Draw the analog signal path** under `design/`: the capacitive DAC, the
   bootstrapped sampling switches and the dynamic latched comparator
-  ([`README.md`](README.md), [`rtl/README.md`](rtl/README.md)). T1 item 1; moves
-  the stage to `schematic-sim` once simulated evidence is recorded.
-- **Settle the controller's cycle allocation against the ratified clock row.**
-  The controller on `main` takes N + 3 cycles per back-to-back conversion,
-  which [`rtl/README.md`](rtl/README.md) calls "a property of this first cut,
-  not a decision"; pull request #5 proposes a different clocking, so the RTL and
-  its regression follow whatever is ratified.
-- **Rewrite `partition_boundary`** in the manifest with the instantiated cells,
-  nets and boundary crossings once the schematic and RTL exist
-  ([`signoff/block-manifest.json`](signoff/block-manifest.json)).
+  ([`README.md`](README.md), [`rtl/README.md`](rtl/README.md)). T1 item 1,
+  analog partition; moves the stage to `schematic-sim` once simulated evidence
+  is recorded.
 
 ## Later
 
 In the order of the stage ladder in [`README.md`](README.md)
-(`spec | schematic-sim | layout-DRC-LVS-clean | extracted-verified | silicon`):
+(`spec | schematic-sim | layout-DRC-LVS-clean | extracted-verified | silicon`).
+Items 1, 2, 5, 7 and 11 need their own evidence for each partition, cited
+under the keys `<item>.analog` and `<item>.digital`
+([`signoff/block-manifest.json`](signoff/block-manifest.json)). Where the two
+partitions need different evidence, both are named below as the
+[T1 checklist](https://github.com/2AMLogic/klayout-tools/blob/main/docs/design-evidence-tiers.md)
+defines them:
 
 - **Full PVT corner verification and Monte Carlo evidence against the ratified
-  rows** (T1 items 5 and 6).
-- **Digital place-and-route with a real power delivery network**, gated on the
-  three reads in [`flow/README.md`](flow/README.md): `power.pdn`,
-  `power_connectivity.status` in gate-level LVS, and a `klt erc` supply read
-  (T1 item 11).
+  rows** (T1 items 5 and 6). Analog: corner-matrix simulation of every spec
+  row. Digital: multi-corner static timing analysis, setup and hold, plus the
+  bit-exact functional suite.
+- **Digital synthesis and place-and-route with a real power delivery
+  network.** Synthesis produces the gate-level netlist (T1 item 1, digital) and
+  place-and-route the routed layout (T1 item 2, digital). Power delivery
+  (T1 item 11, digital) is gated on the three reads in
+  [`flow/README.md`](flow/README.md): `power.pdn`,
+  `power_connectivity.status` in gate-level LVS, and a `klt erc` supply read.
+  Those three reads say nothing about the analog partition.
 - **Layout, DRC clean and LVS clean through `klt`** (T1 items 2, 3, 4); the
   measured area then replaces "not yet measured".
-- **Post-layout RC-extracted verification**, closing the dynamic FFT rows on
-  extracted netlists as [`CLAUDE.md`](CLAUDE.md) requires (T1 item 7).
+- **Analog power delivery, with the layout verification above** (T1 item 11,
+  analog; manifest key `11.analog`). Two parts, both required. First, a
+  `klt erc` supply read over the analog layout that declares every supply as
+  `"kind": "supply"`, covers the layers the supplies are routed on and their
+  well and substrate ties, and reports one electrical island per supply.
+  Second, the analog partition's passing LVS comparison against a reference
+  that carries the supply nets, with every declared supply paired to its
+  reference-side net in the report's `net_correspondence`. The LVS part is
+  item 4's own report, so it cannot be met while that comparison is
+  mismatched.
+- **Post-layout verification** (T1 item 7). Analog: the spec suite re-run on
+  the RC-extracted netlist, closing the dynamic FFT rows as
+  [`CLAUDE.md`](CLAUDE.md) requires. Digital: the functional suite re-run on
+  the post-route gate-level netlist with back-annotated SDF timing.
 - **Characterization report and cold-start attestation** (T1 items 8, 9), then
   the item 10 attestation produced by `klt signoff --attest 10`.
 
@@ -103,9 +158,9 @@ In the order of the stage ladder in [`README.md`](README.md)
 | What | Blocker |
 |---|---|
 | #1, pull request #5 (target specification) | The EE review, the market review and operator ratification are outstanding at the pull request's head; no `2am/ratification` status exists yet (#9). |
-| #4, T1 items 1 to 8 and 11 | #1. The tracker rests blocked until all 11 items pass. |
+| #4 (gap-to-T1 tracker) | Rests blocked until all 11 items pass. Its table marks items 1 to 8 and 11 as blocked on #1. Grading against the bounds is the confirmed part of that (see Now); whether work toward those items may start before ratification is open direction question 1. |
 | The limits file | #1 ([`sim/README.md`](sim/README.md)). |
-| `flow/request-par.json` and its `power` block (T1 item 11, gate 1) | No verified tap and endcap masters or strap layers are established for this PDK in the scaffold ([`flow/README.md`](flow/README.md)); pull request #5 proposes the answer. |
+| `flow/request-par.json` and its `power` block (T1 item 11, digital, gate 1) | No verified tap and endcap masters or strap layers are established for this PDK in the scaffold ([`flow/README.md`](flow/README.md)); pull request #5 proposes the answer. |
 | Running `klt signoff` in CI | The workflow says the repository has not chosen a pinned `klt` install, and `layout/toolchain.json` describes its pin as a bootstrap starter ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)). |
 | [`measurements/`](measurements/README.md) | Empty until tape-out. |
 
