@@ -2,10 +2,25 @@
 
 BLOCK-SPECIFIC (sg13g2-sar-adc), shared by the measurement graders
 (:mod:`dynamic`, :mod:`static`). No threshold lives in code. A caller passes a
-``limits`` mapping -- ``{metric: {"min": .., "max": .., "max_abs": ..}}``,
+``limits`` mapping --
+``{metric: {"min": .., "max": .., "exclusive_max": .., "max_abs": ..}}``,
 normally loaded from a JSON file with :func:`load_limits` -- so a ratified
 specification is a file edit, not a code change, and a limit that is not
 ratified yet is simply a file that does not exist yet.
+
+COMPARISONS. Each key of :data:`LIMIT_KEYS` is one comparison, and the key
+says whether a measurement *equal to* the bound passes:
+
+* ``min``            passes when ``value >= bound`` (inclusive).
+* ``max``            passes when ``value <= bound`` (inclusive).
+* ``exclusive_max``  passes when ``value <  bound`` (strict: equality fails).
+* ``max_abs``        passes when ``|value| <= bound`` (inclusive).
+
+A specification written with ``<`` is an ``exclusive_max``; one written with
+``<=``, or a count that must be zero, is a ``max``. Translating a strict
+inequality into ``max`` would pass a measurement sitting exactly on the
+excluded endpoint. The comparison is exact: no tolerance is applied on
+either side of a bound. A metric may carry several keys; each is checked.
 
 A limit is checked only against a metric that was actually measured: a limit
 naming a metric absent from the result is an error (:class:`LimitsError`),
@@ -21,8 +36,8 @@ from pathlib import Path
 from .numeric import finite_real
 from .strict_json import no_duplicate_keys
 
-#: Keys one metric's limit object may carry.
-LIMIT_KEYS = ("min", "max", "max_abs")
+#: Keys one metric's limit object may carry (see COMPARISONS above).
+LIMIT_KEYS = ("min", "max", "exclusive_max", "max_abs")
 
 
 class LimitsError(ValueError):
@@ -95,9 +110,12 @@ def grade(metrics: dict, limits: dict, known=None) -> list[dict]:
 
     ``known`` defaults to the measured metrics themselves. Each failure is
     ``{"metric", "kind", "limit", "value"}`` with ``kind`` one of
-    ``"min"`` / ``"max"`` / ``"max_abs"`` (the limit that was violated) or
-    ``"nonfinite"`` (a missing or non-finite value, which no limit can be
-    held to -- NaN would make every comparison false, i.e. a silent pass).
+    ``"min"`` / ``"max"`` / ``"exclusive_max"`` / ``"max_abs"`` (the limit
+    that was violated) or ``"nonfinite"`` (a missing or non-finite value,
+    which no limit can be held to -- NaN would make every comparison false,
+    i.e. a silent pass). ``min``, ``max`` and ``max_abs`` are inclusive: a
+    value equal to the bound passes. ``exclusive_max`` is strict: a value
+    equal to the bound fails.
     """
     limits = validate_limits(limits, known if known is not None else tuple(metrics))
     failures: list[dict] = []
@@ -115,6 +133,11 @@ def grade(metrics: dict, limits: dict, known=None) -> list[dict]:
         if "max" in spec and value > spec["max"]:
             failures.append(
                 {"metric": name, "kind": "max", "limit": spec["max"], "value": value}
+            )
+        if "exclusive_max" in spec and value >= spec["exclusive_max"]:
+            failures.append(
+                {"metric": name, "kind": "exclusive_max", "limit": spec["exclusive_max"],
+                 "value": value}
             )
         if "max_abs" in spec and abs(value) > spec["max_abs"]:
             failures.append(

@@ -37,9 +37,16 @@ expressed as a fraction of full scale). Both share :func:`linearity`.
 
 LIMITS come from config, never from code: :func:`grade` checks the metrics in
 :data:`METRICS` against a ``limits`` mapping (:mod:`grade`). The spec-shaped
-figures are ``dnl_abs_max`` and ``inl_abs_max`` (``|DNL| < 0.75 LSB`` becomes
-``{"dnl_abs_max": {"max": 0.75}}``); the signed ``*_max`` / ``*_min`` say
-which way the converter errs.
+figures are ``dnl_abs_max`` and ``inl_abs_max``; the signed ``*_max`` /
+``*_min`` say which way the converter errs. The limit's key carries the
+comparison, so a strict inequality keeps its excluded endpoint:
+
+* ``|DNL| < 0.75 LSB``  becomes ``{"dnl_abs_max": {"exclusive_max": 0.75}}``
+  -- a peak of exactly 0.75 LSB fails;
+* ``|DNL| <= 0.75 LSB`` becomes ``{"dnl_abs_max": {"max": 0.75}}`` -- a peak
+  of exactly 0.75 LSB passes;
+* no missing codes      becomes ``{"missing_code_count": {"max": 0}}`` --
+  inclusive, so a count of zero passes.
 
 Fixtures: :func:`ideal_ramp` (the ideal transition characteristic),
 :func:`quantize` (an ideal quantizer built from a transition characteristic,
@@ -55,7 +62,8 @@ from .numeric import finite_real
 
 #: Metrics :func:`grade` holds to limits, as returned by the analyzers.
 #: ``*_abs_max`` is the spec-shaped figure (``|DNL| < 0.75 LSB`` becomes
-#: ``{"dnl_abs_max": {"max": 0.75}}``); the signed ones say which way it erred.
+#: ``{"dnl_abs_max": {"exclusive_max": 0.75}}``); the signed ones say which
+#: way it erred.
 METRICS = (
     "dnl_abs_max", "inl_abs_max", "dnl_max", "inl_max", "dnl_min", "inl_min", "missing_code_count",
 )
@@ -246,5 +254,6 @@ def analyze_histogram(counts, n_bits: int, line: str = "endpoint") -> dict:
 
 def grade(result: dict, limits: dict) -> list[dict]:
     """Check a :func:`linearity` result's :data:`METRICS` against ``limits``
-    (``{"dnl_max": {"max_abs": ..}, ...}``); returns the failures, empty == pass."""
+    (``{"dnl_abs_max": {"exclusive_max": ..}, "dnl_max": {"max_abs": ..}, ...}``);
+    returns the failures, empty == pass."""
     return _grade({name: result[name] for name in METRICS}, limits, known=METRICS)

@@ -13,15 +13,20 @@ Pins down the IEEE 1241-style definitions and their negative controls:
    best-fit line than against the endpoint line.
 3. Limits come from config: the same measurement passes or fails purely by
    the limit it is graded against.
+   A strict bound (``<``) is its own operator, ``exclusive_max``: a ramp
+   whose peak sits exactly on the bound fails it and passes the inclusive
+   ``max``.
 4. Malformed characteristics are refused (wrong length, non-finite, a
    non-increasing ramp, a bad ``line``), never reported as a number.
 """
 
 from __future__ import annotations
 
+import json
 import math
 import random
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -37,6 +42,11 @@ CODES = 1 << N_BITS
 #: Test limits -- fixtures for :func:`st.grade`, not specification values.
 IDEAL_LIMITS = {"dnl_abs_max": {"max": 0.75}, "inl_abs_max": {"max": 1.0},
                 "missing_code_count": {"max": 0}}
+
+#: The same fixture bounds as strict inequalities, with the zero missing-code
+#: limit left inclusive. Still fixtures, not specification values.
+STRICT_LIMITS = {"dnl_abs_max": {"exclusive_max": 0.75}, "inl_abs_max": {"exclusive_max": 1.0},
+                 "missing_code_count": {"max": 0}}
 
 
 def ramp_inputs(hits_per_code=64, offset=0.007):
@@ -245,6 +255,104 @@ class TestPlantedDefects(unittest.TestCase):
         # fails below it.
         self.assertEqual(st.grade(result, {"dnl_abs_max": {"max": result["dnl_abs_max"] + 1e-9}}), [])
         self.assertEqual(len(st.grade(result, {"dnl_abs_max": {"max": result["dnl_abs_max"] - 1e-9}})), 1)
+
+
+class TestStrictUpperBounds(unittest.TestCase):
+    """A ramp whose peak |DNL| or |INL| equals a bound exactly: every shift is
+    a dyadic fraction of an LSB on the ideal ramp, so the endpoint LSB stays
+    exactly 1.0 and the figures are exact -- equality here is real equality,
+    not a rounding accident."""
+
+    @staticmethod
+    def _from_json(limits: dict) -> dict:
+        """``limits`` as a grader reads it from a limits file."""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "limits.json"
+            path.write_text(json.dumps(limits))
+            return grade.load_limits(path, st.METRICS)
+
+    @staticmethod
+    def _shifted(shifts: dict) -> dict:
+        """The ideal ramp with ``shifts`` (transition ``k`` -> LSB) applied."""
+        levels = st.ideal_ramp(N_BITS)
+        for k, shift in shifts.items():
+            levels[k - 1] += shift
+        return st.analyze_ramp(levels, N_BITS)
+
+    def _one_shifted_transition(self, shift=0.75):
+        return self._shifted({501: shift})
+
+    def _three_shifted_transitions(self):
+        return self._shifted({500: 0.5, 501: 1.0, 502: 0.5})
+
+    def test_the_ramps_land_exactly_on_one_bound_each(self):
+        one = self._one_shifted_transition()
+        self.assertEqual((one["dnl_abs_max"], one["inl_abs_max"], one["missing_code_count"]),
+                         (0.75, 0.75, 0))
+        three = self._three_shifted_transitions()
+        self.assertEqual((three["dnl_abs_max"], three["inl_abs_max"], three["missing_code_count"]),
+                         (0.5, 1.0, 0))
+        for result in (one, three):
+            self.assertEqual(result["lsb"], 1.0)
+            self.assertFalse(result["non_monotonic"])
+
+    def test_a_dnl_peak_on_its_strict_bound_fails_that_metric_alone(self):
+        limits = self._from_json(STRICT_LIMITS)
+        self.assertEqual(limits, STRICT_LIMITS)
+        self.assertEqual(st.grade(self._one_shifted_transition(), limits), [
+            {"metric": "dnl_abs_max", "kind": "exclusive_max", "limit": 0.75, "value": 0.75},
+        ])
+
+    def test_an_inl_peak_on_its_strict_bound_fails_that_metric_alone(self):
+        limits = self._from_json(STRICT_LIMITS)
+        self.assertEqual(st.grade(self._three_shifted_transitions(), limits), [
+            {"metric": "inl_abs_max", "kind": "exclusive_max", "limit": 1.0, "value": 1.0},
+        ])
+
+    def test_the_same_ramps_pass_the_inclusive_maximum(self):
+        """``max`` keeps its inclusive meaning; the operator is the only difference."""
+        limits = self._from_json(IDEAL_LIMITS)
+        for label, result in (("one", self._one_shifted_transition()),
+                              ("three", self._three_shifted_transitions())):
+            with self.subTest(ramp=label):
+                self.assertEqual(st.grade(result, limits), [])
+
+    def test_just_below_the_strict_bound_passes_and_just_above_fails(self):
+        limits = self._from_json(STRICT_LIMITS)
+        step = 2.0**-30                      # exact on a 10-bit ramp in LSB
+        below = self._one_shifted_transition(0.75 - step)
+        self.assertEqual(below["dnl_abs_max"], 0.75 - step)
+        self.assertEqual(st.grade(below, limits), [])
+        above = self._one_shifted_transition(0.75 + step)
+        self.assertEqual(st.grade(above, limits), [
+            {"metric": "dnl_abs_max", "kind": "exclusive_max", "limit": 0.75,
+             "value": 0.75 + step},
+        ])
+        # The inclusive maximum agrees away from the bound.
+        inclusive = self._from_json(IDEAL_LIMITS)
+        self.assertEqual(st.grade(below, inclusive), [])
+        self.assertEqual([(f["metric"], f["kind"]) for f in st.grade(above, inclusive)],
+                         [("dnl_abs_max", "max")])
+
+    def test_zero_missing_codes_stays_an_inclusive_maximum(self):
+        limits = self._from_json({"missing_code_count": {"max": 0}})
+        self.assertEqual(st.grade(st.analyze_ramp(st.ideal_ramp(N_BITS), N_BITS), limits), [])
+        levels = st.ideal_ramp(N_BITS)
+        levels[500] = levels[499]
+        self.assertEqual(st.grade(st.analyze_ramp(levels, N_BITS), limits), [
+            {"metric": "missing_code_count", "kind": "max", "limit": 0, "value": 1},
+        ])
+
+    def test_the_best_fit_line_is_graded_by_the_same_operator(self):
+        """The operator belongs to the limit, not to a reference line."""
+        levels = st.ideal_ramp(N_BITS)
+        levels[500] += 0.75
+        result = st.analyze_ramp(levels, N_BITS, "best_fit")
+        peak = result["dnl_abs_max"]
+        self.assertEqual(st.grade(result, {"dnl_abs_max": {"max": peak}}), [])
+        self.assertEqual(st.grade(result, {"dnl_abs_max": {"exclusive_max": peak}}), [
+            {"metric": "dnl_abs_max", "kind": "exclusive_max", "limit": peak, "value": peak},
+        ])
 
 
 class TestReferenceLines(unittest.TestCase):

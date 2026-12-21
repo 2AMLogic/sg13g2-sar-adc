@@ -128,3 +128,32 @@ pure Python and carry no specification value: a result is checked with
 `grade(result, limits)`, where `limits` comes from a JSON file
 (`harness.grade.load_limits`). Once issue #1 ratifies the bounds, they become
 that file; until then there is no limits file, by design.
+
+A limits file maps each metric to one or more comparisons. The key is the
+comparison, and it decides whether a measurement *equal to* the bound passes:
+
+| Key | Passes when | A value equal to the bound |
+|---|---|---|
+| `min` | `value >= bound` | passes |
+| `max` | `value <= bound` | passes |
+| `exclusive_max` | `value < bound` | **fails** |
+| `max_abs` | `abs(value) <= bound` | passes |
+
+Encode an inequality with the key that matches it: a strict `<` is
+`exclusive_max`; a `<=`, or a count that must be zero, is `max`. Writing a
+strict inequality as `max` would pass a measurement sitting exactly on the
+excluded endpoint. The comparison is exact, with no tolerance on either
+side, and an unknown key is refused rather than ignored. As an illustration
+of the shape only -- the numbers are the draft row of the top-level README,
+not ratified bounds -- `|DNL| < 0.75 LSB` with no missing codes reads:
+
+```json
+{
+  "dnl_abs_max": {"exclusive_max": 0.75},
+  "missing_code_count": {"max": 0}
+}
+```
+
+A peak `|DNL|` of exactly 0.75 LSB fails that file with one
+`exclusive_max` failure naming `dnl_abs_max`, and a missing-code count of
+zero passes it.
