@@ -6,7 +6,9 @@ asks for.
 ADC, so its manifest declares ``"disposable": true`` and ``run`` must keep
 it out of the append-only evidence tree -- also when the caller passes
 ``--subset-reason``, which for an ordinary manifest is exactly what turns a
-one-corner run into a record.
+one-corner run into a record. The capacitor-corner smoke
+``sim/smoke-cap-corners`` is the same kind of fixture and carries the same
+declaration.
 
 Everything here drives the real CLI (``cli.main``) against a temporary copy
 of the committed fixture, a fake PDK install and a simulator test double --
@@ -38,6 +40,7 @@ import test_pdk_wiring as wiring  # noqa: E402  (FakeInstall, isolated_env)
 from harness import cli, report, runner, testbench  # noqa: E402
 
 SMOKE = SIM_DIR / "smoke-pdk"
+CAP_SMOKE = SIM_DIR / "smoke-cap-corners"
 NGSPICE_BANNER = "ngspice-47 : Circuit level simulation program"
 #: The fixture's two measurements with the device conducting: every check passes.
 CONDUCTING = "\nNo. of Data Rows : 1\nm_vout = 8.541152e-01\nm_vdd = 1.200000e+00\n"
@@ -130,8 +133,10 @@ class TestDisposableManifest(unittest.TestCase):
         (directory / "x.spice").write_text("V1 out 0 1\nR1 out 0 1\n")
         return testbench.load(experiment)
 
-    def test_the_committed_smoke_fixture_declares_itself_disposable(self):
-        self.assertIs(testbench.load(SMOKE).disposable, True)
+    def test_the_committed_smoke_fixtures_declare_themselves_disposable(self):
+        for fixture in (SMOKE, CAP_SMOKE):
+            with self.subTest(fixture=fixture.name):
+                self.assertIs(testbench.load(fixture).disposable, True)
 
     def test_recording_is_the_default(self):
         self.assertIs(self._load().disposable, False)

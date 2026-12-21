@@ -317,10 +317,11 @@ nearest existing ids). Blank means no supersession; `--no-write` and
 
 A manifest that declares `"disposable": true` says its testbench is not
 evidence: a harness smoke fixture whose numbers prove wiring and nothing
-about the block (`sim/smoke-pdk` is this repo's). The declaration is the
-testbench's own recording policy, not a default the command line can
-override. `run` switches such a run to the scratch-only path — the one
-`--no-write` selects — before the subset and supersession checks, so:
+about the block (`sim/smoke-pdk` and `sim/smoke-cap-corners` are this repo's).
+The declaration is the testbench's own recording policy, not a default the
+command line can override. `run` switches such a run to the scratch-only
+path — the one `--no-write` selects — before the subset and supersession
+checks, so:
 
 - no record, no `corners/<record-id>/` bundle and no netlist snapshot is
   created, with or without `--no-write`;

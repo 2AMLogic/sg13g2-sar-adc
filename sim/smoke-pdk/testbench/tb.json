@@ -32,7 +32,7 @@
   "evidence": {
     "notes": [
       "Harness wiring smoke only; its numbers are not evidence about the ADC. The manifest is disposable, so run never records it.",
-      "MIM-cap corners only move transient results, so the op analysis here exercises the cap model's loading, not its corner skew."
+      "The op analysis exercises the cap model's loading, not its corner skew: the operating point is the same at every MIM corner. The capacitance per corner is measured by sim/smoke-cap-corners."
     ]
   }
 }
