@@ -13,6 +13,13 @@ _None yet._
 
 ### 2026-12-21
 
+- **PR #23**: test: add a MIM capacitance smoke for the capacitor corners
+- **PR #18**: feat: add a strict upper bound (exclusive_max) to grader limits
+- **PR #19**: fix: never record a testbench whose manifest is disposable
+- **Issue #16** (closed): Verify MIM capacitor corners with a capacitance-sensitive PDK smoke test
+- **Issue #21** (closed): Track the upstream capability needed for mixed-signal T1 item 7
+- **Issue #15** (closed): Support strict upper bounds when grading ADC linearity
+- **Issue #17** (closed): Keep smoke-pdk runs out of the append-only ADC evidence records
 - **PR #14**: docs: write the roadmap
 - **Issue #20** (closed): tb.json corner-matrix checks support inclusive bounds only (no strict upper bound)
 
