@@ -1,7 +1,9 @@
 # DR-0001: Target specification — ten-bit SAR ADC on IHP SG13G2
 
-- **Status**: RATIFIED
-- **Date**: 2026-12-15
+- **Status**: RATIFIED in part — the rows marked `ratified` in the target
+  table. Rows marked `design target` are proposed, not ratified.
+- **Date**: 2026-12-15; revised 2026-12-24, before merge, after the EE and
+  market reviews of the first draft
 - **Decided by**: Builder agent, issue #1; ratified through the route in
   `CLAUDE.md` — an EE review and a market review by two reviewers who are
   distinct from each other and from the author, recorded against this head,
@@ -54,44 +56,77 @@ budget.
 ## Decision
 
 **The target table in [`spec/target-spec.md`](../target-spec.md) (mirrored
-row for row in `README.md`) is the ratified specification of this block.**
-Its rows, test conditions, external models and corner matrix are binding as
-written there. This record fixes the four choices that produced it.
+row for row in `README.md`) is the specification of this block, ratified in
+part.** This record fixes the four choices that produced it.
+
+- **Ratified** (scope and derived rows, with the test conditions, external
+  models and corner matrix): supply, resolution and input topology, reference,
+  clock, CDAC and unit capacitor, comparator, digital controller and PDN, PVT
+  corner set. Each follows from a scope choice, the PDK, or reproducible
+  arithmetic.
+- **Design targets** (not ratified): sampling rate, `ENOB`, `SFDR`,
+  `DNL`/`INL`, active power, `FoM_W`, area, `AREA-EFF`. No `sim/` record backs
+  them: published parts show what others built, not what this design does,
+  and `calc.py` covers capacitor mismatch only. Design works toward these
+  values and may not loosen them; a later record ratifies each once a `sim/`
+  record supports it. This follows the sky130 sibling, which ratified its
+  derived rows only (its DR-003).
+
+The derived bounds (clock jitter, comparator noise) are computed from the
+`ENOB` and `SFDR` design targets. They bind as written; if a target changes,
+the record that changes it re-derives them.
 
 ### 1. The rows against the public record
 
 | Source | Node | Supply | Resolution | Rate | SNDR | SFDR | INL / DNL | Power | `FoM_W` | Area |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Liu et al., JSSC 2010 [1] | 0.13 µm | 1.2 V | 10 b | 50 MS/s | 57.0 dB | — | — | 0.826 mW | 29 fJ | 195 × 265 µm² |
-| TI TLV1570 datasheet [2] | — | 2.7–5.5 V | 10 b | 1.25 MS/s | 57 dB (SINAD) | — | < ±1 LSB | 8 mW at 2.7 V | 11 pJ† | — |
+| TI TLV1570 datasheet [2] | — | 2.7–5.5 V | 10 b | 625 kS/s at 3 V (1.25 MS/s at 5 V) | 57 dB (SINAD) | — | < ±1 LSB | 8 mW at 2.7 V | 22 pJ† | — |
 | Microchip MCP3001 datasheet [3] | — | 2.7–5.5 V | 10 b | 200 kS/s | 61 dB (SINAD) | 80 dB | ±1 LSB max, ±0.5 / ±0.25 typ, no missing codes | 400 µA at 5 V | 11 pJ† | — |
 | TI ADS7886 datasheet [4] | — | 2.35–5.25 V | 12 b | 1 MS/s | 72.25 dB (SINAD) | — | ±1.25 / ±1 LSB max | 3.9 mW at 3 V | 1.2 pJ† | — |
 | Chen & Brodersen, JSSC 2006 [5] | 0.13 µm | — | 6 b | 600 MS/s | 34 dB | — | — | 5.3 mW | — | 0.12 mm² |
+| TI ADS7884 datasheet [16] | — | 2.7–5.5 V | 10 b | 3 MS/s | 61.7 dB typ, 60 dB min (at 100 kHz) | 81 dB typ (at 100 kHz) | ±0.8 / ±0.8 LSB max | 6.8 mW at 3 V, 2.5 MS/s | — | — |
+| TI ADC10040 datasheet [17] | — | 3 V | 10 b | 40 MS/s | 59.5 dB typ, 57.8 dB min over temperature | 80 dBc typ, excluding HD2 and HD3 | ±1.0 / ±0.9 LSB max | 55.5 mW, with reference | 1.8 pJ† | — |
+| TI ADC3910S025 datasheet [18] | — | 1.8 V | 10 b | 25 MS/s | 59.9 dBFS typ (SINAD) | 66 dBFS typ, with harmonics | ±1 LSB INL, no missing codes | 41 mW | — | — |
+| Firlej et al., TWEPP 2024 abstract [19] | 0.13 µm | — | 10 b | 40 MS/s (up to 50) | ENOB > 9.5 b | — | < 0.5 LSB | 0.68 mW | 23 fJ† | — |
 | **This block (target)** | SG13G2 | 1.2 V ± 10 % | 10 b | 10 MS/s | ≥ 56.0 dB | ≥ 66 dB | < 1.0 / < 0.75 LSB (3σ) | ≤ 1.2 mW | ≤ 250 fJ | ≤ 0.08 mm² |
 
 † computed here from the datasheet's own headline figures with the
-`2^ENOB` form of `FoM_W`; the datasheets do not state a figure of merit.
+`2^ENOB` form of `FoM_W`; those sources do not state a figure of merit.
+Packaged parts include buffers, reference or I/O drivers in their power, so
+their figures of merit are not like for like.
 
 What the comparison shows, row by row:
 
 - **Dynamic.** A 10-bit SAR ADC on the same node class and the same 1.2 V
   supply published `SNDR = 57.0 dB` at five times this block's rate [1].
-  The target `≥ 56.0 dB` (`ENOB ≥ 9.0`) is 1 dB below it and the stretch
-  (`≥ 58.35 dB`) 1.4 dB above it. `SFDR ≥ 66 dB` is the DRAFT table's own
-  value, kept: 10 dB above the required `SNDR`, where the siblings'
-  "minority term" convention asks for 6 dB.
-- **Linearity.** Every 10-bit datasheet in the table specifies
-  `INL`/`DNL` within ±1 LSB maximum [2, 3], and one of them guarantees no
-  missing codes over temperature [3]. `|DNL| < 0.75 LSB` and `|INL| < 1.0
-  LSB` at a 99.73 % yield sit inside that envelope and are the DRAFT
+  The target `≥ 56.0 dB` (`ENOB ≥ 9.0`) is 1 dB below it and 1.8 dB below the
+  ADC10040's over-temperature minimum [17]; it is graded with an ideal clock.
+  The stretch (`≥ 58.35 dB`) is 1.4 dB above [1]. `SFDR ≥ 66 dB` is the DRAFT
+  table's own value, kept: 10 dB above the required `SNDR`, where the
+  siblings' "minority term" convention asks for 6 dB. It counts every spur,
+  harmonics included, relative to the carrier (dBc); the ADC10040's 80 dBc
+  excludes HD2 and HD3 (HD3 −77 dB typ, −66.7 dB limit) [17] and the
+  ADS7884's figure is at 100 kHz [16], so neither compares directly.
+- **Linearity.** The 10-bit datasheets specify `INL`/`DNL` maxima between
+  ±0.8 and ±1 LSB [2, 3, 16, 17], and one guarantees no missing codes over
+  temperature [3]. `|DNL| < 0.75 LSB` is inside every `DNL` limit listed;
+  `|INL| < 1.0 LSB` trails the ADS7884's 0.8 LSB maximum. Ours are 99.73 %
+  mismatch-yield bounds and theirs are datasheet limits. Both are the DRAFT
   table's own values, kept.
-- **Power and area.** The 130 nm, 1.2 V design drew 0.826 mW at 50 MS/s in
-  0.0517 mm² [1]. The target `≤ 1.2 mW` at 10 MS/s (`FoM_W = 234 fJ` at
-  `ENOB 9.0`) and `≤ 0.08 mm²` are both looser than that result; the
-  stretch (`≤ 0.6 mW`, `≤ 0.045 mm²`) is at or beyond it, which is what a
-  stretch row is for.
+- **Power and area.** Power is not a strength of the target. `≤ 1.2 mW` at
+  10 MS/s is `FoM_W = 234 fJ` at `ENOB 9.0`, against 29 fJ [1] and about
+  23 fJ [19] on the same node class; the stretch `≤ 0.6 mW` is 117 fJ, still
+  4 × worse than [1]. On area, `≤ 0.08 mm²` is looser than the 0.052 mm² of
+  [1] and only the `≤ 0.045 mm²` stretch beats it; ours is a bounding box and
+  theirs is active core.
 - **Speed.** A 600 MS/s asynchronous SAR ADC was built in 0.13 µm CMOS [5],
-  so a 160 MHz synchronous controller is not a speed limit of the node.
+  so a 160 MHz synchronous controller is not a speed limit of the node. The
+  stretch rate is stated at `tt`, 27 °C, 1.2 V, which narrows the DRAFT
+  table's unqualified `≥ 25 MS/s`.
+- **Integration cost.** The user drives three low-impedance reference pins and
+  a 16 × clock; the ADC3910 and ADC10040 have an internal reference and take a
+  sample-rate clock [17, 18].
 
 ### 2. Topology selection
 
@@ -109,15 +144,19 @@ What the comparison shows, row by row:
   all 45 PVT points and has no evidence at a falling common mode. The price
   is a third reference pin (`VCM`), stated in the Reference row.
 - **Unit capacitor: MIM `cap_cmim`, 3.0 µm square, `C_u = 13.98 fF`,
-  512 units per side.** Sized by mismatch, not noise: the array is 293 ×
+  512 units per side.** Set by mismatch, not noise: the array is 172 ×
   above its `kT/C` floor. With the PDK's constant
   (`A_C = 1.0 %·µm`, `σ_u = 0.333 %`) the Monte Carlo of the 512-unit MCS
-  array gives a 99.73rd-percentile `max|DNL|` of 0.23 LSB and `max|INL|` of
-  0.26 LSB; at a 2 × derated constant, the margin kept for the routing
-  asymmetry the model cannot see, 0.45 and 0.51 LSB. Both sit inside the
-  mismatch shares of the rows (0.50 and 0.70 LSB). A 2.0 µm plate would
-  give 0.68 LSB at the derated constant — no room for the systematic terms
-  — and a 3.5 µm plate would buy little and cost array area and settling.
+  array, both sides drawn independently, gives a 99.73rd-percentile
+  `max|DNL|` of 0.16 LSB and `max|INL|` of 0.18 LSB; at a 2 × derated
+  constant, the margin kept for the routing asymmetry the model cannot see,
+  0.32 and 0.36 LSB. A 2.0 µm plate would still fit the mismatch shares (0.49
+  of 0.50 and 0.55 of 0.70 LSB derated), so mismatch alone does not require
+  3.0 µm. The 3.0 µm floor is kept as margin: at 2.0 µm the `DNL` share has
+  0.01 LSB to spare on a derating that nothing has confirmed, and the floor
+  may be lowered only by a record with extracted-layout evidence. The cost is
+  input capacitance, settling and area. An earlier draft of this record
+  omitted the two-side average and overstated these figures by `√2`.
 - **Sampling: bottom-plate, through bootstrapped input switches.**
   Bottom-plate because the gf180 sibling measured a −4.5 LSB `INL` bow
   when the comparator and the sampling switch sat on the sampled node (its
@@ -130,7 +169,7 @@ What the comparison shows, row by row:
 - **Controller: synchronous, external 16 × clock, 4 sample + 10 bit trial +
   2 output/reset clocks.** Asynchronous self-timing avoids a clock above
   the sample rate and gives each bit only the time its own decision needs
-  [5]; here that buys nothing — at 6.25 ns per trial the logic has ≥ 1.47 ns
+  [5]; here that buys nothing — at 6.25 ns per trial the logic has ≥ 1.42 ns
   after settling and a worst-case 1.7 ns comparator decision — and it would
   put the comparator → logic → CDAC loop inside every analog Monte Carlo
   run.
@@ -203,7 +242,7 @@ All facts in this section are read from the IHP-Open-PDK v0.3.0 install
 
 | Sibling | Kept (method and evidence) | Not adopted (reason) |
 |---|---|---|
-| `2AMLogic/sg13g2-comparator` (as of `0001cadf1`) | Bench methodology — offset Monte Carlo with committed seeds, transient-noise decision statistics, decision time versus overdrive ladder, kickback charge measurement — and its PDK findings: the LV models' mismatch terms are real and exercisable, and a single-tail StrongARM latch works at `VCM = 0.6 V` at all 45 PVT points (decision 0.596–0.850 ns at 50 mV overdrive). This is the evidence behind the constant-common-mode switching choice. | Its netlist as the ADC's comparator: input-referred noise 1.305 mV rms is 0.56 LSB, above the whole non-quantization budget of 0.495 LSB; a 20 µA static tail-bias branch (≈ 24 µW) is most of its power; and it is characterised at a 33.3 MHz strobe, not this block's 160 MHz. Its DR-0001 topology (single-tail StrongARM, no preamp) is the starting point. |
+| `2AMLogic/sg13g2-comparator` (as of `0001cadf1`) | Bench methodology — offset Monte Carlo with committed seeds, transient-noise decision statistics, decision time versus overdrive ladder, kickback charge measurement — and its PDK findings: the LV models' mismatch terms are real and exercisable, and a single-tail StrongARM latch works at `VCM = 0.6 V` at all 45 PVT points (decision 0.596–0.850 ns at 50 mV overdrive). This is the evidence behind the constant-common-mode switching choice. | Its netlist as the ADC's comparator: input-referred noise 1.305 mV rms is 0.56 LSB at `VREF = 1.2 V`, above the whole non-quantization budget of 0.42 LSB; a 20 µA static tail-bias branch (≈ 24 µW) is most of its power; and it is characterised at a 33.3 MHz strobe, not this block's 160 MHz. Its DR-0001 topology (single-tail StrongARM, no preamp) is the starting point. |
 | `2AMLogic/sky130-sar-adc` (as of `334e6cd3`) | The evidence-record discipline (append-only records, FFT metadata, Monte Carlo seed and negative control, `klt yield` grading), and the lesson that linearity targets set before mismatch evidence existed had to be revised once the Monte Carlo ran (its DR-007). | Its numbers: `VREF = 1.8 V`, `C_u = 8.66 fF` from a 2.8 %·µm constant, `ENOB` targets that were later revised. None carries to a 1.2 V rail with a 1.0 %·µm constant. |
 | `2AMLogic/gf180-sar-adc` (as of `de37b5b6`) | MCS switching (its DR-0011) with the closed-form energy comparison; bottom-plate sampling (its DR-0014, later DR-0045) and the measured reason for it; synchronous 16 × clocking with the 4 + 10 + 2 allocation (its DR-0008); the five evidence extension groups of its `sim/harness/evidence.py` (FFT metadata, linearity method, Monte Carlo scope and sigma, noise method, data provenance), which the harness bootstrap here copies; the reference, clock and input rows' habit of stating the external condition instead of assuming it. | Its numbers: a 3.3 V rail, `C_u = 35.65 fF` sized on a 2 %·µm placeholder on a PDK with no mismatch model, a 1 MS/s rate. |
 
@@ -219,15 +258,20 @@ All facts in this section are read from the IHP-Open-PDK v0.3.0 install
   power row (274 µW) at 8 × the switching energy and 2 × the array, and
   monotonic would force a comparator to be re-evidenced at a falling
   common mode.
-- **A smaller unit capacitor (2.0–2.5 µm).** Rejected on the derated
-  constant: 0.68 LSB (2.0 µm) and 0.55 LSB (2.5 µm) of mismatch alone leave
-  no room for the systematic terms inside a 0.75 LSB row. The cost of the
-  larger plate is paid in area: the 0.045 mm² stretch is outside the
-  present estimate (≈ 0.05 mm²).
+- **A smaller unit capacitor (2.0–2.5 µm).** Not chosen. It fits the
+  mismatch shares (0.49 and 0.39 LSB of `DNL` derated) and would ease the
+  0.045 mm² area stretch, outside the present estimate (≈ 0.05 mm²), but
+  spends the margin against a mismatch constant no foundry data here
+  confirms. See §2.
+- **Full-scale stimulus, or `VREF = 1.2 V`, for the noise budget.** Not
+  chosen: the `ENOB` row is graded at −1 dBFS and at every supply, so the
+  budget is taken at −1 dBFS and 1.08 V. A draft that budgeted at full scale
+  (0.67 mV comparator, 25 ps jitter) reaches only 55.8 dB there. Changing the
+  stimulus to match would have relaxed the row.
 - **Asynchronous controller.** Not chosen (above); it becomes the right
   choice only if a later stretch beyond about 25 MS/s is pursued.
 - **Adopt the comparator sibling's schematic outright.** Not chosen: it
-  misses this block's noise budget by 2× and carries a static bias branch
+  misses this block's noise bound by 2.6 × and carries a static bias branch
   sized for a standalone part.
 - **MOM capacitor.** Not chosen: no PDK model, no mismatch data.
 
@@ -235,24 +279,25 @@ All facts in this section are read from the IHP-Open-PDK v0.3.0 install
 
 All rows of [`spec/target-spec.md`](../target-spec.md) — the table is
 created by this record. In `README.md`, the target specification table is
-replaced by the same rows and its `DRAFT` heading becomes `ratified`.
+replaced by the same rows and its `DRAFT` heading becomes `partially
+ratified`.
 
 ## Consequences
 
-- Design issues may lock to the rows, the unit capacitor, the switching
-  scheme and the clock allocation; nothing in the table may be changed
-  without a new record.
-- The table is deliberately looser than the published 130 nm result on
+- Design issues may lock to the ratified rows, the unit capacitor, the
+  switching scheme and the clock allocation, and work toward the design
+  targets; nothing in the table may be changed without a new record.
+- The table is deliberately looser than the published 130 nm results on
   dynamic range, power and area. Closing the rows on an open PDK with
   ngspice-only, Monte-Carlo-on-open-models evidence is the hard part, and
   the slack is where that risk is parked.
 - The mismatch rows rest on the PDK's own constant, which the simulator
   reproduces but no foundry data in the repo confirms. The 2 × derated
-  sizing is the hedge; if the true constant is worse than 2 %·µm the
-  `DNL` row is the first to fail, and it fails in Monte Carlo before any
+  sizing is the hedge; if the true constant is worse than about 3 %·µm the
+  `DNL` mismatch share is the first to fail, and it fails in Monte Carlo before any
   layout exists.
 - The stretch rows are not all reachable at once: `|DNL| < 0.5 LSB` closes
-  on the PDK constant only, and `≤ 0.045 mm²` conflicts with the plate size
+  on the PDK constant only (with the 0.25 LSB systematic share), and `≤ 0.045 mm²` conflicts with the plate size
   the `DNL` target wants. 25 MS/s halves every time budget: the MSB block
   then wants `R_eff ≤ 46 Ω`, acquisition wants a source impedance near
   50 Ω, and the sibling's worst-corner comparator decision (1.66 ns) does
@@ -271,7 +316,10 @@ replaced by the same rows and its `DRAFT` heading becomes `ratified`.
   ratings, ESD and latch-up, on-die decoupling, a serial interface: each is
   a later decision record (named in the spec's "Deferred rows").
 - The bootstrap stress question, above.
-- The final comparator design against the 0.67 mV rms and 1.7 ns budgets.
+- The final comparator design against the 0.50 mV rms and 1.7 ns bounds. The
+  noise bound is 2.6 × below the sibling's measured comparator.
+- `sim/` records for the eight design-target rows, and the records that then
+  ratify them.
 - An `economy-review` verdict and a placed digital block, without which the
   `AREA-EFF` utilization floors are the convention's defaults rather than
   this block's own evidence.
@@ -320,3 +368,14 @@ replaced by the same rows and its `DRAFT` heading becomes `ratified`.
 15. H.-S. Lee, D. A. Hodges, P. R. Gray, "A self-calibrating 15 bit CMOS A/D
     converter," *IEEE J. Solid-State Circuits*, 19(6):813–819, 1984.
     doi:10.1109/JSSC.1984.1052231
+16. Texas Instruments, *ADS7884/ADS7885 10-/8-bit, 3-MSPS, micro-power,
+    miniature SAR analog-to-digital converters*, datasheet SLAS567, 2008.
+17. Texas Instruments, *ADC10040/ADC10040Q 10-bit, 40 MSPS, 3 V, 55.5 mW A/D
+    converter*, datasheet SNAS224M, 2013.
+18. Texas Instruments, *ADC3910Dx and ADC3910Sx 10-bit, 25 to 125 MSPS
+    analog-to-digital converters*, datasheet SBASAD1A, 2024.
+19. M. Firlej et al., "Development of a 10-bit ultra-low power SAR ADC with
+    internal threshold in 130 nm CMOS technology," TWEPP 2024 contribution,
+    https://indico.cern.ch/event/1381495/contributions/5988556 (the measured
+    ADC it extends: JINST 18, P11013, 2023; figures here are from the
+    abstract).

@@ -56,6 +56,14 @@ DNL_MISMATCH_SHARE = 0.50
 INL_MISMATCH_SHARE = 0.70
 COMP_DECISION_NS_50MV = 0.85  # sg13g2-comparator, worst of 45 PVT points
 COMP_DECISION_NS_01MV = 1.66
+COMP_DECISION_BOUND_NS = 1.7  # committed Comparator row
+# Grading condition of the dynamic rows: -1 dBFS stimulus, lowest supply (VREF = VDD).
+STIMULUS_DBFS = -1.0
+# Committed noise bounds (spec rows), target and stretch.
+COMP_NOISE_V = {"target": 0.50e-3, "stretch": 0.30e-3}
+JITTER_S = {"target": 20e-12, "stretch": 5e-12}
+SFDR_DB = {"target": 66.0, "stretch": 72.0}
+MC_PERCENTILE = 0.9973
 MC_SAMPLES = 20000
 MC_SEED = 20261215
 
@@ -83,26 +91,48 @@ def h(title: str) -> None:
     print(f"\n== {title}")
 
 
-def noise_budget() -> dict:
-    snr_ideal = enob_to_sndr_db(N_BITS)
-    out = {"snr_ideal_db": snr_ideal}
+def signal_rms_lsb() -> float:
+    """rms of the graded sine in differential LSB (independent of VREF)."""
+    return (CODES / 2) * 10 ** (STIMULUS_DBFS / 20) / math.sqrt(2)
+
+
+def ktc_noise_v(c_side: float) -> float:
+    """Differential sampling noise (V rms) of two arrays of c_side farads at 125 C."""
+    return math.sqrt(2 * K_B * T_HOT / c_side)
+
+
+def noise_budget(c_side: float) -> dict:
+    """Noise budget at the graded amplitude and the lowest VREF, where an LSB is smallest.
+
+    kT/C takes its actual value; the rest is split in equal power between comparator,
+    clock jitter and reference-plus-distortion.
+    """
+    lsb_lo = 2 * VDD_LO / CODES
+    ktc_lsb = ktc_noise_v(c_side) / lsb_lo
+    out = {"lsb_lo": lsb_lo, "ktc_lsb": ktc_lsb}
     for name, sndr in (
         ("target", SNDR_TARGET_DB),
-        ("target_enob", enob_to_sndr_db(ENOB_TARGET)),
         ("stretch", enob_to_sndr_db(ENOB_STRETCH)),
     ):
-        ratio = 10 ** ((snr_ideal - sndr) / 10) - 1
-        sigma_total_lsb = math.sqrt(ratio) / math.sqrt(12)
-        share_lsb = sigma_total_lsb / math.sqrt(3)
+        total_sq = (signal_rms_lsb() / 10 ** (sndr / 20)) ** 2 - 1 / 12
+        share_lsb = math.sqrt((total_sq - ktc_lsb**2) / 3)
         out[name] = {
             "sndr_db": sndr,
             "enob": sndr_db_to_enob(sndr),
-            "power_ratio": ratio,
-            "sigma_total_lsb": sigma_total_lsb,
+            "sigma_total_lsb": math.sqrt(total_sq),
             "share_lsb": share_lsb,
-            "share_v": share_lsb * LSB,
+            "share_v": share_lsb * lsb_lo,
         }
     return out
+
+
+def jitter_noise_lsb(sigma_t: float, fs: float) -> float:
+    return 2 * math.pi * (fs / 2) * sigma_t * signal_rms_lsb()
+
+
+def sndr_from_terms(terms_lsb: list[float]) -> float:
+    total_sq = 1 / 12 + sum(t * t for t in terms_lsb)
+    return 20 * math.log10(signal_rms_lsb() / math.sqrt(total_sq))
 
 
 def ktc_floor(share_v: float) -> float:
@@ -182,13 +212,14 @@ def mc_linearity(
 ) -> dict:
     """Monte Carlo of transition-level errors for a linear CDAC error model.
 
-    Block i (weight w_i units) has relative error eps_i ~ N(0, (sigma_u/sqrt(w_i))^2); the
-    differential MCS block error averages the two sides, which leaves this sigma unchanged.
+    On each side, block i (weight w_i units) has relative error N(0, (sigma_u/sqrt(w_i))^2).
+    The differential error, in differential LSB, is the average of the two independent
+    sides, so eps_i ~ N(0, (sigma_u/sqrt(2 w_i))^2).
     Returns the per-threshold sigma of DNL/INL and the per-sample max statistics.
     """
     order = mcs_level_order(nodes)
     rng = random.Random(seed)
-    sig = [sigma_u / math.sqrt(w) for w in weights]
+    sig = [sigma_u / math.sqrt(2 * w) for w in weights]
     dnl_s2 = [0.0] * (CODES - 2)
     inl_s2 = [0.0] * (CODES - 1)
     max_dnl, max_inl, min_dnl = [], [], []
@@ -226,7 +257,7 @@ def mc_linearity(
             "mean": mu,
             "sigma": sd,
             "mean_plus_3sigma": mu + 3 * sd,
-            "p99_73": sorted(data)[int(0.997 * len(data))],
+            "p99_73": sorted(data)[math.ceil(MC_PERCENTILE * len(data)) - 1],
         }
     return {
         "per_threshold": {
@@ -255,23 +286,49 @@ def main() -> None:
         f"LSB at VDD-10% = {2 * VDD_LO / CODES * 1e3:.6f} mV, at VDD+10% = {2 * VDD_HI / CODES * 1e3:.6f} mV (ratiometric)"
     )
 
-    h(
-        "Noise budget (equal three-way split: kT/C, comparator, reference+distortion+jitter)"
-    )
-    nb = noise_budget()
-    print(f"ideal SNR = {nb['snr_ideal_db']:.2f} dB")
-    for name in ("target", "target_enob", "stretch"):
-        r = nb[name]
-        print(
-            f"{name:11s} SNDR {r['sndr_db']:.2f} dB (ENOB {r['enob']:.2f} b): non-quant power {r['power_ratio']:.3f}x, "
-            f"sigma_total {r['sigma_total_lsb']:.4f} LSB, per-share {r['share_lsb']:.4f} LSB = {r['share_v'] * 1e3:.4f} mV rms"
-        )
-    share_v = nb["target"]["share_v"]
-    share_v_stretch = nb["stretch"]["share_v"]
-
-    h("Unit capacitor (cap_cmim, square plate)")
     area_u = PLATE_SIDE_UM**2
     cu = cap_ff(PLATE_SIDE_UM)
+    c_side = UNITS_PER_SIDE * cu * 1e-15
+
+    h(
+        f"Noise budget ({STIMULUS_DBFS:.0f} dBFS stimulus, VREF = {VDD_LO} V; kT/C actual, "
+        "equal split: comparator, jitter, reference+distortion)"
+    )
+    nb = noise_budget(c_side)
+    lsb_lo = nb["lsb_lo"]
+    print(
+        f"signal rms {signal_rms_lsb():.2f} LSB; LSB {lsb_lo * 1e3:.6f} mV; kT/C {nb['ktc_lsb']:.4f} LSB"
+    )
+    for name, fs in (("target", F_S), ("stretch", F_S_STRETCH)):
+        r = nb[name]
+        print(
+            f"{name:8s} SNDR {r['sndr_db']:.2f} dB (ENOB {r['enob']:.2f} b): sigma_total {r['sigma_total_lsb']:.4f} LSB, "
+            f"equal share {r['share_lsb']:.4f} LSB = {r['share_v'] * 1e3:.4f} mV rms"
+        )
+        comp = COMP_NOISE_V[name] / lsb_lo
+        jit = jitter_noise_lsb(JITTER_S[name], fs)
+        spur = signal_rms_lsb() / 10 ** (SFDR_DB[name] / 20)
+        rest = math.sqrt(
+            r["sigma_total_lsb"] ** 2 - nb["ktc_lsb"] ** 2 - comp**2 - jit**2
+        )
+        other = math.sqrt(rest**2 - spur**2)
+        print(
+            f"         committed comparator {COMP_NOISE_V[name] * 1e3:.2f} mV = {comp:.4f} LSB, jitter "
+            f"{JITTER_S[name] * 1e12:.0f} ps at {fs / 1e6:.0f} MS/s = {jit:.4f} LSB -> reference+distortion "
+            f"allowance {rest:.4f} LSB; one spur at {SFDR_DB[name]:.0f} dB = {spur:.4f} LSB, leaving "
+            f"{other:.4f} LSB = {other * lsb_lo * 1e3:.4f} mV rms"
+        )
+    old = [
+        nb["ktc_lsb"],
+        0.67e-3 / lsb_lo,
+        jitter_noise_lsb(25e-12, F_S),
+        signal_rms_lsb() / 10 ** (66 / 20),
+    ]
+    print(
+        f"superseded draft bounds (0.67 mV, 25 ps) plus one 66 dB spur: SNDR {sndr_from_terms(old):.2f} dB (< {SNDR_TARGET_DB})"
+    )
+
+    h("Unit capacitor (cap_cmim, square plate)")
     sigma_pdk = A_C_PDK_PERCENT_UM / math.sqrt(area_u)
     sigma_plan = A_C_PLAN_PERCENT_UM / math.sqrt(area_u)
     print(
@@ -280,19 +337,18 @@ def main() -> None:
     print(
         f"sigma_u = A_C/sqrt(A_u): PDK constant {sigma_pdk:.3f} %, planning constant (2x derated) {sigma_plan:.3f} %"
     )
-    c_side = UNITS_PER_SIDE * cu * 1e-15
     print(
         f"array per side = {UNITS_PER_SIDE} units = {c_side * 1e12:.3f} pF; both sides {2 * c_side * 1e12:.3f} pF"
     )
-    for label, sv in (("target", share_v), ("stretch", share_v_stretch)):
-        c_min = ktc_floor(sv)
+    for label in ("target", "stretch"):
+        c_min = ktc_floor(nb[label]["share_v"])
         print(
             f"kT/C floor ({label}, 125 C): C_side >= {c_min * 1e15:.3f} fF -> C_u >= {c_min / UNITS_PER_SIDE * 1e15:.4f} fF "
             f"(array is {c_side / c_min:.0f}x above the floor)"
         )
-    sigma_ktc = math.sqrt(2 * K_B * T_HOT / c_side)
+    sigma_ktc = ktc_noise_v(c_side)
     print(
-        f"differential kT/C noise of the array at 125 C: {sigma_ktc * 1e3:.4f} mV rms = {sigma_ktc / LSB:.4f} LSB"
+        f"differential kT/C noise of the array at 125 C: {sigma_ktc * 1e3:.4f} mV rms = {sigma_ktc / lsb_lo:.4f} LSB at VREF = {VDD_LO} V"
     )
 
     h(
@@ -303,11 +359,12 @@ def main() -> None:
     mcs_weights = [1 << (N_BITS - 2 - i) for i in range(N_BITS - 1)]
     conv_weights = [1 << (N_BITS - 1 - i) for i in range(N_BITS)]
     print(
-        f"closed form, MCS differential: sigma(DNL)max = sqrt(2^9-1)*sigma_u = {math.sqrt(511):.3f}*sigma_u; "
-        f"sigma(e(T))max = sqrt(511)*sigma_u = {math.sqrt(511):.3f}*sigma_u"
+        f"closed form, MCS differential (two sides averaged): sigma(DNL)max = sqrt((2^9-1)/2)*sigma_u = {math.sqrt(511 / 2):.3f}*sigma_u; "
+        f"sigma(e(T))max = sqrt(511/2)*sigma_u = {math.sqrt(511 / 2):.3f}*sigma_u"
     )
     print(
-        f"closed form, conventional: sigma(DNL)max = sqrt(2^N-1)*sigma_u = {math.sqrt(CODES - 1):.3f}*sigma_u (Saberi 2011)"
+        f"closed form, conventional differential: sigma(DNL)max = sqrt((2^N-1)/2)*sigma_u = {math.sqrt((CODES - 1) / 2):.3f}*sigma_u "
+        "(Saberi 2011 single array, averaged over two sides)"
     )
     results = {}
     for scheme, weights in (("mcs", mcs_weights), ("conventional", conv_weights)):
@@ -331,10 +388,10 @@ def main() -> None:
     h("Mismatch share of the linearity rows at the chosen C_u (MCS)")
     su = sigma_plan / 100
     ps = results[("mcs", "planning")]["per_sample"]
-    f_dnl = ps["max_abs_dnl"]["mean_plus_3sigma"] / su
-    f_inl = ps["max_abs_inl"]["mean_plus_3sigma"] / su
+    f_dnl = ps["max_abs_dnl"]["p99_73"] / su
+    f_inl = ps["max_abs_inl"]["p99_73"] / su
     print(
-        f"max|DNL| mu+3sigma = {f_dnl:.2f} * sigma_u; max|INL| mu+3sigma = {f_inl:.2f} * sigma_u (sigma_u as a fraction)"
+        f"99.73rd percentile: max|DNL| = {f_dnl:.2f} * sigma_u; max|INL| = {f_inl:.2f} * sigma_u (sigma_u as a fraction)"
     )
     systematic_dnl = DNL_TARGET - DNL_MISMATCH_SHARE
     for label, share, factor in (
@@ -348,18 +405,13 @@ def main() -> None:
             f"mismatch share of {label}: {share:.2f} LSB -> sigma_u <= {100 * sig_max:.3f} % -> A_u >= {a_plan:.2f} um^2 (planning), "
             f"{a_pdk:.2f} um^2 (PDK constant); square plate side >= {math.sqrt(a_plan):.2f} um / {math.sqrt(a_pdk):.2f} um"
         )
-    f_dnl_997 = ps["max_abs_dnl"]["p99_73"] / su
-    f_inl_997 = ps["max_abs_inl"]["p99_73"] / su
-    print(
-        f"99.73rd percentile: max|DNL| = {f_dnl_997:.2f} * sigma_u; max|INL| = {f_inl_997:.2f} * sigma_u"
-    )
     for side in (2.0, 2.5, 3.0, 3.5):
         su_plan = A_C_PLAN_PERCENT_UM / 100 / side
         su_pdk = A_C_PDK_PERCENT_UM / 100 / side
         print(
             f"plate {side:.1f} um ({side * side:.2f} um^2, C_u = {cap_ff(side):.1f} fF, 512 units = {512 * cap_ff(side) / 1000:.2f} pF): "
-            f"planning A_C 99.73rd pct max|DNL| {f_dnl_997 * su_plan:.3f} LSB, max|INL| {f_inl_997 * su_plan:.3f} LSB; "
-            f"PDK A_C 99.73rd pct max|DNL| {f_dnl_997 * su_pdk:.3f} LSB, max|INL| {f_inl_997 * su_pdk:.3f} LSB"
+            f"planning A_C 99.73rd pct max|DNL| {f_dnl * su_plan:.3f} LSB, max|INL| {f_inl * su_plan:.3f} LSB; "
+            f"PDK A_C 99.73rd pct max|DNL| {f_dnl * su_pdk:.3f} LSB, max|INL| {f_inl * su_pdk:.3f} LSB"
         )
     stretch_share = 0.5 - systematic_dnl
     sig_stretch = 100 * stretch_share / f_dnl
@@ -425,19 +477,19 @@ def main() -> None:
             f"(needs <= {t_acq * 1e9:.1f} ns); with M = 12 the acquisition slot is {t_bit * 1e9:.1f} ns"
         )
         print(
-            f"         logic allowance = T_bit - settle - comparator: {t_bit * 1e9 - 0.5 * t_bit * 1e9 - COMP_DECISION_NS_01MV:.2f} ns "
-            f"(comparator {COMP_DECISION_NS_01MV} ns at 0.1 mV overdrive, {COMP_DECISION_NS_50MV} ns at 50 mV)"
+            f"         logic allowance = T_bit - settle - comparator: {t_bit * 1e9 - 0.5 * t_bit * 1e9 - COMP_DECISION_BOUND_NS:.3f} ns "
+            f"(committed comparator bound {COMP_DECISION_BOUND_NS} ns; sibling measured {COMP_DECISION_NS_01MV} ns at 0.1 mV overdrive, "
+            f"{COMP_DECISION_NS_50MV} ns at 50 mV)"
         )
 
     h(
-        "Clock aperture jitter (equal-share noise budget at f_in = f_s/2, differential sine amplitude VREF)"
+        f"Clock aperture jitter (equal-share bound at f_in = f_s/2, {STIMULUS_DBFS:.0f} dBFS, VREF = {VDD_LO} V)"
     )
-    for label, sv, fs in (
-        ("target", share_v, F_S),
-        ("stretch", share_v_stretch, F_S_STRETCH),
-    ):
-        t_j = sv * math.sqrt(2) / (2 * math.pi * (fs / 2) * VREF)
-        print(f"{label:8s} sigma_jitter <= {t_j * 1e12:.2f} ps rms")
+    for label, fs in (("target", F_S), ("stretch", F_S_STRETCH)):
+        t_j = nb[label]["share_lsb"] / jitter_noise_lsb(1.0, fs)
+        print(
+            f"{label:8s} equal share allows sigma_jitter <= {t_j * 1e12:.2f} ps rms; committed {JITTER_S[label] * 1e12:.0f} ps"
+        )
 
     h("Area estimate (planning only; not a spec value)")
     pitch = PLATE_SIDE_UM + 1.6
