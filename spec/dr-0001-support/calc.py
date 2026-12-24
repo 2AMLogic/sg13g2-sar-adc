@@ -56,10 +56,10 @@ DNL_MISMATCH_SHARE = 0.50
 INL_MISMATCH_SHARE = 0.70
 COMP_DECISION_NS_50MV = 0.85  # sg13g2-comparator, worst of 45 PVT points
 COMP_DECISION_NS_01MV = 1.66
-COMP_DECISION_BOUND_NS = 1.7  # committed Comparator row
+COMP_DECISION_BOUND_NS = 1.7  # Comparator design target
 # Grading condition of the dynamic rows: -1 dBFS stimulus, lowest supply (VREF = VDD).
 STIMULUS_DBFS = -1.0
-# Committed noise bounds (spec rows), target and stretch.
+# Noise bounds from the spec rows, target and stretch.
 COMP_NOISE_V = {"target": 0.50e-3, "stretch": 0.30e-3}
 JITTER_S = {"target": 20e-12, "stretch": 5e-12}
 SFDR_DB = {"target": 66.0, "stretch": 72.0}
@@ -313,7 +313,7 @@ def main() -> None:
         )
         other = math.sqrt(rest**2 - spur**2)
         print(
-            f"         committed comparator {COMP_NOISE_V[name] * 1e3:.2f} mV = {comp:.4f} LSB, jitter "
+            f"         stated comparator {COMP_NOISE_V[name] * 1e3:.2f} mV = {comp:.4f} LSB, jitter "
             f"{JITTER_S[name] * 1e12:.0f} ps at {fs / 1e6:.0f} MS/s = {jit:.4f} LSB -> reference+distortion "
             f"allowance {rest:.4f} LSB; one spur at {SFDR_DB[name]:.0f} dB = {spur:.4f} LSB, leaving "
             f"{other:.4f} LSB = {other * lsb_lo * 1e3:.4f} mV rms"
@@ -478,7 +478,7 @@ def main() -> None:
         )
         print(
             f"         logic allowance = T_bit - settle - comparator: {t_bit * 1e9 - 0.5 * t_bit * 1e9 - COMP_DECISION_BOUND_NS:.3f} ns "
-            f"(committed comparator bound {COMP_DECISION_BOUND_NS} ns; sibling measured {COMP_DECISION_NS_01MV} ns at 0.1 mV overdrive, "
+            f"(comparator design-target bound {COMP_DECISION_BOUND_NS} ns; sibling measured {COMP_DECISION_NS_01MV} ns at 0.1 mV overdrive, "
             f"{COMP_DECISION_NS_50MV} ns at 50 mV)"
         )
 

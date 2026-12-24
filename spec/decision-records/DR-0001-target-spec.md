@@ -3,7 +3,8 @@
 - **Status**: RATIFIED in part — the rows marked `ratified` in the target
   table. Rows marked `design target` are proposed, not ratified.
 - **Date**: 2026-12-15; revised 2026-12-24, before merge, after the EE and
-  market reviews of the first draft
+  market reviews of the first draft, and again after the EE review of that
+  revision (comparator noise and decision time moved to design target)
 - **Decided by**: Builder agent, issue #1; ratified through the route in
   `CLAUDE.md` — an EE review and a market review by two reviewers who are
   distinct from each other and from the author, recorded against this head,
@@ -61,20 +62,23 @@ part.** This record fixes the four choices that produced it.
 
 - **Ratified** (scope and derived rows, with the test conditions, external
   models and corner matrix): supply, resolution and input topology, reference,
-  clock, CDAC and unit capacitor, comparator, digital controller and PDN, PVT
-  corner set. Each follows from a scope choice, the PDK, or reproducible
+  clock, CDAC and unit capacitor, comparator topology, digital controller and
+  PDN, PVT corner set. Each follows from a scope choice, the PDK, or reproducible
   arithmetic.
 - **Design targets** (not ratified): sampling rate, `ENOB`, `SFDR`,
-  `DNL`/`INL`, active power, `FoM_W`, area, `AREA-EFF`. No `sim/` record backs
+  `DNL`/`INL`, active power, `FoM_W`, area, `AREA-EFF`, comparator noise and
+  decision time. No `sim/` record backs
   them: published parts show what others built, not what this design does,
   and `calc.py` covers capacitor mismatch only. Design works toward these
   values and may not loosen them; a later record ratifies each once a `sim/`
   record supports it. This follows the sky130 sibling, which ratified its
-  derived rows only (its DR-003).
+  derived rows only (its DR-003). The comparator bounds are here because the
+  same-PDK measurements do not show the pair is reachable (§4).
 
 The derived bounds (clock jitter, comparator noise) are computed from the
-`ENOB` and `SFDR` design targets. They bind as written; if a target changes,
-the record that changes it re-derives them.
+`ENOB` and `SFDR` design targets. The jitter bound is ratified and binds as
+written; the comparator noise bound is itself a design target. If `ENOB` or
+`SFDR` changes, the record that changes it re-derives both.
 
 ### 1. The rows against the public record
 
@@ -242,9 +246,20 @@ All facts in this section are read from the IHP-Open-PDK v0.3.0 install
 
 | Sibling | Kept (method and evidence) | Not adopted (reason) |
 |---|---|---|
-| `2AMLogic/sg13g2-comparator` (as of `0001cadf1`) | Bench methodology — offset Monte Carlo with committed seeds, transient-noise decision statistics, decision time versus overdrive ladder, kickback charge measurement — and its PDK findings: the LV models' mismatch terms are real and exercisable, and a single-tail StrongARM latch works at `VCM = 0.6 V` at all 45 PVT points (decision 0.596–0.850 ns at 50 mV overdrive). This is the evidence behind the constant-common-mode switching choice. | Its netlist as the ADC's comparator: input-referred noise 1.305 mV rms is 0.56 LSB at `VREF = 1.2 V`, above the whole non-quantization budget of 0.42 LSB; a 20 µA static tail-bias branch (≈ 24 µW) is most of its power; and it is characterised at a 33.3 MHz strobe, not this block's 160 MHz. Its DR-0001 topology (single-tail StrongARM, no preamp) is the starting point. |
+| `2AMLogic/sg13g2-comparator` (as of `0001cadf1`) | Bench methodology — offset Monte Carlo with committed seeds, transient-noise decision statistics, decision time versus overdrive ladder, kickback charge measurement — and its PDK findings: the LV models' mismatch terms are real and exercisable, and a single-tail StrongARM latch works at `VCM = 0.6 V` at all 45 PVT points (decision 0.596–0.850 ns at 50 mV overdrive). This is the evidence behind the constant-common-mode switching choice. | Its netlist as the ADC's comparator: input-referred noise 1.305 mV rms is 0.56 LSB at `VREF = 1.2 V`, above the whole non-quantization budget of 0.42 LSB, and its worst PVT point is 1.773 mV, 3.5 × this block's 0.50 mV design target; a 20 µA static tail-bias branch (≈ 24 µW) is most of its power; and it is characterised at a 33.3 MHz strobe, not this block's 160 MHz. Its DR-0001 topology (single-tail StrongARM, no preamp) is the starting point. |
 | `2AMLogic/sky130-sar-adc` (as of `334e6cd3`) | The evidence-record discipline (append-only records, FFT metadata, Monte Carlo seed and negative control, `klt yield` grading), and the lesson that linearity targets set before mismatch evidence existed had to be revised once the Monte Carlo ran (its DR-007). | Its numbers: `VREF = 1.8 V`, `C_u = 8.66 fF` from a 2.8 %·µm constant, `ENOB` targets that were later revised. None carries to a 1.2 V rail with a 1.0 %·µm constant. |
 | `2AMLogic/gf180-sar-adc` (as of `de37b5b6`) | MCS switching (its DR-0011) with the closed-form energy comparison; bottom-plate sampling (its DR-0014, later DR-0045) and the measured reason for it; synchronous 16 × clocking with the 4 + 10 + 2 allocation (its DR-0008); the five evidence extension groups of its `sim/harness/evidence.py` (FFT metadata, linearity method, Monte Carlo scope and sigma, noise method, data provenance), which the harness bootstrap here copies; the reference, clock and input rows' habit of stating the external condition instead of assuming it. | Its numbers: a 3.3 V rail, `C_u = 35.65 fF` sized on a 2 %·µm placeholder on a PDK with no mismatch model, a 1 MS/s rate. |
+
+The sibling's later noise study, its DR-0034 (`spec/decision-records/0034-row2-noise-design-direction.md`
+at `0001cadf1`, itself proposed and unratified), found that no measured
+candidate reaches even 1.0 mV rms grid mean. Its lowest full-grid result is
+1.041 mV mean (against 1.338 mV for its control on the same bench), with a
+worst 0.1 mV decision of 1.977 ns, over this block's 1.7 ns. The 1.773 mV
+worst point above comes from the sibling's noise campaign
+(`sim/klt-corner-verification/campaigns/20261009-issue81/noise_full.md`). A
+larger latch at higher power may meet both of this block's bounds, but
+nothing on record tests that, so both are design targets and only the
+StrongARM topology is ratified.
 
 ## Alternatives considered
 
@@ -271,7 +286,8 @@ All facts in this section are read from the IHP-Open-PDK v0.3.0 install
 - **Asynchronous controller.** Not chosen (above); it becomes the right
   choice only if a later stretch beyond about 25 MS/s is pursued.
 - **Adopt the comparator sibling's schematic outright.** Not chosen: it
-  misses this block's noise bound by 2.6 × and carries a static bias branch
+  misses this block's noise design target by 3.5 × at its worst PVT point
+  (1.773 mV against 0.50 mV) and carries a static bias branch
   sized for a standalone part.
 - **MOM capacitor.** Not chosen: no PDK model, no mismatch data.
 
@@ -316,9 +332,10 @@ ratified`.
   ratings, ESD and latch-up, on-die decoupling, a serial interface: each is
   a later decision record (named in the spec's "Deferred rows").
 - The bootstrap stress question, above.
-- The final comparator design against the 0.50 mV rms and 1.7 ns bounds. The
-  noise bound is 2.6 × below the sibling's measured comparator.
-- `sim/` records for the eight design-target rows, and the records that then
+- The final comparator design against the 0.50 mV rms and 1.7 ns design
+  targets. The noise target is 3.5 × below the sibling's worst measured point
+  (1.773 mV; see §4 and the sibling's DR-0034).
+- `sim/` records for the nine design-target rows, and the records that then
   ratify them.
 - An `economy-review` verdict and a placed digital block, without which the
   `AREA-EFF` utilization floors are the convention's defaults rather than

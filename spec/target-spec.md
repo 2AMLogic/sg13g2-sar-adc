@@ -51,7 +51,8 @@ PDK's own models) and the reproducible arithmetic in
 | Area | ≤ 0.08 mm² | ≤ 0.045 mm² | design target |
 | Area efficiency (`AREA-EFF`) | Block: `bbox_tightness` = 1.0, dead margin ≤ 5 µm on every edge, largest empty region ≤ 10% of the block, `utilization` ≥ 0.40; digital partition `utilization` ≥ 0.70; `economy-review` verdict `pass` | — | design target |
 | CDAC architecture & unit capacitor | MIM `cap_cmim`, 512 units per side, `C_u = 13.98 fF` nominal (3.0 µm square plate, 9.0 µm²), VCM-based merged-capacitor switching, bottom-plate sampling, bootstrapped input switches | — | ratified |
-| Comparator | Dynamic latched (StrongARM class); input-referred noise ≤ 0.50 mV rms and decision ≤ 1.7 ns at 0.1 mV overdrive, both at every PVT point | ≤ 0.30 mV rms | ratified |
+| Comparator topology | Dynamic latched (StrongARM class) | — | ratified |
+| Comparator noise & decision time | Input-referred noise ≤ 0.50 mV rms and decision ≤ 1.7 ns at 0.1 mV overdrive, both at every PVT point | ≤ 0.30 mV rms | design target |
 | Digital controller & PDN | `sg13g2_stdcell` RTL flow (`klt synthesize`, `klt place-and-route`); every P&R request carries `power: {preset: sg13g2}` with the library declared tapless (`tapcell: null`); setup and hold slack ≥ 0 at 160 MHz on all three library corners | 400 MHz | ratified |
 | PVT corner set | Analog: 5 process × 3 temperature (`-40` / `27` / `125 °C`) × 3 supply = 45 points; digital STA: the three `sg13g2_stdcell` library corners; statistical rows: mismatch Monte Carlo at every analog point | — | ratified |
 
@@ -93,7 +94,7 @@ sampling, window `none`). Noise: device thermal noise enabled through
 ngspice transient-noise sources, ≥ 3 seeded runs per point, each run's seed
 and run count recorded; the row is graded on the mean `SNDR` of the runs.
 
-**Comparator rows (input-referred noise, decision time).** The comparator is
+**Comparator noise and decision time.** The comparator is
 extracted from its committed layout (`klt pex`) and simulated with both
 inputs driven from `VCM` through the CDAC's per-side capacitance (7.16 pF to
 AC ground), its outputs loaded by the controller's input pins (or ≥ 20 fF
@@ -209,8 +210,9 @@ an LSB is `2.109 mV`. There `SNDR ≥ 56.0 dB` allows noise plus distortion
 beyond quantization of `σ_total ≤ 0.422 LSB = 0.89 mV rms`. The array's
 differential `kT/C` noise takes `0.019 LSB` of it. An equal three-way split
 of the rest would give `0.244 LSB` each to the comparator, clock jitter, and
-reference noise plus distortion; the committed bounds are tighter than that
-on the first two:
+reference noise plus distortion; the stated bounds are tighter than that
+on the first two (the comparator's is a design target, the jitter bound is
+ratified):
 
 | Term | Target | Stretch (58.35 dB, 25 MS/s) |
 |---|---|---|
@@ -251,9 +253,9 @@ additionally bounds the worst-corner power.
 
 **Timing (sets the clock and the reference impedance).** A bit trial is
 6.25 ns. Settling to 0.5 LSB in half of it needs `R_eff ≤ 115 Ω` for the
-3.58 pF MSB block; the comparator has ≤ 1.7 ns (0.1 mV overdrive, measured
-on this PDK over 45 points by the comparator sibling); the logic has the
-remaining ≥ 1.42 ns at 50 % duty. Acquisition in the 4-clock slot (25 ns) needs
+3.58 pF MSB block; the comparator is allowed ≤ 1.7 ns at 0.1 mV overdrive (a
+design target; the comparator sibling measured 1.66 ns over 45 points on this
+PDK); the logic has the remaining ≥ 1.42 ns at 50 % duty. Acquisition in the 4-clock slot (25 ns) needs
 `(R_source + R_on) · 7.16 pF` to settle in 21.8 ns at `400 Ω`; with a 12 ×
 clock the slot is 6.25 ns and the input does not settle, which is why the
 clock is 16 ×.
