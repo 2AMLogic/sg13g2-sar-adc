@@ -6,7 +6,9 @@ this file:
     list      discover(sim/) and print every experiment with a testbench
     run       load a testbench, select its corners (--corners if given, else
               the manifest's ``corners``, else corners.DEFAULT_CORNER_SET),
-              resolve the PDK, check toolchain pins, build the PVT grid, run
+              resolve the PDK, check that it can supply every corner library
+              and OSDI library the decks reference, check toolchain pins,
+              build the PVT grid, run
               it, and (unless --no-write) write an append-only Markdown
               record. Selection is validated before anything is written, and
               a recorded run that is a subset of the mandated PVT matrix is
@@ -15,7 +17,11 @@ this file:
               corners/<record-id>/, so each point's raw log and composed deck
               land in a bundle no other run shares; a bundle whose record was
               never written keeps an INCOMPLETE marker instead of being
-              deleted
+              deleted. A manifest that declares ``"disposable": true``
+              (a harness smoke fixture -- testbench.Testbench.disposable) is
+              never recorded: its runs take the --no-write path whatever
+              flags are given, exit with the simulator/check verdict, and
+              report --subset-reason / --supersedes / --claim as ignored
     selftest  run a testbench's selected corners (same selection rule as
               ``run``; needs >= 2 distinct corners) twice -- once normally,
               once sabotaged (corners.sabotage) -- and fail if the sabotaged
@@ -57,6 +63,7 @@ from pathlib import Path
 from . import HARNESS_VERSION
 from . import toolchain as toolchain_mod
 from .corners import (
+    FAMILIES,
     Corner,
     CornerSelectionError,
     DuplicateArtifactError,
@@ -87,7 +94,7 @@ from .report import (
     write_record,
 )
 from .runner import NgspiceMissing, absolute_path, ngspice_version, run_grid
-from .testbench import discover, freeze, load
+from .testbench import MANIFEST_NAME, discover, freeze, load
 
 SIM_DIR = Path(__file__).resolve().parent.parent
 
@@ -108,6 +115,36 @@ def _resolve_pdk() -> Pdk | None:
     except (PdkNotFound, PdkConfigError) as exc:
         print(str(exc), file=sys.stderr)
         return None
+
+
+def _pdk_inputs_ok(pdk: Pdk) -> bool:
+    """Is every corner library and OSDI library this run's decks reference present?
+
+    Called after PDK resolution and before the toolchain preflight, any
+    workspace, record or simulator launch, so a missing input costs nothing
+    and is named explicitly -- instead of surfacing as a simulator error, or,
+    for an OSDI library, as a dropped device that fails every point only
+    after the whole grid has run.
+    """
+    problems: list[str] = []
+    for family in FAMILIES:
+        try:
+            lib = pdk.lib_for(family)
+        except PdkConfigError as exc:
+            problems.append(str(exc))
+            continue
+        if not lib.is_file():
+            problems.append(f"{family} corner library {lib} does not exist")
+    for name in pdk.missing_osdi():
+        problems.append(
+            f"OSDI library {pdk.osdi_dir / name} is missing; ngspice would drop "
+            "every device that needs it"
+        )
+    if problems:
+        print("error: the resolved PDK cannot supply this run's decks:\n  - "
+              + "\n  - ".join(problems), file=sys.stderr)
+        return False
+    return True
 
 
 def _select_corners(args: argparse.Namespace, tb) -> list[Corner] | None:
@@ -179,7 +216,8 @@ def _subset_reason_ok(tb, points, reason: str) -> bool:
     reserved, or simulator worker launched. The reason documents an
     intentional limitation -- the record still says "Subset of the mandated
     PVT matrix" with its gaps; it is not upgraded to full-matrix evidence.
-    Disposable runs (--no-write / --sabotage) never reach this check.
+    Disposable runs (--no-write / --sabotage / a disposable manifest) never
+    reach this check, so a reason cannot turn one of them into a record.
     """
     matrix = matrix_conformance(tb, points)
     if matrix["full"] or reason.strip():
@@ -203,7 +241,7 @@ def _supersedes_ok(tb, supersedes: str) -> bool:
     On failure print the nearest existing ids and return False; nothing is
     auto-corrected. Called before any workspace is allocated, bundle
     reserved, or simulator worker launched. Disposable runs (--no-write /
-    --sabotage) never reach this check.
+    --sabotage / a disposable manifest) never reach this check.
     """
     if not supersedes or record_exists(tb.experiment_dir, supersedes):
         return True
@@ -218,6 +256,50 @@ def _supersedes_ok(tb, supersedes: str) -> bool:
     print(f"error: --supersedes {supersedes!r} does not name an existing record in "
           f"{records_dir} ({hint}); nothing was simulated", file=sys.stderr)
     return False
+
+
+#: ``run`` flags that only shape a *record* (argparse attribute, spelling).
+#: A run that writes no record has nothing to apply them to.
+RECORDING_FLAGS = (
+    ("subset_reason", "--subset-reason"),
+    ("supersedes", "--supersedes"),
+    ("claim", "--claim"),
+)
+
+
+def _apply_manifest_recording_policy(args: argparse.Namespace, tb) -> None:
+    """Make ``run`` disposable when the manifest says the testbench is.
+
+    A manifest's ``"disposable": true`` (testbench.Testbench.disposable) is
+    the testbench's own statement that it is not evidence -- a harness smoke
+    fixture whose numbers prove wiring, not the block. It is not a default
+    the command line can override: the run is switched to the scratch-only
+    path (the one --no-write selects) before the subset and supersession
+    gates, so nothing a caller passes -- a ``--subset-reason`` in particular,
+    which is what admits a reduced grid into the evidence tree for an
+    ordinary manifest -- can reserve a bundle or write a record for it.
+
+    Recording flags that were given and now apply to nothing are named on
+    stderr, so a caller who expected a record is told why there is none;
+    the exit status stays the simulator/check verdict. Does nothing for an
+    ordinary manifest, and nothing new for a run that is already disposable
+    (--no-write / --sabotage).
+    """
+    if not tb.disposable or args.no_write:
+        return
+    args.no_write = True
+    ignored = [flag for name, flag in RECORDING_FLAGS
+               if str(getattr(args, name, "") or "").strip()]
+    if ignored:
+        print(f"note: {tb.directory / MANIFEST_NAME} declares \"disposable\": true, so this "
+              f"run records nothing; ignoring {', '.join(ignored)}", file=sys.stderr)
+
+
+def _nothing_recorded_because(tb) -> str:
+    """What made this run disposable, for its closing "nothing recorded" line."""
+    if tb.disposable:
+        return "disposable testbench (its manifest declares \"disposable\": true)"
+    return "--no-write (or --sabotage)"
 
 
 def _toolchain_preflight(
@@ -272,6 +354,8 @@ def cmd_run(args: argparse.Namespace) -> int:
     pdk = _resolve_pdk()
     if pdk is None:
         return 1
+    if not _pdk_inputs_ok(pdk):
+        return 1
 
     pre = _toolchain_preflight(pdk, args.allow_toolchain_drift)
     if isinstance(pre, int):
@@ -281,6 +365,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     if args.sabotage:
         corners = sabotage(corners)
         args.no_write = True  # a sabotaged run must never enter the evidence tree
+    _apply_manifest_recording_policy(args, tb)  # nor may a disposable testbench
 
     temperatures = tb.temperatures_c
     supplies = supply_points(tb.nominal_supply_v, tb.supply_tolerance)
@@ -365,7 +450,7 @@ def _simulate_and_record(
         _print_diagnostics(
             analysis["n_ok"], len(results), analysis["failures"], analysis["reconciliation"]
         )
-        print("--no-write (or --sabotage): nothing recorded")
+        print(f"{_nothing_recorded_because(tb)}: nothing recorded")
         print(f"decks and logs: {workdir}")
         ok = (analysis["reconciliation"]["complete"] and not analysis["failures"]
               and analysis["n_ok"] == len(results))
@@ -476,6 +561,8 @@ def cmd_selftest(args: argparse.Namespace) -> int:
     pdk = _resolve_pdk()
     if pdk is None:
         return 1
+    if not _pdk_inputs_ok(pdk):
+        return 1
 
     # Same pin preflight as `run`, before any workspace or grid launch.
     pre = _toolchain_preflight(pdk, args.allow_toolchain_drift, warn_on_override=True)
@@ -584,8 +671,11 @@ def build_parser() -> argparse.ArgumentParser:
                        help="why this recorded run covers only part of the mandated PVT "
                             "matrix; required (nonblank) for a recorded subset, recorded "
                             "verbatim beside the subset warning; not needed for a "
-                            "full-matrix, --no-write or --sabotage run")
-    p_run.add_argument("--no-write", action="store_true", help="simulate but write no record")
+                            "full-matrix, --no-write or --sabotage run, and ignored "
+                            "for a testbench whose manifest is disposable")
+    p_run.add_argument("--no-write", action="store_true",
+                       help="simulate but write no record (always the case for a "
+                            "testbench whose manifest declares \"disposable\": true)")
     p_run.add_argument("--sabotage", action="store_true",
                         help="force every corner to typical (implies --no-write)")
     p_run.add_argument("--allow-toolchain-drift", action="store_true")

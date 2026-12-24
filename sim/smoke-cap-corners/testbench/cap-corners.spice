@@ -1,0 +1,15 @@
+* Harness smoke fixture: one MIM capacitor driven by a unit AC current.
+*
+* A unit AC current into a capacitance makes the node voltage its impedance,
+* Z = Rleak || (R1 + 1/(jwC)), so C = -1 / (w * Im Z). The series plate
+* resistance R1 only adds to Re Z, and the 100G leak (the DC path the
+* operating point needs) perturbs Im Z by far less than 1e-9, so the
+* imaginary part gives the capacitance to that accuracy. The capacitor is the
+* same cap_cmim, at the same size, as sim/smoke-pdk uses; only its corner
+* section differs between decks.
+*
+* The harness owns models (.lib), .temp, the PVT parameters and the .control
+* block; this fragment supplies only the circuit.
+I1 0 cap dc 0 ac 1
+Rleak cap 0 100G
+XC cap 0 cap_cmim l=7u w=7u

@@ -1,0 +1,37 @@
+# Work Log
+
+Chronological record of merged PRs and closed issues, maintained by the Guide role.
+Newest entries first, grouped by date.
+
+<!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
+
+## Archives
+
+_None yet._
+
+## Entries
+
+### 2026-12-21
+
+- **PR #23**: test: add a MIM capacitance smoke for the capacitor corners
+- **PR #18**: feat: add a strict upper bound (exclusive_max) to grader limits
+- **PR #19**: fix: never record a testbench whose manifest is disposable
+- **Issue #16** (closed): Verify MIM capacitor corners with a capacitance-sensitive PDK smoke test
+- **Issue #21** (closed): Track the upstream capability needed for mixed-signal T1 item 7
+- **Issue #15** (closed): Support strict upper bounds when grading ADC linearity
+- **Issue #17** (closed): Keep smoke-pdk runs out of the append-only ADC evidence records
+- **PR #14**: docs: write the roadmap
+- **Issue #20** (closed): tb.json corner-matrix checks support inclusive bounds only (no strict upper bound)
+
+### 2026-12-17
+
+- **PR #12**: Bump Repo Skills 0.29.15 -> 0.29.20
+- **PR #11**: refactor: consolidate sim/harness finite-number validation
+- **Issue #10** (closed): Consolidate repeated finite-number validation in sim/harness
+
+### 2026-12-16
+
+- **PR #7**: feat: wire SG13G2 harness, FFT and DNL/INL graders, SAR cocotb testbench
+- **PR #6**: chore: add T1 signoff manifest, CI workflow and repo-hygiene guard
+- **Issue #3** (closed): Bootstrap block-specific simulation and verification harness extensions
+- **Issue #2** (closed): Bootstrap T1 item 10 signoff manifest and CI workflow

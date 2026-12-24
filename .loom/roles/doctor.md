@@ -46,6 +46,8 @@ If `<number>` is provided (e.g., `/loom:doctor 123`), fix that PR directly and s
 3. Fix all feedback/CI/conflicts and complete via Step 11 (`forge doctor-handback`).
 4. End with the outcome line from `.loom/docs/targeted-role-invocation.md`: `LOOM_STEP_OUTCOME role=doctor target=<n> class=<verdict|noop|refused|failed> reason=<token>`. Full edge cases: [`doctor-reference.md`](doctor-reference.md#pr-fix-mode).
 
+**Operator cycle grant (`--cycle-grant`, #17447).** Verify the head in the dispatch prompt against the live PR before working. Fix only the operator's supplied scope and retain `loom:blocked`. During Step 11 pass the supplied `--cycle-grant-id <id>` to `forge doctor-handback` so it records the resulting head on the grant receipt. Starting this session spent the grant, including when the pass produces no new head.
+
 ## Work Process
 
 1. **Find work** via `loom-daemon pr-queue --role doctor` ([`doctor-reference.md`](doctor-finding-work.md#finding-work); skip `loom:frozen` / `loom:operator`). Check `verdict-staleness-guard.sh` before claiming a verdict-labeled PR.
@@ -151,6 +153,8 @@ loom-daemon lease pr fence "$N" --role doctor --watch-pid "${LOOM_AGENT_SESSION_
 [[ $? =~ ^[02]$ ]] || exit 1  # lease lost: stand down — "Post-push stand-down" below
 LOOM_AGENT_SESSION_PID="${LOOM_AGENT_SESSION_PID:-${CLAUDE_PID:-$PPID}}" loom-daemon forge doctor-handback $N --expected-head-sha "$(git rev-parse HEAD)"  # the SHA you pushed
 ```
+
+**Exit 75 from `post-comment.sh` or `forge comment` (#17578, fleet mode only):** the captain's write budget deferred the comment, so nothing was posted. The budget never covers label edits, `doctor-handback` or `lease pr release`. Finish the handback or stand-down you were doing and release the lease. Drop the comment or post it on a later pass; never hold `loom:treating` or the lease waiting for it.
 
 ## CI Assessment (First Step)
 

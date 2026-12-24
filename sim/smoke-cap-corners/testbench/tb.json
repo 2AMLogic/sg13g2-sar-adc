@@ -1,0 +1,33 @@
+{
+  "name": "smoke-cap-corners",
+  "netlist": "cap-corners.spice",
+  "description": "Harness smoke: one MIM capacitor (cap_cmim) driven by a unit AC current at the capacitor-only corners cap_ff, tt and cap_ss, MOS and resistor sections typical. Derives the capacitance from the imaginary part of the node impedance at one frequency. Verifies that the capacitor corner sections change the capacitance the simulator uses, not any ADC specification.",
+  "claim": "The cap_bcs / cap_typ / cap_wcs sections reach the cap_cmim model through the composed deck: the measured capacitance is positive and ordered low, typical, high across cap_ff, tt and cap_ss.",
+  "netlist_provenance": "schematic (harness smoke fixture, not a design netlist)",
+  "disposable": true,
+  "nominal_supply_v": 1.2,
+  "supply_tolerance": 0.0,
+  "temperatures_c": [27.0],
+  "corners": ["cap_ff", "tt", "cap_ss"],
+  "analyses": ["ac lin 1 1meg 1meg"],
+  "measure": {
+    "c": "-1 / (2 * pi * real(frequency) * imag(v(cap)))"
+  },
+  "checks": {
+    "c": {
+      "min": 1e-14,
+      "max": 1e-12,
+      "min_spread_pct_by_axis": {
+        "process": 5.0
+      },
+      "description": "a 7 x 7 um cap_cmim is tens of fF (cap_carea = 1.5 fF/um^2 over 49 um^2, plus the perimeter term), and the three capacitor corners separate it by clearly more than numerical noise"
+    }
+  },
+  "evidence": {
+    "notes": [
+      "Harness wiring smoke only; its numbers are not evidence about the ADC. The manifest is disposable, so run never records it.",
+      "Only the MIM corner moves here: cap_ff / tt / cap_ss keep mos_tt and res_typ, so the ordering low < typical < high isolates cap_bcs / cap_typ / cap_wcs.",
+      "With every corner forced to typical (selftest, or run --sabotage) the three decks are identical, the capacitances agree and the process-spread limit fails; that is the negative control."
+    ]
+  }
+}

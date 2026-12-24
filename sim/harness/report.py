@@ -32,7 +32,6 @@ from __future__ import annotations
 import datetime as _dt
 import getpass
 import hashlib
-import math
 import platform
 import re
 import socket
@@ -44,6 +43,7 @@ from pathlib import Path
 from . import HARNESS_VERSION, UPSTREAM_PATTERN
 from .corners import DEFAULT_SUPPLY_TOLERANCE, DEFAULT_TEMPERATURES_C
 from .evidence import BaseExtensions
+from .numeric import finite_real
 from .pdk import Pdk
 from .runner import PointResult
 from .testbench import AXES, Testbench
@@ -299,9 +299,7 @@ def evaluate_checks(
 
     def _bad(x) -> bool:
         # NaN makes every comparison False, i.e. a silent pass -- refuse it.
-        return x is not None and (
-            isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x)
-        )
+        return x is not None and not finite_real(x)
 
     def _nonfinite(name, kind, limit, value, at, **extra):
         failures.append(

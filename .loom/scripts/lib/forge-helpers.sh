@@ -1369,9 +1369,11 @@ forge_gh_perm_safe() {
 # what #9774 exists to prevent, so a missing binary is a loud failure.
 # Usage: forge_gh_comment_rl_safe NWO NUMBER BODY [IS_PR]
 # Returns 0 on success, 1 on failure (daemon stderr or the minimum-version
-# message on stderr).
+# message on stderr), or 75 when the daemon deferred the comment because the
+# fleet captain's content-creation budget said to wait (#17578): nothing was
+# posted and the caller may retry later.
 forge_gh_comment_rl_safe() {
-  local nwo="$1" number="$2" body="$3" is_pr="${4:-0}"
+  local nwo="$1" number="$2" body="$3" is_pr="${4:-0}" rc=0
   nwo="$(loom_write_repo "$nwo")" || return 1  # #9548
   local self_bin="${LOOM_DAEMON_SELF_BIN:-$(loom_resolve_self_daemon_bin "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" 2>/dev/null || true)}"
   if [[ -z "$self_bin" ]]; then
@@ -1380,7 +1382,12 @@ forge_gh_comment_rl_safe() {
   fi
   local daemon_args=(forge comment "$number" --repo "$nwo" --body "$body")
   [[ "$is_pr" == "1" ]] && daemon_args+=(--pr)
-  "$self_bin" "${daemon_args[@]}" >/dev/null || return 1
+  "$self_bin" "${daemon_args[@]}" >/dev/null || rc=$?
+  # #17578: the captain's budget said to wait — nothing was posted; the
+  # caller's "retry later" (EX_TEMPFAIL), never a failure.
+  [[ "$rc" -ne 75 ]] || return 75
+  [[ "$rc" -eq 0 ]] || return 1
+  return 0
 }
 
 # Reopen a closed issue via `gh issue reopen`, falling back to a REST PATCH
@@ -1639,6 +1646,43 @@ _forge_review_read_run() {
     return $?
   fi
   bounded_run "$_LOOM_FORGE_REVIEW_READ_TIMEOUT" "$@"
+}
+
+# Print the matching full head of an open PR that permits verdict writes.
+# The compatibility writer calls this again before every mutation.
+forge_reviewed_head() {
+  local repo="$1" pr="$2" expected="$3" require_approval="${4:-}"
+  local pull snapshot live open held approved rc=0
+  pull="$(_forge_review_read_run gh api "repos/$repo/pulls/$pr?verify=$RANDOM-$RANDOM-$$" 2>/dev/null)" || rc=$?
+  if [[ "$rc" -eq 124 ]]; then
+    echo "forge: the final head read (gh api repos/$repo/pulls/$pr) timed out after ${LOOM_FORGE_REVIEW_READ_TIMEOUT:-60}s (LOOM_FORGE_REVIEW_READ_TIMEOUT, #14169)." >&2
+  fi
+  if [[ "$rc" -ne 0 ]] || ! snapshot="$(jq -er '
+    select(.head.sha | strings | test("^[0-9a-f]{40}$"))
+    | select(.labels | type == "array" and all(.[]; .name | type == "string" and test("\\S")))
+    | [.head.sha, (.state == "open"),
+       any(.labels[].name; . == "loom:frozen" or startswith("loom:operator")),
+       (any(.labels[].name; . == "loom:pr") and
+        (any(.labels[].name; IN("loom:review-requested", "loom:reviewing", "loom:changes-requested", "loom:ci-failure")) | not))]
+    | @tsv
+  ' <<< "$pull")"; then
+    echo "forge: could not read the live PR head and labels for PR #$pr." >&2
+    return 1
+  fi
+  IFS=$'\t' read -r live open held approved <<< "$snapshot"
+  if [[ "$live" != "$expected"* ]]; then
+    echo "forge: PR head moved to $live after review of $expected." >&2
+    return 1
+  fi
+  if [[ "$open" != true || "$held" != false ]]; then
+    echo "forge: PR #$pr is closed, frozen or held by the operator." >&2
+    return 1
+  fi
+  if [[ "$require_approval" == approved && "$approved" != true ]]; then
+    echo "forge: PR #$pr does not have a verified approval label transition." >&2
+    return 1
+  fi
+  echo "$live"
 }
 
 # jq filter shared by both forges' review reads. Emits one compact JSON record

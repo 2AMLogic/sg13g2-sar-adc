@@ -21,12 +21,16 @@ re-derive it.
 | `pdk.py` | PDK discovery: env var / `PDK_ROOT` / `sim/pdk.local.json` / `sim/pdk.json` / built-in search-root resolution order. PDK name, variant scheme, and model-file paths come from `sim/pdk.json` (block-authored config, not part of this package) rather than being hardcoded. |
 | `corners.py` | The classic five MOS process corners (`tt`/`ff`/`ss`/`fs`/`sf`) as the default corner set, plus the PVT-grid arithmetic (`Corner`, `PvtPoint`, `build_grid`, `supply_points`, `resolve_corners`) and the `sabotage()` negative control. |
 | `toolchain.py` | Toolchain pin/drift checking against `sim/toolchain.json` (PDK version, ngspice floor, Python floor). Fully generic already — no block-specific content. |
-| `testbench.py` | The `tb.json` manifest schema: netlist-fragment discipline (forbidden directives and reserved PVT parameter names the harness owns), `checks` validation, `netlist_provenance` semantics. Fully generic already. |
+| `testbench.py` | The `tb.json` manifest schema: netlist-fragment discipline (forbidden directives and reserved PVT parameter names the harness owns), `checks` validation, `netlist_provenance` semantics, and the `disposable` recording policy. Fully generic already. |
 | `runner.py` | `compose_deck()` — assembles one complete ngspice deck from a testbench fragment, the resolved PDK's models, and one PVT point's corner sections. `run_point()` / `run_grid()` execute it and parse measurements. |
 | `evidence.py` | `BaseExtensions` — an open, unstructured evidence-record extension slot (`extra` dict + `notes`), so a fresh block has a working evidence path before it has ratified its own schema. |
 | `report.py` | Record-id minting (`<YYYYMMDD>-<HHMMSS>-<short-sha>`) and exclusive reservation of the record's `corners/<record-id>/` evidence bundle (raw per-point logs and composed decks, `INCOMPLETE` until the record is written), grid summaries, per-axis sensitivity, spec-check evaluation, and an append-only Markdown writer. |
 | `strict_json.py` | The `object_pairs_hook` both file loaders (`tb.json`, `toolchain.json`) decode through, refusing an object that declares the same key twice — the stdlib decoder would otherwise silently keep only the last value. Fully generic already — no block-specific content. |
+| `numeric.py` | The one "finite real number" check (`finite_real`: an `int` or `float`, never a `bool`, and not `NaN` or `+/-inf`) behind every validator's and grader's refusal of a bad limit, transition level, output code or manifest field. Each site keeps its own error text; the rule lives here alone. Fully generic already — no block-specific content. |
 | `cli.py` | `list` / `run` / `selftest` subcommands wiring the above together. |
+| `grade.py` | This block's limits check, shared by the two graders below. A `limits` mapping (`{metric: {"min", "max", "exclusive_max", "max_abs"}}`), normally loaded from a JSON file, is the only place a threshold lives; an unknown metric, an empty or malformed limit and a non-finite value are refused or failed, never read as a pass. `min`, `max` and `max_abs` are inclusive (a value equal to the bound passes); `exclusive_max` is the strict upper bound (a value equal to the bound fails), the form a specification written with `<` takes. |
+| `dynamic.py` | This block's coherent-sampling FFT grader: SNDR, ENOB, SFDR and THD of an ADC output-code stream, stdlib-only (no numpy), plus the ideal-quantizer fixtures. Modeled on `2AMLogic/sky130-sar-adc`'s `dynamic_enob.py`. |
+| `static.py` | This block's DNL / INL graders from code transition levels or a code-density histogram, against an endpoint or a best-fit reference line, with `quantize` / `ideal_ramp` fixtures for planted defects. |
 
 Every module's docstring opens with a `GENERIC CORE` paragraph (what it is
 safe to use unmodified) and, where one exists, an `EXTENSION POINT`
@@ -70,6 +74,50 @@ This core deliberately does not know:
   block's evidence convention wants a specific layout (a toolchain-drift
   banner, a rendered per-axis sensitivity table, etc.).
 
+## SG13G2 wiring (this block)
+
+What this block layered onto the core for IHP SG13G2 (`sim/pdk.json`,
+`sim/tests/`), all of it exercised without the real PDK by fake installs in
+`sim/tests/test_pdk_wiring.py` and with it by `sim/tests/test_smoke.py`:
+
+- **Corners** (`corners.py`). A corner bundles one `LIB` section per family
+  in `FAMILIES = ("mos", "cap", "res")`: `tt` / `ff` / `ss` / `fs` / `sf` as
+  the classic set plus `cap_ff` / `cap_ss` and `res_ff` / `res_ss` for the
+  passive families a CDAC-heavy block cares about, and a `_mismatch` twin of
+  every one of them (the section that also `include`s the family's
+  `*_mod_mismatch.lib`). `FAMILY_LIB_KEYS` names the `sim/pdk.json` key
+  holding each family's library. `sabotage()` collapses to plain `tt`, which
+  on this PDK also switches mismatch off.
+- **One `.lib` line per family** (`runner.compose_deck`), resolved through
+  `Pdk.lib_for()`; a corner carrying any other number of sections is refused
+  (`runner.corner_sections`) rather than truncated by a `zip`.
+- **OSDI preload.** Every library in `sim/pdk.json`'s `osdi` is loaded with
+  `pre_osdi <absolute path>` as the first lines of the control block. The
+  path is unquoted on purpose: quoted, ngspice treats the quotes as part of
+  the file name and fails to open it. A path containing whitespace cannot be
+  expressed that way and is refused up front.
+- **An ignored model is a failed point** (`runner.run_point`). For a PDK
+  that configures `osdi`, a device whose model type ngspice does not know --
+  printed as `Warning: ... Unknown model type <name> - ignored` -- fails the
+  point, although ngspice exits 0 with a full set of measurements. For a PDK
+  without `osdi` the generic behaviour is unchanged.
+- **`.param` after the libraries.** The harness-owned parameters and the
+  manifest's `params` are emitted after the corner `.lib` lines and before
+  the fragment include. SG13G2's `LIB` sections carry dozens of `.param`
+  lines of their own, and a top-level `.param` block ahead of them did not
+  survive ngspice-46's parse (`2AMLogic/sg13g2-comparator`, issue #8); after
+  them it is known good on ngspice-46 and -47.
+- **Version marker.** `Pdk.version` reads `SOURCES` first and then
+  `.fetched-version`, the release marker of a fetched IHP-Open-PDK checkout
+  (`0.3.0` for the pinned release).
+- **PDK-input preflight** (`cli._pdk_inputs_ok`). `run` and `selftest`
+  refuse, before the toolchain preflight and before any workspace or
+  simulator, when a family's library or a configured OSDI library is missing,
+  naming it.
+- **Limits from config** (`grade.py`). `dynamic.grade` and `static.grade`
+  check a result against a `limits` mapping; no specification value is in
+  code. See `sim/README.md` ("Graders and limits").
+
 ## Result reconciliation
 
 `report.build_record()` requires a nonempty requested grid and exactly one
@@ -82,10 +130,11 @@ order does not matter.
 
 `run` applies the same reconciliation to its exit code. A recorded run
 exits 0 only when its record's status is `pass` or `characterized`, so the
-exit code and the record verdict always agree. A `--no-write` run, which
-saves no record, also requires complete reconciliation, all points ok and
-every limit met. A mismatch prints its problems and sample identities to
-stderr and exits 1. A recorded run still writes its error record first.
+exit code and the record verdict always agree. A `--no-write` run (or a run
+of a disposable testbench), which saves no record, also requires complete
+reconciliation, all points ok and every limit met. A mismatch prints its
+problems and sample identities to stderr and exits 1. A recorded run still
+writes its error record first.
 
 ## Configuration this core reads (block-authored, not shipped here)
 
@@ -97,6 +146,10 @@ stderr and exits 1. A recorded run still writes its error record first.
   symlink resolution) against the cwd at discovery time, so a relative root
   such as `PDK_ROOT=../pdks` keeps working when ngspice runs in its own
   workdir. The `.include`/`.lib` lines in the deck are always absolute.
+  Optional keys for a multi-family or OSDI PDK (this block uses all of them):
+  `cap_lib` and `res_lib` name further per-family corner libraries, and
+  `osdi_dir` + `osdi` name Verilog-A model libraries `compose_deck`
+  `pre_osdi`-loads (see "SG13G2 wiring" below).
 - `sim/pdk.local.json` — optional, git-ignored, same shape, overrides
   `pdk.json` per-machine.
 - `sim/toolchain.json` — optional. `{"pdk_version": "...",
@@ -158,6 +211,12 @@ stderr and exits 1. A recorded run still writes its error record first.
   intended supply/temperature choice to `nominal_supply_v` /
   `supply_tolerance` / `temperatures_c`, whose manifest `params` collision
   check this extends.
+
+  `disposable` (default `false`) is the manifest's recording policy: `true`
+  declares that the testbench is not evidence, and `run` then never records
+  it (see "Disposable testbenches" below). It must be a JSON boolean;
+  `"false"`, `0`, `null` and any other value are rejected at load, naming
+  the manifest and the field, rather than read for their truthiness.
 
   A corner-matrix manifest must also carry at least one executable limit in
   `checks`; omitted, empty and description-only checks are rejected at load
@@ -237,7 +296,9 @@ nothing behind. The reason is recorded verbatim as the record's
 turn the run into full-matrix evidence — the record still says "Subset of the
 mandated PVT matrix" with its gaps, and evidence review judges whether the
 reason is adequate. Full-matrix runs need no reason. `--no-write` and
-`--sabotage` runs record nothing, so they explore reduced grids freely.
+`--sabotage` runs record nothing, so they explore reduced grids freely; so
+does every run of a disposable testbench, for which a reason is ignored
+rather than accepted.
 
 **Behaviour change.** Earlier versions recorded such a subset with
 "Justification: (none given)". Scripts that record a reduced matrix must now
@@ -250,7 +311,33 @@ name a finished record of the same experiment, `sim/<slug>/records/<record-id>.m
 — a netlist snapshot or `corners/<record-id>/` bundle alone does not count —
 or the run is refused before anything is created (exit 2, error listing the
 nearest existing ids). Blank means no supersession; `--no-write` and
-`--sabotage` runs skip the check.
+`--sabotage` runs, and runs of a disposable testbench, skip the check.
+
+### Disposable testbenches
+
+A manifest that declares `"disposable": true` says its testbench is not
+evidence: a harness smoke fixture whose numbers prove wiring and nothing
+about the block (`sim/smoke-pdk` and `sim/smoke-cap-corners` are this repo's).
+The declaration is the testbench's own recording policy, not a default the
+command line can override. `run` switches such a run to the scratch-only
+path — the one `--no-write` selects — before the subset and supersession
+checks, so:
+
+- no record, no `corners/<record-id>/` bundle and no netlist snapshot is
+  created, with or without `--no-write`;
+- `--subset-reason`, `--supersedes` and `--claim` apply to nothing. Whichever
+  of them was passed is named in a `note:` on stderr, so a caller who
+  expected a record is told why there is none; the run is not refused;
+- the exit status is the simulator/check verdict, exactly as for
+  `--no-write`: 0 only when the results reconcile with the grid, every point
+  is ok and every limit is met;
+- the scratch workspace is reported as usual (`scratch workspace: …`, then
+  `decks and logs: …`), and the closing line reads `disposable testbench
+  (its manifest declares "disposable": true): nothing recorded`.
+
+A manifest without the key is recorded as before: the full matrix freely, a
+subset only with `--subset-reason`. `selftest` writes no evidence for any
+manifest and is unaffected.
 
 ### Where a run writes
 
@@ -259,9 +346,9 @@ nearest existing ids). Blank means no supersession; `--no-write` and
 | Recorded run's record, netlist snapshot | `sim/<slug>/records/`, `sim/<slug>/netlist-snapshots/` (append-only) |
 | Recorded run's per-point logs and retained decks | `sim/<slug>/corners/<record-id>/` (the evidence bundle; `INCOMPLETE` until the record is written) |
 | Frozen inputs of a recorded run (exact `tb.json` and netlist fragment bytes) | `sim/<slug>/corners/<record-id>/frozen/` (read-only where the platform allows) |
-| Frozen inputs of a `--no-write` / `--sabotage` run and of `selftest` | `frozen/` inside that invocation's scratch workspace (nothing permanent) |
+| Frozen inputs of a `--no-write` / `--sabotage` run, of any run of a disposable testbench, and of `selftest` | `frozen/` inside that invocation's scratch workspace (nothing permanent) |
 | Executed decks and simulator scratch (`run`) | `<parent>/run-<UTC>-<random>/`, parent = `--workdir` or `sim/<slug>/_build/` |
-| `--no-write` / `--sabotage` decks and logs | `<parent>/nowrite-…/` or `<parent>/sabotage-…/` (nothing under `corners/`) |
+| `--no-write` / `--sabotage` / disposable-testbench decks and logs | `<parent>/nowrite-…/` or `<parent>/sabotage-…/` (nothing under `corners/`) |
 | `selftest` grids | `<parent>/selftest-…/normal/` and `…/sabotaged/`, parent = `--workdir` or `sim/<slug>/_selftest/` |
 
 Every `run` / `selftest` invocation creates its **own** scratch workspace

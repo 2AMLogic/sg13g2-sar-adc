@@ -12,6 +12,12 @@ sim/build/
 # per-invocation harness scratch workspaces (kept for diagnosis, never evidence)
 sim/*/_build/
 sim/*/_selftest/
+# machine-local PDK config override (sim/harness/pdk.py)
+sim/pdk.local.json
+# cocotb + Icarus build products and test caches (verification/run.py)
+/verification/sim_build/
+/results.xml
+.pytest_cache/
 # synthesis / P&R scratch
 flow/build/
 # local klt install, created by the setup script

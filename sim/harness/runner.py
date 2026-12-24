@@ -16,6 +16,25 @@ PDK-variant-specific MIM capacitor model to a stable subckt name a CDAC
 testbench can instantiate without hardcoding a metal-stack assumption. A
 block with no such need passes nothing; the generic core never assumes one
 exists.
+
+SG13G2 WIRING (this block; empirically confirmed on the installed PDK with
+ngspice-47 -- see sim/tests/test_smoke.py):
+
+- A corner bundles one ``.LIB`` section per device family
+  (:data:`corners.FAMILIES`), and each family's sections live in their own
+  ``.lib`` file: one ``.lib "<file>" <section>`` line per family, resolved
+  through :meth:`pdk.Pdk.lib_for`.
+- The PSP103 MOS and r3_cmc resistor models are Verilog-A, compiled to OSDI
+  shared libraries that must be ``pre_osdi``-loaded *inside the control
+  block, before the first analysis*. :func:`compose_deck` emits one
+  ``pre_osdi <absolute path>`` line per configured library. The path is
+  deliberately UNQUOTED: ``pre_osdi "/path"`` fails ngspice's argument
+  parsing for this command (the quotes become part of the file name).
+- A library that does not load is not always a fatal error. When a device's
+  model type is unknown ngspice prints ``Unknown model type <name> -
+  ignored`` as a *warning*, drops the device, and still exits 0 with a full
+  set of measurements. :func:`run_point` treats that diagnostic as a failed
+  point for an OSDI PDK rather than trusting the exit code.
 """
 
 from __future__ import annotations
@@ -31,7 +50,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from collections.abc import Callable
 
-from .corners import PvtPoint, check_unique_artifact_ids
+from .corners import FAMILIES, PvtPoint, check_unique_artifact_ids
 from .pdk import Pdk
 from .testbench import (
     _reserved_param_message,
@@ -52,6 +71,10 @@ _ERROR_RE = re.compile(
     r"^\s*(?:Error|ERROR|Fatal|fatal error|doAnalyses:|.*: no such command available)",
     re.MULTILINE,
 )
+# A device whose model type ngspice does not know is dropped with this
+# *warning* only; the run then exits 0 with a complete, meaningless set of
+# measurements. On an OSDI PDK it means a shared library did not load.
+_IGNORED_MODEL_RE = re.compile(r"Unknown model type \S+ - ignored")
 
 # Exit codes `ngspice -b` may return for a run to count as completed.
 # Verified against ngspice-46: a clean batch run exits 0; a netlist/parse
@@ -75,6 +98,40 @@ def absolute_path(path: Path | str) -> Path:
 
 class NgspiceMissing(RuntimeError):
     pass
+
+
+def corner_sections(corner) -> tuple[str, ...]:
+    """``corner.sections``, checked to carry exactly one entry per family.
+
+    :func:`corners.register_corner` enforces this for the corners it
+    registers; this refuses a hand-built :class:`corners.Corner` the same
+    way, before a ``zip`` could silently truncate the deck's ``.lib`` lines.
+    """
+    if len(corner.sections) != len(FAMILIES):
+        raise ValueError(
+            f"corner {corner.name!r}: {len(corner.sections)} section(s), expected one "
+            f"per device family {FAMILIES!r}"
+        )
+    return tuple(corner.sections)
+
+
+def _pre_osdi_lines(pdk: Pdk) -> list[str]:
+    """``pre_osdi`` control lines for the configured OSDI libraries.
+
+    The path is emitted bare (unquoted), which is how ``pre_osdi`` parses
+    it -- so a path containing whitespace cannot be expressed and is refused
+    here rather than handed to ngspice to misload.
+    """
+    lines: list[str] = []
+    for osdi in pdk.osdi_paths:
+        path = absolute_path(osdi)
+        if any(character.isspace() for character in str(path)):
+            raise ValueError(
+                "pre_osdi takes an unquoted path, so an OSDI library path must not "
+                f"contain whitespace: {path}"
+            )
+        lines.append(f"pre_osdi {path}")
+    return lines
 
 
 def ngspice_version() -> str:
@@ -132,6 +189,24 @@ def compose_deck(
         f"* corner={point.corner.name} ({point.corner.description})",
         f"* temp={point.temp_c} C  vdd={point.vdd} V  pdk={pdk.variant}@{pdk.version}",
         "",
+        f"* ---- {pdk.name} models -----------------------------------------------",
+    ]
+    if pdk.design_include is not None:
+        lines.append(f'.include "{absolute_path(pdk.design_include)}"')
+    sections = corner_sections(point.corner)
+    for family, section in zip(FAMILIES, sections):
+        lines.append(f'.lib "{absolute_path(pdk.lib_for(family))}" {section}')
+
+    if extra_subckts is not None:
+        lines += ["", *extra_subckts(pdk)]
+
+    # The .param block follows the corner libraries on purpose: SG13G2's
+    # .LIB sections carry dozens of .param lines of their own, and a
+    # top-level .param placed ahead of them did not survive ngspice-46's
+    # parse (2AMLogic/sg13g2-comparator issue #8); after them it is known
+    # good on ngspice-46 and -47. They still precede the fragment include.
+    lines += [
+        "",
         "* ---- PVT parameters -------------------------------------------------",
         f".param vdd_nom={tb.nominal_supply_v!r}",
         f".param vdd_val={point.vdd!r}",
@@ -139,15 +214,6 @@ def compose_deck(
     ]
     for key, value in tb.params.items():
         lines.append(f".param {key}={value}")
-
-    lines += ["", f"* ---- {pdk.name} models -----------------------------------------------"]
-    if pdk.design_include is not None:
-        lines.append(f'.include "{absolute_path(pdk.design_include)}"')
-    for section in point.corner.sections:
-        lines.append(f'.lib "{absolute_path(pdk.model_lib)}" {section}')
-
-    if extra_subckts is not None:
-        lines += ["", *extra_subckts(pdk)]
 
     lines += [
         "",
@@ -163,6 +229,12 @@ def compose_deck(
         "",
         "* ---- measurement ----------------------------------------------------",
         ".control",
+    ]
+    # OSDI device models (Verilog-A compiled to shared libraries) must be
+    # loaded before the circuit is elaborated, i.e. ahead of the first
+    # analysis. Unquoted on purpose -- see the module docstring.
+    lines += _pre_osdi_lines(pdk)
+    lines += [
         "set numdgt=10",
         "set noaskquit",
     ]
@@ -333,8 +405,16 @@ def run_point(
     # float() accepts overflow such as "1e999" -> inf; a nonfinite measurement
     # is never a result. Kept in `measurements` (and the raw log) for debugging.
     nonfinite = [n for n, v in measurements.items() if not math.isfinite(v)]
+    # On an OSDI PDK a device whose model type ngspice does not know is only
+    # warned about and dropped, so the run exits 0 with a full set of
+    # meaningless measurements. That is a failed point, not a result.
+    ignored_model = ""
+    if pdk.osdi:
+        ignored_model = next(
+            (line.strip() for line in output.splitlines() if _IGNORED_MODEL_RE.search(line)), ""
+        )
 
-    if missing or bad_exit or first_error or nonfinite:
+    if missing or bad_exit or first_error or nonfinite or ignored_model:
         # Raw log and any parsed measurements stay available for debugging,
         # but the point is never "ok": complete measurements do not excuse a
         # failed process or a fatal diagnostic.
@@ -342,6 +422,11 @@ def run_point(
             message = first_error
             if bad_exit:
                 message = f"ngspice exit {returncode}: {first_error}"
+        elif ignored_model:
+            message = ("ngspice dropped a device model (an OSDI library did not load?): "
+                       + ignored_model)
+            if missing:
+                message += ", measurements missing: " + ", ".join(missing)
         elif bad_exit:
             message = f"ngspice exit {returncode}"
             if missing:

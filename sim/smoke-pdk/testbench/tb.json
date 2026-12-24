@@ -1,0 +1,38 @@
+{
+  "name": "smoke-pdk",
+  "netlist": "smoke.spice",
+  "description": "Harness smoke: one sg13_lv_nmos with an rhigh pull-up and a MIM cap, simulated at the selected SG13G2 corner sections with every configured OSDI model preloaded. Verifies the harness-to-PDK wiring, not any ADC specification.",
+  "claim": "The composed deck loads every configured corner library and OSDI model, the harness-owned vdd_val reaches the fragment, and the lv MOS device conducts (it was not silently dropped).",
+  "netlist_provenance": "schematic (harness smoke fixture, not a design netlist)",
+  "disposable": true,
+  "nominal_supply_v": 1.2,
+  "supply_tolerance": 0.0,
+  "temperatures_c": [27.0],
+  "corners": ["tt"],
+  "analyses": ["op"],
+  "measure": {
+    "vout": "v(out)",
+    "vdd": "v(vdd)"
+  },
+  "params": {
+    "vin": 0.6
+  },
+  "checks": {
+    "vout": {
+      "min": 0.2,
+      "max": 1.1,
+      "description": "nmos conducting: well below vdd (a dropped device would leave out at vdd) and not pulled to the rail"
+    },
+    "vdd": {
+      "min": 1.19,
+      "max": 1.21,
+      "description": "harness-owned vdd_val (1.2 V) reached the fragment"
+    }
+  },
+  "evidence": {
+    "notes": [
+      "Harness wiring smoke only; its numbers are not evidence about the ADC. The manifest is disposable, so run never records it.",
+      "The op analysis exercises the cap model's loading, not its corner skew: the operating point is the same at every MIM corner. The capacitance per corner is measured by sim/smoke-cap-corners."
+    ]
+  }
+}

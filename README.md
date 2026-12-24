@@ -100,9 +100,13 @@ flow/          synthesis + place-and-route (Yosys, OpenROAD)
 layout/        physical verification (DRC/LVS) + its tooling; artifact locations set by the adopted flow
 measurements/  silicon characterization (empty until tape-out)
 rtl/           Verilog sources
+scripts/       repo-hygiene checks + their unit tests (stdlib only)
+signoff/       T1 signoff block manifest (graded by `klt signoff`)
 sim/           analog testbenches + PVT corner results
 spec/          spec + decision records
 verification/  cocotb testbenches
+WORK_LOG.md    merged PRs and closed issues, newest first (maintained by the Guide role)
+WORK_PLAN.md   backlog snapshot from GitHub label state (maintained by the Guide role)
 ```
 
 ## License

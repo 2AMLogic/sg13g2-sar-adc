@@ -86,6 +86,15 @@ fields and the supported keys. A block that deliberately extends the loader
 passes ``load(dir, extra_keys=("my_key",))``; otherwise put block data in
 ``evidence``.
 
+RECORDING POLICY: ``"disposable": true`` declares that a testbench is not
+evidence -- a harness smoke fixture, say, whose numbers prove wiring and
+nothing about the block. The CLI's ``run`` then takes the scratch-only path
+for it whatever flags it is given (see ``cli.cmd_run``), so no record, no
+evidence bundle and no netlist snapshot can come of it. Omitted means
+``false``: a manifest is recorded unless it says otherwise. The value must
+be a JSON boolean; anything else (``"false"``, ``0``, null) is refused at
+load rather than read for its truthiness.
+
 Booleans, strings, null, NaN and +/-Infinity are rejected; JSON ``NaN`` /
 ``Infinity`` constants are refused when the manifest is parsed. So is an
 object that declares the same key twice -- at the top level, in a
@@ -98,7 +107,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 import os
 import re
 import stat
@@ -112,6 +120,7 @@ from .corners import (
     DEFAULT_SUPPLY_TOLERANCE,
     DEFAULT_TEMPERATURES_C,
 )
+from .numeric import finite_real, is_real_number
 from .strict_json import no_duplicate_keys
 
 MANIFEST_NAME = "tb.json"
@@ -225,6 +234,7 @@ MANIFEST_KEYS = (
     "checks",
     "options",
     "evidence",
+    "disposable",
 )
 
 #: Parameter names the harness itself defines per PVT point. Manifest
@@ -459,6 +469,9 @@ class Testbench:
     checks: dict[str, dict] = field(default_factory=dict)
     options: tuple[str, ...] = ()
     evidence: evidence_mod.BaseExtensions = field(default_factory=evidence_mod.BaseExtensions)
+    #: The manifest's ``"disposable": true``: this testbench is not evidence,
+    #: so ``run`` never records it (``cli.cmd_run``). Default: recorded.
+    disposable: bool = False
     #: The exact bytes of ``tb.json`` / the netlist fragment that :func:`load`
     #: parsed and validated (product#229). Every hash, snapshot and frozen
     #: copy derives from these, never from a later read of the live files.
@@ -551,13 +564,18 @@ def _require(manifest: dict, key: str, path: Path):
 
 
 def _finite_number(value, where: str, path: Path) -> float:
-    """``value`` as a float, or ValueError naming ``where`` if not a finite number."""
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
+    """``value`` as a float, or ValueError naming ``where`` if not a finite number.
+
+    A value that is not a number at all is reported with its type name; a
+    number that is not finite (JSON ``1e999`` decodes to ``inf``) by its
+    value alone.
+    """
+    if not is_real_number(value):
         raise ValueError(
             f"{path}: {where} must be a finite number, got {type(value).__name__} {value!r}"
         )
     number = float(value)
-    if not math.isfinite(number):
+    if not finite_real(number):
         raise ValueError(f"{path}: {where} must be a finite number, got {value!r}")
     return number
 
@@ -714,6 +732,23 @@ def _manifest_string_array(manifest: dict, path: Path, field: str,
     return tuple(value)
 
 
+def _manifest_disposable(manifest: dict, path: Path) -> bool:
+    """The manifest's recording policy: is this testbench never evidence?
+
+    Absent means ``False`` (recorded, the default). Present means a JSON
+    boolean and nothing else: this field alone decides whether a run may
+    enter the append-only evidence tree, so ``"false"`` or ``0`` -- truthy or
+    falsy by accident of type -- is refused rather than interpreted.
+    """
+    value = manifest.get("disposable", False)
+    if not isinstance(value, bool):
+        raise ValueError(
+            f"{path}: 'disposable' must be true or false (a JSON boolean), "
+            f"got {type(value).__name__} {value!r}"
+        )
+    return value
+
+
 def _check_manifest_keys(manifest: dict, path: Path, extra_keys: tuple[str, ...]) -> None:
     allowed = MANIFEST_KEYS + tuple(k for k in extra_keys if k not in MANIFEST_KEYS)
     unknown = sorted(set(manifest) - set(allowed), key=str)
@@ -763,6 +798,7 @@ def load(directory: str | Path, extra_keys: tuple[str, ...] = ()) -> Testbench:
     params = _manifest_params(manifest, manifest_path)
     analyses = _manifest_string_array(manifest, manifest_path, "analyses", ("op",), False)
     options = _manifest_string_array(manifest, manifest_path, "options", (), True)
+    disposable = _manifest_disposable(manifest, manifest_path)
 
     netlist = directory / _require(manifest, "netlist", manifest_path)
     if not netlist.is_file():
@@ -834,6 +870,7 @@ def load(directory: str | Path, extra_keys: tuple[str, ...] = ()) -> Testbench:
         checks=checks,
         options=options,
         evidence=extensions,
+        disposable=disposable,
         manifest_bytes=manifest_bytes,
         netlist_bytes=netlist_bytes,
     )
