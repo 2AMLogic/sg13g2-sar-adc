@@ -1,6 +1,6 @@
 """Command-line entry point wiring the generic core together.
 
-GENERIC CORE. Three subcommands, each a thin driver over the modules next to
+GENERIC CORE. Four subcommands, each a thin driver over the modules next to
 this file:
 
     list      discover(sim/) and print every experiment with a testbench
@@ -31,11 +31,20 @@ this file:
               preflight as ``run`` (after corner/PDK resolution, before any
               workspace or grid); --allow-toolchain-drift overrides drift
               with a printed warning but never malformed pins.
+    mc        draw a seeded Monte Carlo population at one PVT point
+              (montecarlo.py): one simulation per seed, each in its own
+              draws/seed-<n>/ directory, with the seeds, draw count, corner
+              sections, failures and per-measure statistics written to
+              summary.json. Same preflights, --no-write and disposable
+              policy as ``run``; a recorded population writes
+              records/<record-id>.md and its bundle. A corner without
+              mismatch sections is refused unless --negative-control, which
+              instead requires zero spread across the seeds.
 
 Scratch workspaces: every ``run`` / ``selftest`` invocation simulates in its
 own freshly created directory under the scratch parent -- ``--workdir`` when
 given (relative paths resolve against the caller's cwd), else
-``sim/<slug>/_build/`` (run) or ``sim/<slug>/_selftest/`` (selftest). Two
+``sim/<slug>/_build/`` (run, mc) or ``sim/<slug>/_selftest/`` (selftest). Two
 concurrent invocations of the same experiment therefore never share a deck,
 log or simulator output file, while per-point filenames inside one
 invocation's workspace stay ``<corner-id>.*``. Workspaces are kept after the
@@ -56,17 +65,20 @@ from __future__ import annotations
 import argparse
 import datetime as _dt
 import difflib
+import math
 import sys
 import tempfile
 from pathlib import Path
 
 from . import HARNESS_VERSION
+from . import montecarlo
 from . import toolchain as toolchain_mod
 from .corners import (
     FAMILIES,
     Corner,
     CornerSelectionError,
     DuplicateArtifactError,
+    PvtPoint,
     build_grid,
     check_unique_artifact_ids,
     parse_corner_list,
@@ -83,6 +95,7 @@ from .report import (
     axis_sensitivity,
     build_record,
     describe_failure,
+    environment,
     finalize_bundle,
     git_provenance,
     mark_incomplete,
@@ -634,6 +647,101 @@ def cmd_selftest(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_mc(args: argparse.Namespace) -> int:
+    """Seeded Monte Carlo population at one PVT point (montecarlo.py)."""
+    try:
+        tb = load(args.experiment)
+        montecarlo.check_seed_ownership(tb)
+    except (FileNotFoundError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+    # Everything about the request is checked before anything is launched.
+    try:
+        seeds = montecarlo.seed_list(args.first_seed, args.draws)
+        corners = resolve_corners(parse_corner_list(args.corner))
+        if len(corners) != 1:
+            raise ValueError(f"--corner must name exactly one corner, not {args.corner!r}")
+        montecarlo.check_corner(corners[0], args.negative_control)
+        temp = args.temp
+        vdd = tb.nominal_supply_v if args.vdd is None else args.vdd
+        if not (math.isfinite(temp) and math.isfinite(vdd) and vdd > 0):
+            raise ValueError("--temp must be finite and --vdd finite and > 0")
+    except (CornerSelectionError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    point = PvtPoint(corner=corners[0], temp_c=temp, vdd=vdd)
+
+    pdk = _resolve_pdk()
+    if pdk is None or not _pdk_inputs_ok(pdk):
+        return 1
+    pre = _toolchain_preflight(pdk, args.allow_toolchain_drift, warn_on_override=True)
+    if isinstance(pre, int):
+        return pre
+    ngspice, tc_summary = pre
+
+    _apply_manifest_recording_policy(args, tb)
+    args.supersedes = (args.supersedes or "").strip()
+    if not args.no_write and not _supersedes_ok(tb, args.supersedes):
+        return 2
+
+    started = _dt.datetime.now(_dt.timezone.utc)
+    git = git_provenance(SIM_DIR.parent)
+    workdir = _allocate_workspace(args.workdir or tb.experiment_dir / "_build", "mc")
+    if workdir is None:
+        return 1
+
+    record_id = bundle = None
+    if not args.no_write:
+        try:
+            record_id, bundle = reserve_record_id(
+                SIM_DIR.parent, tb.experiment_dir, started, git)
+        except OSError as exc:
+            print(f"error: could not reserve an evidence bundle: {exc}", file=sys.stderr)
+            return 1
+    output = workdir if bundle is None else bundle
+    try:
+        if not _freeze_inputs(tb, output / FROZEN_DIRNAME):
+            if bundle is not None:
+                mark_incomplete(bundle, "could not freeze testbench inputs")
+            return 1
+        results = montecarlo.run_draws(
+            tb, pdk, point, seeds, workdir, log_dir=bundle, jobs=args.jobs)
+        summary = montecarlo.summarize_draws(
+            tb, point, seeds, results, args.negative_control,
+            base=workdir if bundle is None else tb.experiment_dir,
+        )
+        montecarlo.write_summary(summary, output)
+        print(montecarlo.render_report(summary), end="")
+        if bundle is None:
+            print(f"{_nothing_recorded_because(tb)}: nothing recorded")
+        else:
+            record = {
+                **summary,
+                "record_id": record_id,
+                "claim": args.claim or tb.claim,
+                "supersedes": args.supersedes,
+                "started_utc": started.isoformat(),
+                "testbench": tb.provenance(),
+                "environment": environment(pdk, ngspice, SIM_DIR.parent, git, tc_summary),
+                "evidence_dir": bundle.relative_to(tb.experiment_dir).as_posix(),
+            }
+            write_netlist_snapshot(tb, tb.experiment_dir, record_id)
+            records = tb.experiment_dir / RECORDS_DIR
+            records.mkdir(parents=True, exist_ok=True)
+            path = records / f"{record_id}.md"
+            with open(path, "x", encoding="utf-8") as fh:  # append-only
+                fh.write(montecarlo.render_record(record))
+            finalize_bundle(bundle)
+            print(f"wrote {path}")
+    except BaseException as exc:
+        if bundle is not None:
+            mark_incomplete(bundle, f"run aborted: {type(exc).__name__}: {exc}")
+        raise
+    print(f"summary, decks and logs: {output}")
+    return 0 if summary["status"] == "complete" else 1
+
+
 def _int_at_least(minimum: int):
     """argparse type: an integer >= minimum, else a usage error (exit 2)."""
     def parse(text: str) -> int:
@@ -694,6 +802,30 @@ def build_parser() -> argparse.ArgumentParser:
                             help="proceed despite toolchain drift (printed as a warning; "
                                  "malformed pins still fail)")
     p_selftest.set_defaults(func=cmd_selftest)
+
+    p_mc = sub.add_parser("mc", help="seeded Monte Carlo draws at one PVT point")
+    p_mc.add_argument("experiment", help="sim/<experiment-slug>/ (or its testbench/ dir)")
+    p_mc.add_argument("--first-seed", type=int, required=True,
+                      help="first seed (>= 1); draw i uses first seed + i")
+    p_mc.add_argument("--draws", type=int, required=True, help="number of draws (>= 1)")
+    p_mc.add_argument("--corner", default="tt_mismatch",
+                      help="one corner name (default: tt_mismatch)")
+    p_mc.add_argument("--temp", type=float, default=27.0, help="temperature in C (default: 27)")
+    p_mc.add_argument("--vdd", type=float, default=None,
+                      help="supply in V (default: the manifest's nominal supply)")
+    p_mc.add_argument("--negative-control", action="store_true",
+                      help="run a corner without mismatch and require zero spread")
+    p_mc.add_argument("--jobs", type=_int_at_least(1), default=1)
+    p_mc.add_argument("--workdir", default="",
+                      help="parent directory for this run's own scratch workspace "
+                           "(default: sim/<slug>/_build/)")
+    p_mc.add_argument("--claim", default="")
+    p_mc.add_argument("--supersedes", default="")
+    p_mc.add_argument("--no-write", action="store_true",
+                      help="simulate but write no record (always the case for a "
+                           "testbench whose manifest declares \"disposable\": true)")
+    p_mc.add_argument("--allow-toolchain-drift", action="store_true")
+    p_mc.set_defaults(func=cmd_mc)
 
     return parser
 

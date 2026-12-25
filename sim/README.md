@@ -144,8 +144,41 @@ For process-variation Monte Carlo, the PDK provides separate typical-mean
 statistical sections: `mos_tt_stat`, `cap_typ_stat`, and `res_typ_stat`.
 The harness has no built-in corner selection for these sections.
 `selftest` uses plain `tt` as its negative control for corner switching.
-A Monte Carlo runner that records seeds and the number of draws remains
-future work.
+
+### Monte Carlo
+
+`mc` draws a seeded local-mismatch population at one PVT point, one
+simulation per seed (`--first-seed`, `--first-seed + 1`, ...). From `sim/`:
+
+```sh
+python3 -m harness.cli mc smoke-pdk --first-seed 1 --draws 3
+python3 -m harness.cli mc smoke-pdk --first-seed 1 --draws 3 --corner tt --negative-control
+```
+
+The point is `--corner` (default `tt_mismatch`), `--temp` (default 27) and
+`--vdd` (default the manifest's nominal supply); the manifest's corner,
+temperature and supply grid is not swept. Each deck runs `setseed <seed>`,
+`reset`, then the testbench's analyses. The command refuses, before anything
+is simulated, a seed below 1 (ngspice ignores it with only a warning), a
+corner without mismatch sections unless `--negative-control` is given, and a
+testbench that sets a seed itself.
+
+The output and `summary.json` state the seeds, the draw count, the corner
+sections, the failures, and mean, sample standard deviation (n - 1), minimum
+and maximum per measure. A failed draw stays in the count and is listed; the
+statistics use the successful draws only, the run is marked incomplete and it
+exits 1. With `--negative-control` the run also fails unless every measure is
+identical across at least two seeds. The manifest's `checks` are not
+evaluated.
+
+Every draw keeps its deck and log in `draws/seed-<n>/`. A disposable manifest
+(both smokes) or `--no-write` leaves them in the scratch workspace under
+`_build/`. Otherwise they go to the `corners/<record-id>/` bundle and the
+population is recorded in `records/<record-id>.md`.
+
+Draws run locally (`--jobs` sets how many at once); the command does not
+submit to a batch service, so keep populations small on shared hosts. Process
+Monte Carlo with the `*_stat` sections is not supported.
 
 ## Graders and limits
 
