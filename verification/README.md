@@ -9,6 +9,8 @@ controller.
 | `sar_ctrl_cocotb.py` | The cocotb tests for `rtl/sar_ctrl.v`. Not named `test_*.py` on purpose: the CI's stdlib `unittest discover` over `verification/` would import it and fail where cocotb is not installed. |
 | `sar_ctrl_tb.v` | Toplevel: `sar_ctrl` closed around an ideal sample-and-hold, an ideal CDAC and `rtl/models/comparator_ideal.v`. `vin` is an unsigned 16-bit fixed-point input (65536 = VREF), so nothing here needs a real-valued signal. |
 | `run.py` | The runner: builds with `iverilog -g2012`, runs cocotb, and turns the JUnit results into an exit status. |
+| `negative_controls.py` | Runs the regression against broken copies of the controller and requires each to fail. |
+| `test_negative_controls.py` | Tool-free unit tests: every fault still applies to the RTL, and only a failing test counts as a catch. |
 
 ## Running it
 
@@ -55,11 +57,36 @@ fault and not a modelling difference.
 Every test has a simulation timeout and bounded waits, so a controller that
 never completes fails instead of hanging the simulator.
 
-## Negative control
+## Negative controls
 
-The testbench was checked against deliberately broken copies of the
-controller (an LSB-first search, a two-cycle sample phase, `valid` that
-ignores `ready`, a lost LSB decision, a `start` that restarts mid-conversion,
-an off-by-one result): each makes the run exit 1 with the behavioural tests
-failing; only the reset test is unaffected, as it should be. The mutation
-copies are not kept in the tree.
+```sh
+python3 verification/negative_controls.py
+```
+
+This runs the unmodified controller, which must pass, and then one broken copy
+per fault. A fault is caught only if the build and the simulator succeed, all
+tests report with none skipped, and the test named below *fails*. A compile or
+simulator error is not a catch. Other tests may fail too.
+
+| Fault | Test that must fail |
+|---|---|
+| `lsb_first_search` | `test_bit_cycling_is_msb_first` |
+| `two_cycle_sample_phase` | `test_sample_phase_is_one_cycle_and_holds_the_input` |
+| `valid_ignores_ready` | `test_valid_is_held_until_ready` |
+| `lost_lsb_decision` | `test_conversion_resolves_every_code_region` |
+| `start_restarts_mid_conversion` | `test_start_is_ignored_while_busy` |
+| `off_by_one_result` | `test_conversion_resolves_every_code_region` |
+
+The faults are text replacements in `negative_controls.py`, applied to a copy
+under `verification/sim_build/controls/`; `rtl/sar_ctrl.v` is not written. When
+the RTL changes so that a fragment no longer occurs exactly once, the control
+fails and the fault has to be rewritten against the new RTL.
+
+Exit status: 0 all caught; 1 otherwise; 2 a tool is missing. There is no skip
+mode.
+
+## CI
+
+The `rtl` job in `.github/workflows/ci.yml` installs Icarus Verilog and a
+pinned cocotb, then runs `run.py --require-tools` and `negative_controls.py`.
+A CI run is not recorded evidence.
