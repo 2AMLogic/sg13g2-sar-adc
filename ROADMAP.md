@@ -103,9 +103,9 @@ bounds:
 
 - **Bring the block's benches into the harness**: coherent-FFT dynamic
   characterization, static ramp / code-density DNL/INL, and capacitor-mismatch
-  Monte Carlo ([`CLAUDE.md`](CLAUDE.md) §Harness bootstrap). The Monte Carlo
-  runner that records seeds and the number of draws is still future work
-  ([`sim/README.md`](sim/README.md) §Corners and Monte Carlo). T1 items 5, 6, 9.
+  Monte Carlo ([`CLAUDE.md`](CLAUDE.md) §Harness bootstrap). The seeded Monte
+  Carlo runner exists ([`sim/README.md`](sim/README.md) §Monte Carlo); the
+  capacitor-mismatch bench that uses it does not yet. T1 items 5, 6, 9.
 - **Draw the analog signal path** under `design/`: the capacitive DAC, the
   bootstrapped sampling switches and the dynamic latched comparator
   ([`README.md`](README.md), [`rtl/README.md`](rtl/README.md)). T1 item 1,
