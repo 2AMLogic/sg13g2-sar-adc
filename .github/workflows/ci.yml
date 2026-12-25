@@ -2,8 +2,14 @@
 #
 # SCOPE: tool-light, PDK-free self-checks only. Analog verification is not
 # hermetic -- the IHP SG13G2 PDK and ngspice are not on a hosted runner -- so
-# the pull-request path is limited to what reproduces from a bare Ubuntu
-# image plus CPython, with nothing installed:
+# the pull-request path has two jobs. `checks` is what reproduces from a bare
+# Ubuntu image plus CPython, with nothing installed. `rtl` installs Icarus
+# Verilog (the runner image's apt package) and a pinned cocotb, then runs the
+# SAR controller regression (verification/run.py --require-tools) and its
+# broken-controller negative controls (verification/negative_controls.py); a
+# missing tool fails it.
+#
+# The `checks` job:
 #
 #   Python syntax   every *.py under the repo-owned trees byte-compiles:
 #                   sim/ and scripts/ always, verification/ and views/ once
@@ -95,3 +101,27 @@ jobs:
 
       - name: Repo hygiene
         run: python3 scripts/check_repo_hygiene.py
+
+  rtl:
+    name: SAR controller regression and negative controls (Icarus + cocotb)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+
+      - name: Install Icarus Verilog and cocotb
+        run: |
+          set -eu
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends iverilog
+          python3 -m pip install cocotb==2.1.0
+          iverilog -V 2>&1 | head -n 1
+
+      - name: cocotb regression
+        run: python3 verification/run.py --require-tools
+
+      - name: Negative controls
+        run: python3 verification/negative_controls.py
