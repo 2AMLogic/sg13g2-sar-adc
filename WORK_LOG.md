@@ -11,6 +11,11 @@ _None yet._
 
 ## Entries
 
+### 2026-12-25
+
+- **PR #31**: ci: run the SAR controller regression and its negative controls
+- **Issue #29** (closed): Run the SAR controller cocotb regression in CI and commit its broken-controller negative controls
+
 ### 2026-12-21
 
 - **PR #23**: test: add a MIM capacitance smoke for the capacitor corners
