@@ -13,7 +13,9 @@ _None yet._
 
 ### 2026-12-25
 
+- **PR #33**: sim: add a seeded Monte Carlo runner that records seeds and draw count
 - **PR #31**: ci: run the SAR controller regression and its negative controls
+- **Issue #28** (closed): Add a seeded Monte Carlo runner to sim/harness that records seeds and draw count
 - **Issue #29** (closed): Run the SAR controller cocotb regression in CI and commit its broken-controller negative controls
 
 ### 2026-12-21
