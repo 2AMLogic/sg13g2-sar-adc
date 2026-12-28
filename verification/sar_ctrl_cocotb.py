@@ -23,8 +23,8 @@ and the controller is idle again at E(S+11) when ``ready`` is high. A
 conversion takes N+S+1 cycles, and back-to-back conversions (``start`` and
 ``ready`` held high) open a new sample every N+S+2 cycles.
 
-S is read from the environment variable ``verification/run.py`` sets, not from
-the design, so a build with a different parameter value fails.
+S is read from the simulator plusarg that ``verification/run.py`` sets, so a
+build with a different parameter value fails.
 
 Written against cocotb 1.9 and 2.x: signal values are read through
 :func:`value` (2.x returns ``LogicArray``, 1.x a ``BinaryValue``), time units
@@ -33,14 +33,12 @@ hand-driven (:func:`drive_clock`) because ``Clock.start()`` must be awaited
 on 1.x and must not be on 2.x.
 """
 
-import os
-
 import cocotb
 from cocotb.triggers import ClockCycles, RisingEdge, Timer
 
 N_BITS = 10
 #: The sample-window width this run was asked to build (no default on purpose).
-SAMPLE_CYCLES = int(os.environ["SAR_SAMPLE_CYCLES"])
+SAMPLE_CYCLES = int(cocotb.plusargs["SAR_SAMPLE_CYCLES"])
 CODES = 1 << N_BITS
 #: ``vin`` full scale: 65536 counts == VREF, so one LSB == 64 counts.
 FS = 1 << 16
@@ -398,6 +396,11 @@ async def test_back_to_back_sample_interval(dut):
             last = windows[-1] == SAMPLE_CYCLES
             dut.vin.value = vins[min(len(windows), len(vins)) - 1] if last else decoy
         previous = sample_en
+        rises = value(dut.sample_rises)
+        falls = value(dut.sample_falls)
+        assert (rises, falls) == (len(windows), len(windows) - sample_en), (
+            f"unexpected sample_en transitions at clock {edge}: {rises} rises, {falls} falls"
+        )
         if value(dut.valid):
             valid_edges.append(edge)
             codes.append(value(dut.data))

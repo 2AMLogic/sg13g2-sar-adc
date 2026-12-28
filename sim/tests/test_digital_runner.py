@@ -261,7 +261,7 @@ class TestRun(unittest.TestCase):
         self.assertNotIn("results_xml", test)
         self.assertEqual(Path(test["build_dir"]), build_dir)
         self.assertEqual(Path(test["test_dir"]).parent, build_dir)
-        self.assertEqual(test["extra_env"], {run.SAMPLE_CYCLES_ENV: str(last)})
+        self.assertEqual(test["plusargs"], [f"+SAR_SAMPLE_CYCLES={last}"])
         self.assertTrue(Path(test["test_dir"]).is_dir())
 
     def test_failing_results_exit_one(self):

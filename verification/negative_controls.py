@@ -49,8 +49,8 @@ FAULTS = (
         "lsb_first_search",
         "test_bit_cycling_is_msb_first",
         (
-            ("bit_idx <= MSB_IDX;\n                        dac     <= ONE << MSB_IDX;",
-             "bit_idx <= {IDX_W{1'b0}};\n                        dac     <= ONE;"),
+            ("bit_idx   <= MSB_IDX;\n                        dac       <= ONE << MSB_IDX;",
+             "bit_idx   <= {IDX_W{1'b0}};\n                        dac       <= ONE;"),
             ("if (bit_idx == 0) begin", "if (bit_idx == MSB_IDX) begin"),
             ("<= bit_idx - 1'b1;", "<= bit_idx + 1'b1;"),
             ("dac[bit_idx - 1] <= 1'b1;", "dac[bit_idx + 1] <= 1'b1;"),
@@ -60,17 +60,21 @@ FAULTS = (
         "sample_window_one_cycle_long",
         "test_sample_window_width_and_held_input",
         (
-            ("wire [N-1:0] mask = ONE << bit_idx;",
-             "wire [N-1:0] mask = ONE << bit_idx;\n    reg fault_stretched = 1'b0;"),
-            ("state   <= TRIAL;",
-             "if (fault_stretched) begin\n"
-             "                        state <= TRIAL;\n"
-             "                        fault_stretched <= 1'b0;\n"
-             "                    end else begin\n"
-             "                        sample_en <= 1'b1;\n"
-             "                        fault_stretched <= 1'b1;\n"
-             "                    end"),
+            ("? $clog2(SAMPLE_CYCLES) : 1;", "? $clog2(SAMPLE_CYCLES) + 1 : 1;"),
+            ("CNT_LOAD = SAMPLE_CYCLES[CNT_W-1:0] - 1'b1;",
+             "CNT_LOAD = SAMPLE_CYCLES[CNT_W-1:0];"),
         ),
+    ),
+    Fault(
+        "sample_window_glitches",
+        "test_back_to_back_sample_interval",
+        (
+            ("end else begin\n            case (state)",
+             "end else begin\n            sample_en <= 1'b0;\n            case (state)"),
+            ("sample_cnt <= sample_cnt - 1'b1;",
+             "sample_cnt <= sample_cnt - 1'b1;\n                        sample_en  <= 1'b1;"),
+        ),
+        sample_cycles=(4,),   # only a multi-cycle window counts down while high
     ),
     Fault(
         "sample_window_ignores_parameter",

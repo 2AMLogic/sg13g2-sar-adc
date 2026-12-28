@@ -32,6 +32,24 @@ module sar_ctrl_tb #(
 
     reg [15:0] vin_s = 16'd0;
 
+    // Count signal edges so cocotb can detect glitches between settled reads.
+    reg [31:0] sample_rises;
+    reg [31:0] sample_falls;
+
+    always @(posedge sample_en or negedge rst_n) begin
+        if (!rst_n)
+            sample_rises <= 0;
+        else
+            sample_rises <= sample_rises + 1'b1;
+    end
+
+    always @(negedge sample_en or negedge rst_n) begin
+        if (!rst_n)
+            sample_falls <= 0;
+        else
+            sample_falls <= sample_falls + 1'b1;
+    end
+
     always @(posedge clk) begin
         if (sample_en) begin
             vin_s <= vin;

@@ -24,8 +24,9 @@ python3 verification/run.py --require-tools  # a missing tool is exit 2, not a s
 
 One command runs the whole regression twice, at `SAMPLE_CYCLES = 1` and at
 `SAMPLE_CYCLES = 4`, and exits 0 only if both pass. The testbench is told which
-value was asked for (`SAR_SAMPLE_CYCLES`) and checks the observed window
-against it, so a build that silently kept the default fails.
+value was asked for via the simulator argument `+SAR_SAMPLE_CYCLES=<value>`
+and checks the observed window against it, so a build that silently kept the
+default fails.
 
 Needs `iverilog` on `PATH` and cocotb (1.9 or 2.x) importable by the Python
 that runs it. Without them the runner prints `SKIP: <reason>` and exits 0, so
@@ -57,7 +58,7 @@ fault and not a modelling difference.
 | `test_conversion_resolves_every_code_region` | Result equals the reference model for inputs across the whole code range, including both rails. |
 | `test_valid_is_held_until_ready` | `valid` and `data` hold while `ready` is low, a `start` offered meanwhile is ignored, and the controller returns to idle once the result is taken. |
 | `test_start_is_ignored_while_busy` | A `start` during the sample window or the trials changes nothing and the conversion takes exactly N + `SAMPLE_CYCLES` + 1 cycles. |
-| `test_back_to_back_sample_interval` | With `start` and `ready` held high, every window is `SAMPLE_CYCLES` wide, `sample_en` and `valid` each recur every N + `SAMPLE_CYCLES` + 2 cycles (13 and 16), and only the input present as each window closes is converted. |
+| `test_back_to_back_sample_interval` | With `start` and `ready` held high, each window has exactly one rise and one fall `SAMPLE_CYCLES` clocks apart. `sample_en` and `valid` each recur every N + `SAMPLE_CYCLES` + 2 cycles (13 and 16), and only the input present as each window closes is converted. |
 
 Every test has a simulation timeout and bounded waits, so a controller that
 never completes fails instead of hanging the simulator.
@@ -77,6 +78,7 @@ simulator error is not a catch. Other tests may fail too.
 |---|---|
 | `lsb_first_search` | `test_bit_cycling_is_msb_first` |
 | `sample_window_one_cycle_long` | `test_sample_window_width_and_held_input` |
+| `sample_window_glitches` (at 4 only) | `test_back_to_back_sample_interval` |
 | `sample_window_ignores_parameter` (at 4 only) | `test_sample_window_width_and_held_input` |
 | `sample_window_one_cycle_short` (at 4 only) | `test_sample_window_width_and_held_input` |
 | `valid_ignores_ready` | `test_valid_is_held_until_ready` |
@@ -95,5 +97,7 @@ mode.
 ## CI
 
 The `rtl` job in `.github/workflows/ci.yml` installs Icarus Verilog and a
-pinned cocotb, then runs `run.py --require-tools` and `negative_controls.py`.
+pinned cocotb, then runs `run.py --require-tools` and `negative_controls.py`
+with a conflicting inherited `SAR_SAMPLE_CYCLES=1` to exercise the runner's
+per-build expectation at width 4.
 A CI run is not recorded evidence.

@@ -49,9 +49,6 @@ RESULTS_XML = "results.xml"
 #: The ``SAMPLE_CYCLES`` values the regression runs at: the controller's
 #: default and the longer window its integrator uses.
 SAMPLE_CYCLES_VALUES = (1, 4)
-#: Tells the testbench which value was asked for. It is checked against what the
-#: simulator observes, so a build that kept the default fails.
-SAMPLE_CYCLES_ENV = "SAR_SAMPLE_CYCLES"
 
 SKIP_ICARUS = "iverilog not found on PATH; the cocotb + Icarus regression was skipped"
 SKIP_COCOTB = "cocotb is not importable (pip install cocotb); the cocotb + Icarus regression was skipped"
@@ -189,7 +186,9 @@ def run_results(
             hdl_toplevel=TOPLEVEL,
             build_dir=build_dir,
             test_dir=test_dir,
-            extra_env={SAMPLE_CYCLES_ENV: str(sample_cycles)},
+            # Use a simulator argument so cocotb's environment merge cannot
+            # overwrite the requested width with an inherited value.
+            plusargs=[f"+SAR_SAMPLE_CYCLES={sample_cycles}"],
             verbose=verbose,
         )
     except SystemExit as exc:

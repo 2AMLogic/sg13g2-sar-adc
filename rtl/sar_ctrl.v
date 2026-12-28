@@ -77,7 +77,6 @@ module sar_ctrl #(
             valid      <= 1'b0;
             sample_en  <= 1'b0;
         end else begin
-            sample_en <= 1'b0;
             case (state)
                 IDLE: begin
                     valid <= 1'b0;
@@ -90,12 +89,12 @@ module sar_ctrl #(
 
                 SAMPLE: begin
                     if (sample_cnt == {CNT_W{1'b0}}) begin
-                        state   <= TRIAL;
-                        bit_idx <= MSB_IDX;
-                        dac     <= ONE << MSB_IDX;
+                        state     <= TRIAL;
+                        bit_idx   <= MSB_IDX;
+                        dac       <= ONE << MSB_IDX;
+                        sample_en <= 1'b0;
                     end else begin
                         sample_cnt <= sample_cnt - 1'b1;
-                        sample_en  <= 1'b1;
                     end
                 end
 
@@ -118,7 +117,10 @@ module sar_ctrl #(
                     end
                 end
 
-                default: state <= IDLE;
+                default: begin
+                    state     <= IDLE;
+                    sample_en <= 1'b0;
+                end
             endcase
         end
     end
