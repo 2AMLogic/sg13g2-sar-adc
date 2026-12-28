@@ -12,7 +12,9 @@
 //   CDAC       vn = dac * LSB, the trial word as an analog voltage.
 //   comparator rtl/models/comparator_ideal.v, zero offset.
 //------------------------------------------------------------------------------
-module sar_ctrl_tb (
+module sar_ctrl_tb #(
+    parameter integer SAMPLE_CYCLES = 1     // set by verification/run.py
+) (
     input  wire        clk,
     input  wire        rst_n,
     input  wire        start,
@@ -29,6 +31,24 @@ module sar_ctrl_tb (
     localparam real    LSB = 1.0 / 1024.0;    // VREF = 1.0 V
 
     reg [15:0] vin_s = 16'd0;
+
+    // Count signal edges so cocotb can detect glitches between settled reads.
+    reg [31:0] sample_rises;
+    reg [31:0] sample_falls;
+
+    always @(posedge sample_en or negedge rst_n) begin
+        if (!rst_n)
+            sample_rises <= 0;
+        else
+            sample_rises <= sample_rises + 1'b1;
+    end
+
+    always @(negedge sample_en or negedge rst_n) begin
+        if (!rst_n)
+            sample_falls <= 0;
+        else
+            sample_falls <= sample_falls + 1'b1;
+    end
 
     always @(posedge clk) begin
         if (sample_en) begin
@@ -52,7 +72,8 @@ module sar_ctrl_tb (
     );
 
     sar_ctrl #(
-        .N (N)
+        .N             (N),
+        .SAMPLE_CYCLES (SAMPLE_CYCLES)
     ) u_dut (
         .clk       (clk),
         .rst_n     (rst_n),

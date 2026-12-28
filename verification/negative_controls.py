@@ -3,8 +3,9 @@
 
     python3 verification/negative_controls.py
 
-Runs the unmodified ``rtl/sar_ctrl.v`` (which must pass), then one broken copy
-per entry in :data:`FAULTS`. A fault counts as caught only when the build and
+At each ``SAMPLE_CYCLES`` value the regression uses, runs the unmodified
+``rtl/sar_ctrl.v`` (which must pass), then one broken copy per entry in
+:data:`FAULTS` that applies at that value. A fault counts as caught only when the build and
 the simulator succeed, every test of the unmodified run reports, none is
 skipped, and the behavioural test named for the fault *fails*. A broken copy
 that does not compile is not a catch.
@@ -39,6 +40,8 @@ class Fault(NamedTuple):
     caught_by: str
     #: ``(fragment of the RTL, its replacement)`` pairs.
     edits: tuple[tuple[str, str], ...]
+    #: The ``SAMPLE_CYCLES`` values at which the fault changes behaviour.
+    sample_cycles: tuple[int, ...] = regression.SAMPLE_CYCLES_VALUES
 
 
 FAULTS = (
@@ -46,28 +49,45 @@ FAULTS = (
         "lsb_first_search",
         "test_bit_cycling_is_msb_first",
         (
-            ("bit_idx <= MSB_IDX;\n                    dac     <= ONE << MSB_IDX;",
-             "bit_idx <= {IDX_W{1'b0}};\n                    dac     <= ONE;"),
+            ("bit_idx   <= MSB_IDX;\n                        dac       <= ONE << MSB_IDX;",
+             "bit_idx   <= {IDX_W{1'b0}};\n                        dac       <= ONE;"),
             ("if (bit_idx == 0) begin", "if (bit_idx == MSB_IDX) begin"),
             ("<= bit_idx - 1'b1;", "<= bit_idx + 1'b1;"),
             ("dac[bit_idx - 1] <= 1'b1;", "dac[bit_idx + 1] <= 1'b1;"),
         ),
     ),
     Fault(
-        "two_cycle_sample_phase",
-        "test_sample_phase_is_one_cycle_and_holds_the_input",
+        "sample_window_one_cycle_long",
+        "test_sample_window_width_and_held_input",
         (
-            ("wire [N-1:0] mask = ONE << bit_idx;",
-             "wire [N-1:0] mask = ONE << bit_idx;\n    reg fault_stretched = 1'b0;"),
-            ("state   <= TRIAL;",
-             "if (fault_stretched) begin\n"
-             "                        state <= TRIAL;\n"
-             "                        fault_stretched <= 1'b0;\n"
-             "                    end else begin\n"
-             "                        sample_en <= 1'b1;\n"
-             "                        fault_stretched <= 1'b1;\n"
-             "                    end"),
+            ("? $clog2(SAMPLE_CYCLES) : 1;", "? $clog2(SAMPLE_CYCLES) + 1 : 1;"),
+            ("CNT_LOAD = SAMPLE_CYCLES[CNT_W-1:0] - 1'b1;",
+             "CNT_LOAD = SAMPLE_CYCLES[CNT_W-1:0];"),
         ),
+    ),
+    Fault(
+        "sample_window_glitches",
+        "test_back_to_back_sample_interval",
+        (
+            ("end else begin\n            case (state)",
+             "end else begin\n            sample_en <= 1'b0;\n            case (state)"),
+            ("sample_cnt <= sample_cnt - 1'b1;",
+             "sample_cnt <= sample_cnt - 1'b1;\n                        sample_en  <= 1'b1;"),
+        ),
+        sample_cycles=(4,),   # only a multi-cycle window counts down while high
+    ),
+    Fault(
+        "sample_window_ignores_parameter",
+        "test_sample_window_width_and_held_input",
+        (("if (sample_cnt == {CNT_W{1'b0}}) begin", "if (1'b1) begin"),),
+        sample_cycles=(4,),   # at 1 this is the correct controller
+    ),
+    Fault(
+        "sample_window_one_cycle_short",
+        "test_sample_window_width_and_held_input",
+        (("if (sample_cnt == {CNT_W{1'b0}}) begin",
+          "if (sample_cnt <= {{(CNT_W-1){1'b0}}, 1'b1}) begin"),),
+        sample_cycles=(4,),   # a one-cycle window cannot be shortened
     ),
     Fault(
         "valid_ignores_ready",
@@ -139,13 +159,13 @@ def escaped(fault: Fault, code: int, results: Path | None, tests: set[str]) -> s
     return None
 
 
-def run_copy(rtl: str, build_dir: Path) -> tuple[int, Path | None]:
+def run_copy(rtl: str, build_dir: Path, sample_cycles: int) -> tuple[int, Path | None]:
     """Run the regression with ``rtl`` in place of ``rtl/sar_ctrl.v``."""
     build_dir.mkdir(parents=True, exist_ok=True)
     copy = build_dir / RTL.name
     copy.write_text(rtl, encoding="utf-8")
     sources = [copy if source == RTL else source for source in regression.SOURCES]
-    return regression.run_results(build_dir, sources=sources)
+    return regression.run_results(build_dir, sources=sources, sample_cycles=sample_cycles)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -161,28 +181,36 @@ def main(argv: list[str] | None = None) -> int:
     build_dir = Path(args.build_dir).resolve()
     rtl = RTL.read_text(encoding="utf-8")
 
-    code, results = run_copy(rtl, build_dir / "unmodified")
-    if code != 0 or results is None:
-        print("FAIL: the unmodified controller does not pass; no control means anything")
-        return 1
-    tests = set(outcomes(results))
-
     report = []
     status = 0
-    for fault in FAULTS:
-        print(f"--- negative control: {fault.name}", flush=True)
-        try:
-            broken = apply(fault, rtl)
-        except ValueError as exc:
-            why = str(exc)
-        else:
-            why = escaped(fault, *run_copy(broken, build_dir / fault.name), tests)
-        if why is None:
-            report.append(f"caught: {fault.name} ({fault.caught_by} failed)")
-        else:
-            report.append(f"NOT CAUGHT: {fault.name}: {why}")
-            status = 1
-    print("\n".join(["--- negative controls", "passed: unmodified controller", *report]))
+    for sample_cycles in regression.SAMPLE_CYCLES_VALUES:
+        at = f"SAMPLE_CYCLES = {sample_cycles}"
+        sample_dir = build_dir / f"sample{sample_cycles}"
+        code, results = run_copy(rtl, sample_dir / "unmodified", sample_cycles)
+        if code != 0 or results is None:
+            print(f"FAIL: the unmodified controller does not pass at {at}; no control means anything")
+            return 1
+        tests = set(outcomes(results))
+        report.append(f"passed: unmodified controller at {at}")
+
+        for fault in FAULTS:
+            if sample_cycles not in fault.sample_cycles:
+                continue
+            print(f"--- negative control: {fault.name} at {at}", flush=True)
+            try:
+                broken = apply(fault, rtl)
+            except ValueError as exc:
+                why = str(exc)
+            else:
+                why = escaped(
+                    fault, *run_copy(broken, sample_dir / fault.name, sample_cycles), tests
+                )
+            if why is None:
+                report.append(f"caught: {fault.name} at {at} ({fault.caught_by} failed)")
+            else:
+                report.append(f"NOT CAUGHT: {fault.name} at {at}: {why}")
+                status = 1
+    print("\n".join(["--- negative controls", *report]))
     return status
 
 

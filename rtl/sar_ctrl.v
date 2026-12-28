@@ -7,28 +7,34 @@
 //
 //   cycle     state    what happens
 //   ------    -----    ---------------------------------------------------------
-//   0         SAMPLE   `start` was accepted in IDLE; `sample_en` is high so
-//                       the external switch / S&H can track the input.
-//   1..N      TRIAL    `dac` carries the trial word, MSB first: the bits
+//   0..S-1    SAMPLE   `start` was accepted in IDLE; `sample_en` is high for
+//                       these S = SAMPLE_CYCLES cycles so the external switch /
+//                       S&H can track the input.
+//   S..S+N-1  TRIAL    `dac` carries the trial word, MSB first: the bits
 //                       already decided, a 1 in the bit under trial and 0
 //                       below it. `cmp` is sampled at the end of the cycle
 //                       and decides that bit (1 = keep).
-//   N+1       DONE     `data` holds the result and `valid` is high until the
+//   S+N       DONE     `data` holds the result and `valid` is high until the
 //                       consumer answers with `ready`.
 //
-// So a conversion takes N+2 cycles when `ready` is high, and the comparator
-// must be settled within one clock period after `dac` changes.
+// So a conversion takes N+SAMPLE_CYCLES+1 cycles when `ready` is high. With
+// `start` and `ready` held high, `sample_en` recurs every N+SAMPLE_CYCLES+2
+// cycles (`start` is only taken from IDLE). The comparator must be settled
+// within one clock period after `dac` changes. `sample_en` is a flip-flop
+// output, high without a break for the whole window; the edge that drops it
+// opens the MSB trial.
 //
 //   clk        __/^\__/^\__/^\__/^\__ ...
 //   start      ___/^^^\____________________      sampled in IDLE only
-//   sample_en  _____/^^^\___________________     exactly one cycle
+//   sample_en  _____/^^^\___________________     exactly SAMPLE_CYCLES cycles
 //   dac        --------< N trial words  ><code>  MSB first
 //   cmp        -----------< decisions >--------  sampled at each trial's end
 //   valid      ________________________/^^^\___  held while ready is low
 //   busy       ____/^^^^^^^^^^^^^^^^^^^^^^^^^\__
 //------------------------------------------------------------------------------
 module sar_ctrl #(
-    parameter integer N = 10            // resolution, 2 <= N <= 32
+    parameter integer N = 10,           // resolution, 2 <= N <= 32
+    parameter integer SAMPLE_CYCLES = 1 // sample window in clocks, >= 1
 ) (
     input  wire         clk,
     input  wire         rst_n,          // asynchronous, active low
@@ -50,9 +56,12 @@ module sar_ctrl #(
     localparam integer     IDX_W   = $clog2(N);     // bits needed to number a bit
     localparam [IDX_W-1:0]  MSB_IDX = N[IDX_W-1:0] - 1'b1;
     localparam [N-1:0]      ONE     = {{(N-1){1'b0}}, 1'b1};
+    localparam integer     CNT_W   = (SAMPLE_CYCLES > 1) ? $clog2(SAMPLE_CYCLES) : 1;
+    localparam [CNT_W-1:0] CNT_LOAD = SAMPLE_CYCLES[CNT_W-1:0] - 1'b1;
 
     reg [1:0]        state;
     reg [IDX_W-1:0]  bit_idx;        // bit under trial, N-1 down to 0
+    reg [CNT_W-1:0]  sample_cnt;     // sample cycles left after this one
 
     wire [N-1:0] mask = ONE << bit_idx;
 
@@ -60,27 +69,33 @@ module sar_ctrl #(
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            state     <= IDLE;
-            bit_idx   <= MSB_IDX;
-            dac       <= {N{1'b0}};
-            data      <= {N{1'b0}};
-            valid     <= 1'b0;
-            sample_en <= 1'b0;
+            state      <= IDLE;
+            bit_idx    <= MSB_IDX;
+            sample_cnt <= CNT_LOAD;
+            dac        <= {N{1'b0}};
+            data       <= {N{1'b0}};
+            valid      <= 1'b0;
+            sample_en  <= 1'b0;
         end else begin
-            sample_en <= 1'b0;
             case (state)
                 IDLE: begin
                     valid <= 1'b0;
                     if (start) begin
-                        state     <= SAMPLE;
-                        sample_en <= 1'b1;
+                        state      <= SAMPLE;
+                        sample_en  <= 1'b1;
+                        sample_cnt <= CNT_LOAD;
                     end
                 end
 
                 SAMPLE: begin
-                    state   <= TRIAL;
-                    bit_idx <= MSB_IDX;
-                    dac     <= ONE << MSB_IDX;
+                    if (sample_cnt == {CNT_W{1'b0}}) begin
+                        state     <= TRIAL;
+                        bit_idx   <= MSB_IDX;
+                        dac       <= ONE << MSB_IDX;
+                        sample_en <= 1'b0;
+                    end else begin
+                        sample_cnt <= sample_cnt - 1'b1;
+                    end
                 end
 
                 TRIAL: begin
@@ -102,7 +117,10 @@ module sar_ctrl #(
                     end
                 end
 
-                default: state <= IDLE;
+                default: begin
+                    state     <= IDLE;
+                    sample_en <= 1'b0;
+                end
             endcase
         end
     end
