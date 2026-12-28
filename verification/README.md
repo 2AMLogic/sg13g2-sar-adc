@@ -22,11 +22,16 @@ python3 verification/run.py --verbose
 python3 verification/run.py --require-tools  # a missing tool is exit 2, not a skip
 ```
 
+One command runs the whole regression twice, at `SAMPLE_CYCLES = 1` and at
+`SAMPLE_CYCLES = 4`, and exits 0 only if both pass. The testbench is told which
+value was asked for (`SAR_SAMPLE_CYCLES`) and checks the observed window
+against it, so a build that silently kept the default fails.
+
 Needs `iverilog` on `PATH` and cocotb (1.9 or 2.x) importable by the Python
 that runs it. Without them the runner prints `SKIP: <reason>` and exits 0, so
 a tool-free job can call it and stay green; `--require-tools` is for a job
 that must actually run the regression. Build products go to
-`verification/sim_build/` (git-ignored).
+`verification/sim_build/sample<SAMPLE_CYCLES>/` (git-ignored).
 
 Exit status: 0 every test passed; 1 a test failed, errored or was skipped, or
 the build or simulator failed. The count is taken from the `<testcase>`
@@ -48,11 +53,11 @@ fault and not a modelling difference.
 |---|---|
 | `test_reset_leaves_controller_idle` | After reset: idle, no `valid`, no trial word, and no trial opens on its own. |
 | `test_bit_cycling_is_msb_first` | The ten trial words equal the reference model, and each has only its decided bits and its trial bit set. |
-| `test_sample_phase_is_one_cycle_and_holds_the_input` | `sample_en` lasts exactly one cycle whatever the `start` timing; the input present as the phase closes is converted and nothing after it reaches the comparator. |
+| `test_sample_window_width_and_held_input` | `sample_en` lasts exactly `SAMPLE_CYCLES` consecutive cycles whatever the `start` timing; no trial opens inside the window and the MSB trial opens as it drops; the input present as the phase closes is converted and nothing after it reaches the comparator. |
 | `test_conversion_resolves_every_code_region` | Result equals the reference model for inputs across the whole code range, including both rails. |
 | `test_valid_is_held_until_ready` | `valid` and `data` hold while `ready` is low, a `start` offered meanwhile is ignored, and the controller returns to idle once the result is taken. |
-| `test_start_is_ignored_while_busy` | A `start` mid-conversion changes nothing and the conversion takes exactly N + 2 cycles. |
-| `test_back_to_back_conversions_take_n_plus_3_cycles` | With `start` and `ready` held high, `sample_en` and `valid` each recur every N + 3 cycles (the sustained rate) and every result matches the reference model. |
+| `test_start_is_ignored_while_busy` | A `start` during the sample window or the trials changes nothing and the conversion takes exactly N + `SAMPLE_CYCLES` + 1 cycles. |
+| `test_back_to_back_sample_interval` | With `start` and `ready` held high, every window is `SAMPLE_CYCLES` wide, `sample_en` and `valid` each recur every N + `SAMPLE_CYCLES` + 2 cycles (13 and 16), and only the input present as each window closes is converted. |
 
 Every test has a simulation timeout and bounded waits, so a controller that
 never completes fails instead of hanging the simulator.
@@ -63,15 +68,17 @@ never completes fails instead of hanging the simulator.
 python3 verification/negative_controls.py
 ```
 
-This runs the unmodified controller, which must pass, and then one broken copy
-per fault. A fault is caught only if the build and the simulator succeed, all
+At each `SAMPLE_CYCLES` value this runs the unmodified controller, which must
+pass, and then one broken copy per fault. A fault is caught only if the build and the simulator succeed, all
 tests report with none skipped, and the test named below *fails*. A compile or
 simulator error is not a catch. Other tests may fail too.
 
 | Fault | Test that must fail |
 |---|---|
 | `lsb_first_search` | `test_bit_cycling_is_msb_first` |
-| `two_cycle_sample_phase` | `test_sample_phase_is_one_cycle_and_holds_the_input` |
+| `sample_window_one_cycle_long` | `test_sample_window_width_and_held_input` |
+| `sample_window_ignores_parameter` (at 4 only) | `test_sample_window_width_and_held_input` |
+| `sample_window_one_cycle_short` (at 4 only) | `test_sample_window_width_and_held_input` |
 | `valid_ignores_ready` | `test_valid_is_held_until_ready` |
 | `lost_lsb_decision` | `test_conversion_resolves_every_code_region` |
 | `start_restarts_mid_conversion` | `test_start_is_ignored_while_busy` |

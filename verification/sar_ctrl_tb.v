@@ -12,7 +12,9 @@
 //   CDAC       vn = dac * LSB, the trial word as an analog voltage.
 //   comparator rtl/models/comparator_ideal.v, zero offset.
 //------------------------------------------------------------------------------
-module sar_ctrl_tb (
+module sar_ctrl_tb #(
+    parameter integer SAMPLE_CYCLES = 1     // set by verification/run.py
+) (
     input  wire        clk,
     input  wire        rst_n,
     input  wire        start,
@@ -52,7 +54,8 @@ module sar_ctrl_tb (
     );
 
     sar_ctrl #(
-        .N (N)
+        .N             (N),
+        .SAMPLE_CYCLES (SAMPLE_CYCLES)
     ) u_dut (
         .clk       (clk),
         .rst_n     (rst_n),

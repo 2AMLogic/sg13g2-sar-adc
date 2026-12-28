@@ -12,10 +12,13 @@ runner prints ``SKIP: <reason>`` and exits 0, so a PDK-free unit-test job can
 call it and stay green. The reason is an explicit string
 (:data:`SKIP_ICARUS` / :data:`SKIP_COCOTB`), never a bare "ok".
 
+The regression runs once per value in :data:`SAMPLE_CYCLES_VALUES` (the
+controller's sample-window parameter), and passes only if every run passes.
+
 The testbench is cocotb (``verification/sar_ctrl_cocotb.py``) against the
 ``sar_ctrl_tb`` toplevel in ``verification/sar_ctrl_tb.v``, compiled with
-``iverilog -g2012``. Build products go to ``verification/sim_build/``
-(git-ignored). Standard library only apart from cocotb itself.
+``iverilog -g2012``. Build products go to
+``verification/sim_build/sample<SAMPLE_CYCLES>/`` (git-ignored). Standard library only apart from cocotb itself.
 """
 
 from __future__ import annotations
@@ -43,6 +46,12 @@ TEST_MODULE = "sar_ctrl_cocotb"
 BUILD_ARGS = ("-g2012", "-Wall")
 DEFAULT_BUILD_DIR = HERE / "sim_build"
 RESULTS_XML = "results.xml"
+#: The ``SAMPLE_CYCLES`` values the regression runs at: the controller's
+#: default and the longer window its integrator uses.
+SAMPLE_CYCLES_VALUES = (1, 4)
+#: Tells the testbench which value was asked for. It is checked against what the
+#: simulator observes, so a build that kept the default fails.
+SAMPLE_CYCLES_ENV = "SAR_SAMPLE_CYCLES"
 
 SKIP_ICARUS = "iverilog not found on PATH; the cocotb + Icarus regression was skipped"
 SKIP_COCOTB = "cocotb is not importable (pip install cocotb); the cocotb + Icarus regression was skipped"
@@ -113,8 +122,19 @@ def _results_written(test_dir: Path) -> Path | None:
 
 
 def run(build_dir: Path = DEFAULT_BUILD_DIR, verbose: bool = False, get_runner=None) -> int:
-    """Build and run the regression; returns the exit status (1 on any failure)."""
-    return run_results(build_dir, verbose=verbose, get_runner=get_runner)[0]
+    """Build and run the regression at every ``SAMPLE_CYCLES`` value; returns
+    the exit status (1 on any failure)."""
+    status = 0
+    for sample_cycles in SAMPLE_CYCLES_VALUES:
+        print(f"--- SAMPLE_CYCLES = {sample_cycles}", flush=True)
+        code, _ = run_results(
+            Path(build_dir) / f"sample{sample_cycles}",
+            verbose=verbose,
+            get_runner=get_runner,
+            sample_cycles=sample_cycles,
+        )
+        status = max(status, code)
+    return status
 
 
 def run_results(
@@ -122,8 +142,9 @@ def run_results(
     verbose: bool = False,
     get_runner=None,
     sources=SOURCES,
+    sample_cycles: int = SAMPLE_CYCLES_VALUES[0],
 ) -> tuple[int, Path | None]:
-    """Build and run; returns ``(exit status, results file)``.
+    """Build and run at one ``SAMPLE_CYCLES``; returns ``(exit status, results file)``.
 
     The results file is ``None`` when the build or the simulator failed, so a
     caller can tell a failing test apart from a run that never got that far.
@@ -156,6 +177,7 @@ def run_results(
             hdl_toplevel=TOPLEVEL,
             build_dir=build_dir,
             build_args=list(BUILD_ARGS),
+            parameters={"SAMPLE_CYCLES": sample_cycles},
             always=True,
             verbose=verbose,
         )
@@ -167,6 +189,7 @@ def run_results(
             hdl_toplevel=TOPLEVEL,
             build_dir=build_dir,
             test_dir=test_dir,
+            extra_env={SAMPLE_CYCLES_ENV: str(sample_cycles)},
             verbose=verbose,
         )
     except SystemExit as exc:
