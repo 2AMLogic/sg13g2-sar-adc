@@ -30,7 +30,7 @@ which the output code crosses from ``k-1`` to ``k``. An ideal ADC has
   for the endpoint line).
 
 INPUT FORMS. :func:`analyze_ramp` takes measured transition levels directly
-(a ramp or servo test; pass ``input_range`` to check the rail codes);
+(a ramp or servo test; pass ``input_range`` to check reachability of every code);
 :func:`analyze_histogram` takes a code-density
 histogram (a linear ramp or servo sweep over the full scale, where
 ``T[k]`` is the cumulative count up to code ``k-1`` divided by the total,
@@ -186,10 +186,11 @@ def linearity(transitions, n_bits: int, line: str = "endpoint", input_range=None
     ValueError for a malformed characteristic -- a non-positive actual LSB
     makes every LSB-referred figure meaningless -- rather than reporting one.
 
-    Transitions alone give no width for codes 0 and M-1. With ``input_range``
-    ``(low, high)``, in the unit of ``transitions``, a rail code with no
-    positive width inside that range (``T[1] <= low``, ``T[M-1] >= high``) is
-    reported missing; without it the rail codes are not checked.
+    With ``input_range`` ``(low, high)``, in the unit of ``transitions``, a
+    code is missing if its interval has no positive-width overlap with that
+    range. This includes the two rail codes, whose intervals extend to
+    infinity. Without a range only non-positive interior widths are checked.
+    DNL and INL always use the measured, unclipped transition levels.
     """
     levels = _check_transitions(transitions, n_bits)
     _check_line(line)
@@ -210,21 +211,25 @@ def linearity(transitions, n_bits: int, line: str = "endpoint", input_range=None
     inl: list[float | None] = [None] * count
     missing: list[int] = []
     non_monotonic = False
-    # Code k spans transitions k and k+1: T[k-1] and T[k] in the 0-based list.
-    for k in range(1, count - 1):
-        width = levels[k] - levels[k - 1]
-        dnl[k] = width / lsb - 1.0
-        if width <= 0:
-            missing.append(k)
-            non_monotonic = non_monotonic or width < 0
+
+    low, high = float("-inf"), float("inf")
     if input_range is not None:
         low, high = input_range
         if not (finite_real(low) and finite_real(high) and low < high):
             raise ValueError(f"input_range {input_range!r} is not a finite (low, high) pair")
-        if levels[0] <= low:
-            missing.insert(0, 0)
-        if levels[-1] >= high:
-            missing.append(count - 1)
+    if levels[0] <= low:
+        missing.append(0)
+
+    # Code k spans transitions k and k+1: T[k-1] and T[k] in the 0-based list.
+    for k in range(1, count - 1):
+        lower, upper = levels[k - 1], levels[k]
+        width = upper - lower
+        dnl[k] = width / lsb - 1.0
+        if min(upper, high) <= max(lower, low):
+            missing.append(k)
+        non_monotonic = non_monotonic or width < 0
+    if levels[-1] >= high:
+        missing.append(count - 1)
     for k in range(1, count):
         inl[k] = (levels[k - 1] - (base + lsb * k)) / lsb
     defined_dnl = [v for v in dnl if v is not None]

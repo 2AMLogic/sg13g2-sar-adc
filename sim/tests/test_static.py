@@ -103,18 +103,25 @@ class TestIdealConverter(unittest.TestCase):
                          [0, 0, 1, 1, 14, 15, 15])
 
 
-class TestRailCodes(unittest.TestCase):
-    """Transitions carry no width for codes 0 and M-1; the input range does."""
+class TestInputRange(unittest.TestCase):
+    """Every code needs positive width within the allowed input range."""
 
     FULL = (0.0, float(CODES))  # ideal transitions sit at k = 1 .. M-1 LSB
 
     def check(self, shift, expected):
         levels = [t + shift for t in st.ideal_ramp(N_BITS)]
-        result = st.analyze_ramp(levels, N_BITS, "best_fit", input_range=self.FULL)
-        self.assertAlmostEqual(result["dnl_abs_max"], 0.0, places=9)
-        self.assertAlmostEqual(result["inl_abs_max"], 0.0, places=9)
-        self.assertEqual(result["missing_codes"], expected)
-        self.assertEqual(result["missing_code_count"], len(expected))
+        for line in st.LINES:
+            with self.subTest(shift=shift, line=line):
+                result = st.analyze_ramp(levels, N_BITS, line, input_range=self.FULL)
+                self.assertAlmostEqual(result["dnl_abs_max"], 0.0, places=9)
+                self.assertAlmostEqual(result["inl_abs_max"], 0.0, places=9)
+                self.assertEqual(result["missing_codes"], expected)
+                self.assertEqual(result["missing_code_count"], len(expected))
+                self.assertFalse(result["non_monotonic"])
+                self.assertEqual(st.analyze_ramp(levels, N_BITS, line)["missing_codes"], [])
+        histogram = via_histogram(levels)
+        self.assertEqual(histogram["missing_codes"], expected)
+        self.assertEqual(histogram["missing_code_count"], len(expected))
 
     def test_ideal_reaches_both_rails(self):
         self.check(0.0, [])
@@ -122,6 +129,25 @@ class TestRailCodes(unittest.TestCase):
     def test_shift_of_one_lsb_loses_a_rail_code(self):
         self.check(-1.0, [0])
         self.check(1.0, [CODES - 1])
+
+    def test_shift_of_two_lsb_loses_a_rail_and_an_interior_code(self):
+        self.check(-2.0, [0, 1])
+        self.check(2.0, [CODES - 2, CODES - 1])
+
+    def test_partial_overlap_keeps_a_code_reachable(self):
+        self.check(-1.5, [0])
+        self.check(1.5, [CODES - 1])
+
+    def test_repeated_and_reversed_transitions_are_still_detected(self):
+        for width in (0.0, -0.5):
+            levels = [t - 2.0 for t in st.ideal_ramp(N_BITS)]
+            levels[500] = levels[499] + width
+            with self.subTest(width=width):
+                result = st.analyze_ramp(levels, N_BITS, input_range=self.FULL)
+                self.assertEqual(result["missing_codes"], [0, 1, 500])
+                self.assertEqual(result["missing_code_count"], 3)
+                self.assertEqual(result["non_monotonic"], width < 0)
+                self.assertEqual(result["dnl_lsb"][500], width - 1.0)
 
     def test_bad_input_range_is_refused(self):
         with self.assertRaises(ValueError):

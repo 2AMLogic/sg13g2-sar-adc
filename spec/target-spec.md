@@ -32,7 +32,7 @@ PDK's own models) and the reproducible arithmetic in
 | `VCM` | `VREF/2` (`0.6 V` nominal): the common mode of both inputs and of the comparator. |
 | `LSB` | Differential `2·VREF / 2^10` = `2.34375 mV` at `VREF = 1.2 V` (`2.109375 mV` at `1.08 V`, `2.578125 mV` at `1.32 V`). |
 | `SNDR`, `SFDR`, `ENOB` | IEEE Std 1241-2010 definitions; `ENOB = (SNDR − 1.76) / 6.02`. |
-| `DNL_k`, `INL_k` | From the 1023 transition levels `T_1 … T_1023`: `DNL_k = (T_{k+1} − T_k)/Q − 1` (`k = 1 … 1022`) and `INL_k = (T_k − (a + kQ))/Q` in LSB, where `a + kQ` is the least-squares best-fit line through the measured levels. No missing codes ⇔ `DNL_k > −1 LSB` for every `k` **and** both rail codes have positive width inside the differential input range: `T_1 > −VREF` (code 0) and `T_1023 < +VREF` (code 1023). |
+| `DNL_k`, `INL_k` | From the 1023 transition levels `T_1 … T_1023`, `DNL_k = (T_{k+1} − T_k)/Q − 1` (`k = 1 … 1022`) and `INL_k = (T_k − (a + kQ))/Q` in LSB, where `a + kQ` is the least-squares best-fit line through the measured levels. Every code's interval must have positive-width overlap with the differential input range `[−VREF, +VREF]`. For interior code `k` this requires `max(T_k, −VREF) < min(T_{k+1}, +VREF)`. The rails require `T_1 > −VREF` (code 0) and `T_1023 < +VREF` (code 1023). DNL and INL use the unclipped transition levels. |
 | `3σ` (statistical rows) | Yield of 99.73 %: the 99.73rd percentile of the per-draw maximum over all codes lies inside the bound. |
 | `FoM_W` | Walden figure of merit `P / (2^ENOB · f_S)` in fJ per conversion step. |
 | Power `P` | `VDD` times the average `VDD` supply current with the clock running and the dynamic-row stimulus (a −1 dBFS sine, see *Dynamic rows*); the external reference and clock sources are not part of `P`. |
@@ -137,7 +137,9 @@ points.
 found by bisection on the differential input over `−VREF` to `+VREF` at each
 analog PVT point, without noise, trim or calibration, on the schematic netlist
 and again post-layout. A transition with no crossing strictly inside that range
-leaves a code unreachable and counts as a missing code. The
+leaves at least one code unreachable. Record every code with no positive-width
+overlap with that range as missing (pass `input_range=(-VREF, VREF)` to
+`analyze_ramp` when transition levels are available). The
 deterministic sweep is repeated at the capacitor process corners `cap_bcs`
 and `cap_wcs` at each row's binding point.
 
@@ -149,9 +151,10 @@ on a CDAC error model calibrated against the transistor-level netlist, and
 ≥ 200 transistor-level draws per point at the nine major-carry transitions
 (`reduced-code-set-major-carry`) and at the rail transitions `T_1` and
 `T_1023`. Each draw's transition levels, in the model too, include its offset
-and gain error, which decide whether the rail codes are reachable. Seeds are recorded; the negative control
-is the same seeds with mismatch disabled (`mm_ok=0`, non-mismatch model
-sections), which must show zero spread. The `INL` row passes at a point when
+and gain error, which affect code reachability within the input range.
+Seeds are recorded. The negative control uses the same seeds with mismatch
+disabled (`mm_ok=0`, non-mismatch model sections), which must show zero spread.
+The `INL` row passes at a point when
 the 99.73rd percentile of the per-draw `max|INL|` is inside its bound. The
 `DNL` row passes when at least 99.73 % of draws have both `max|DNL|` inside
 its bound and no missing code, rail codes included. Report the percentile of
@@ -165,8 +168,9 @@ the number with a missing code) and the total draw count at each point.
 **Rate and clock rows.** `f_S = 10 MS/s` with the 16 × clock is met at a PVT
 point when the `ENOB`, `SFDR`, `DNL` and `INL` rows all pass at that point at
 that rate. The digital partition additionally closes timing (`klt sta`,
-setup and hold slack ≥ 0) at 160 MHz on `nom_typ_1p20V_25C`,
-`nom_slow_1p08V_125C` and `nom_fast_1p32V_m40C`.
+setup and hold slack ≥ 0) at 160 MHz, with `pdk.cell_library` set to
+`sg13g2_stdcell` and `pdk.corner` set to each of `typ_1p20V_25C`,
+`slow_1p08V_125C` and `fast_1p32V_m40C`.
 
 **Power and `FoM_W` rows.** Average `VDD` current over ≥ 2048 conversions
 with the dynamic-row stimulus: at `tt` / 27 °C / 1.2 V for the power target,
@@ -197,7 +201,7 @@ published active-core areas.
 | Resistor process | `res_typ` at every analog point | `cornerRES.lib` |
 | Mismatch | `mos_<corner>_mismatch`, `cap_typ_mismatch`, `res_typ_mismatch` | the statistical rows, at every analog point |
 | Harness selection | `spec_pvt` (45-point grid), `spec_mc` (statistical rows) | [`sim/harness/corners.py`](../sim/harness/corners.py); the generic `ff` / `ss` corners also skew the passives |
-| Digital STA | `nom_typ_1p20V_25C`, `nom_slow_1p08V_125C`, `nom_fast_1p32V_m40C` | `libs.tech/librelane/config.tcl` `STA_CORNERS` |
+| Digital STA (`klt sta` selectors) | `typ_1p20V_25C`, `slow_1p08V_125C`, `fast_1p32V_m40C` | `libs.ref/sg13g2_stdcell/lib` Liberty file suffixes. The corresponding LibreLane `STA_CORNERS` aliases in `libs.tech/librelane/config.tcl` use a `nom_` prefix. |
 
 The analog grid is 5 × 3 × 3 = 45 points. Its binding points are, per row:
 `ss` / `125 °C` / `1.08 V` for settling-limited rows (rate, `ENOB`, `SFDR`),
@@ -247,9 +251,15 @@ point for `DNL` / `INL`.
   three gates that make the PDN evidence, in order: `power.pdn: true` in the
   P&R response; `status: match` **and** `power_connectivity.status: match`
   from `klt lvs` against a `gate-level-verilog` reference; and a `klt erc`
-  supply-spec run declaring both `VDD` and `VSS` as `kind: supply` over
-  Metal1, TopMetal1 and TopMetal2, reporting one island per supply and zero
-  `missing_tie`. The straps keep the MIM clearance
+  supply-spec run declaring both `VDD` and `VSS` as `kind: supply`. Include
+  Metal1 through Metal5, TopMetal1 and TopMetal2 in the ERC stackup and
+  connect adjacent metals with Via1 through Via4, TopVia1 and TopVia2.
+  Declare the supply labels and the actual well and substrate tie geometry.
+  Require `erc_status: clean`, one
+  electrical island per supply and zero `erc.missing_tie` findings, with
+  `erc.net_connectivity` for both supplies and `erc.missing_tie` for every
+  expected tie listed in `erc_coverage.checked`.
+  The straps keep the MIM clearance
   (`MIM.e`, 0.60 µm) from the CDAC: the digital partition's PDN stays inside
   the digital region. Wells and substrate in the analog partition are tied
   by drawn geometry declared in the same ERC spec's `ties[]`.
@@ -356,5 +366,5 @@ stress: it is recorded here as an open integration risk, not resolved.
 
 ```
 python3 spec/dr-0001-support/calc.py                      # every derived figure above
-python3 spec/dr-0001-support/cmim_mismatch_probe.py "$PDK_ROOT/ihp-sg13g2"   # PDK cap_cmim mismatch constant (one ngspice run)
+python3 spec/dr-0001-support/cmim_mismatch_probe.py "$PDK_ROOT/ihp-sg13g2"   # PDK cap_cmim mismatch constant (one ngspice run per setting)
 ```

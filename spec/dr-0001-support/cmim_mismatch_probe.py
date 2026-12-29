@@ -6,13 +6,15 @@ capacitors_mod_mismatch.lib scales every cap_cmim instance by
 sigma(dC/C) = A_C / sqrt(A[um^2]) with A_C = 1.0 %-um. The target spec's linearity
 budget rests on that reading, so this probe checks it against the simulator: many
 same-size instances in one deck, one AC analysis, the current through each driving
-source gives its capacitance. One short local ngspice run; no grid.
+source gives its capacitance. One short local ngspice run per setting; no grid.
 
     python3 spec/dr-0001-support/cmim_mismatch_probe.py <PDK_ROOT>/ihp-sg13g2
 
 Prints, per plate size: nominal C, mean C, sample sigma(dC/C), the model's predicted
-sigma, and the same statistics with mismatch disabled (mm_ok=0), which must be 0. Exits
-non-zero if ngspice fails, any instance lacks a reading, or that control spreads.
+sigma, and the spread with mismatch disabled (mm_ok=0), which must be 0. The
+enabled sample sigma must lie within five approximate standard errors of the
+predicted sigma for each size. Exits non-zero if ngspice fails, any instance
+lacks a valid reading, or either mismatch check fails.
 """
 
 from __future__ import annotations
@@ -49,7 +51,11 @@ def parse(output: str, sides: tuple[float, ...]) -> dict[float, list[float]]:
             continue
         parts = line.replace(",", " ").split()
         if tag and len(parts) == 4 and parts[0] == "0":
-            cap = math.hypot(float(parts[2]), float(parts[3])) / (2 * math.pi * 1e6) * 1e15
+            cap = (
+                math.hypot(float(parts[2]), float(parts[3]))
+                / (2 * math.pi * 1e6)
+                * 1e15
+            )
             if not (math.isfinite(cap) and cap > 0):
                 raise ValueError(f"instance {tag}: unusable capacitance {cap!r}")
             readings[tag] = cap
@@ -59,7 +65,9 @@ def parse(output: str, sides: tuple[float, ...]) -> dict[float, list[float]]:
         tags = [f"{chr(ord('a') + n)}{k}" for k in range(INSTANCES)]
         absent = sum(t not in readings for t in tags)
         if absent:
-            raise ValueError(f"{side} um: {absent} of {INSTANCES} instances have no reading")
+            raise ValueError(
+                f"{side} um: {absent} of {INSTANCES} instances have no reading"
+            )
         caps[side] = [readings[t] for t in tags]
     return caps
 
@@ -69,7 +77,25 @@ def check_control(caps: dict[float, list[float]]) -> None:
     for side, values in caps.items():
         spread = (max(values) - min(values)) / statistics.fmean(values)
         if spread > CONTROL_TOLERANCE:
-            raise ValueError(f"{side} um: mm_ok=0 control has relative spread {spread:.2e}, not zero")
+            raise ValueError(
+                f"{side} um: mm_ok=0 control has relative spread {spread:.2e}, not zero"
+            )
+
+
+def check_mismatch(side: float, values: list[float]) -> float:
+    """Check and return the enabled sample sigma(dC/C) in percent."""
+    measured = statistics.stdev(values) / statistics.fmean(values) * 100
+    predicted = A_C_PERCENT_UM / side
+    # For N independent Gaussian draws the sample standard deviation has
+    # approximate relative standard error 1/sqrt(2*(N-1)). Five standard
+    # errors allow ~11.2% relative deviation at N=1000.
+    tolerance = 5 / math.sqrt(2 * (len(values) - 1))
+    if not abs(measured - predicted) <= predicted * tolerance:
+        raise ValueError(
+            f"{side} um: mm_ok=1 sigma(dC/C) = {measured:.4f} %, "
+            f"expected {predicted:.4f} % within {tolerance:.1%} relative tolerance"
+        )
+    return measured
 
 
 def run(pdk: str, sides: tuple[float, ...], mm_ok: int) -> dict[float, list[float]]:
@@ -126,6 +152,7 @@ def main() -> None:
         mm = run(pdk, SIDES_UM, 1)
         nom = run(pdk, SIDES_UM, 0)
         check_control(nom)
+        spreads = {side: check_mismatch(side, values) for side, values in mm.items()}
     except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
         sys.exit(f"probe failed: {exc}")
     for side in SIDES_UM:
@@ -136,7 +163,7 @@ def main() -> None:
         mean_a = statistics.fmean(a)
         print(
             f"plate {side} x {side} um: nominal C = {c_nom:.3f} fF; measured mean = {mean_a:.4f} fF (n = {len(a)}); "
-            f"sigma(dC/C) = {statistics.stdev(a) / mean_a * 100:.4f} %; predicted A_C/sqrt(A) = "
+            f"sigma(dC/C) = {spreads[side]:.4f} %; predicted A_C/sqrt(A) = "
             f"{A_C_PERCENT_UM / side:.4f} %; mm_ok=0 spread = {statistics.pstdev(b) / statistics.fmean(b) * 100:.2e} %"
         )
 

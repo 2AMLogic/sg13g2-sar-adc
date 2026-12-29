@@ -49,7 +49,11 @@ for what it can carry:
   PDK's mismatch constant (run 2026-12-15, ngspice 47.1: a 3 µm × 3 µm
   plate measures 13.979 fF with `σ(ΔC/C) = 0.339 %` against a predicted
   `0.333 %`; a 7 µm × 7 µm plate 74.619 fF and `0.138 %` against `0.143 %`;
-  with mismatch disabled the spread is exactly zero).
+  with mismatch disabled the spread is exactly zero). For each size, the
+  probe requires the enabled sample sigma to agree with the predicted sigma
+  within five approximate standard errors, `5 / √(2(N−1)) ≈ 11.2 %` relative
+  at `N = 1000` independent Gaussian mismatch draws per size, as well as the
+  zero-spread disabled control.
 
 What is **not** evidence here: no schematic, no netlist, no layout and no
 transient simulation of this block exist. Every figure is a target or a
@@ -257,9 +261,14 @@ All facts in this section are read from the IHP-Open-PDK v0.3.0 install
   master" wording would otherwise never close — and `klt lvs` against a
   `gate-level-verilog` reference must return `status: match` together with
   `power_connectivity.status: match`, followed by a `klt erc` supply-spec
-  run with `VDD`/`VSS` declared and every strap layer in the stackup, one
-  island per supply and zero `missing_tie`. Because the MIM top plate is
-  TopMetal1, the straps keep `MIM.e` clearance from the CDAC and the
+  run declaring `VDD` and `VSS` as `kind: supply`. Include Metal1 through
+  Metal5, TopMetal1 and TopMetal2 in the ERC stackup and connect adjacent
+  metals with Via1 through Via4, TopVia1 and TopVia2. Require
+  `erc_status: clean`, one electrical island per supply and zero
+  `erc.missing_tie` findings, with `erc.net_connectivity` for both supplies and
+  `erc.missing_tie` for every expected tie listed in `erc_coverage.checked`.
+  Because the MIM top plate is TopMetal1, the straps keep `MIM.e` clearance
+  from the CDAC and the
   digital partition's grid stays inside the digital region. Wells and
   substrate in the analog partition have no tap cell to lean on: their ties
   are drawn geometry, declared in the ERC spec's `ties[]`.
