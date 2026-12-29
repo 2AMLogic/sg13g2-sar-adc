@@ -160,7 +160,8 @@ def measurements() -> list[dict]:
     return out
 
 
-def request(*, process, temps, vdds, tight=False, max_step="100p") -> dict:
+def request(*, process, temps, vdds, tight=False, max_step="100p",
+            timeout_s=430) -> dict:
     t_total = (N_SKIP + N_RECORD) * PERIOD_NS
     body = "tb_bootsw_tight.spice" if tight else "tb_bootsw.spice"
     return {
@@ -174,7 +175,7 @@ def request(*, process, temps, vdds, tight=False, max_step="100p") -> dict:
         "options": {
             "osdi_preload": [{"pdk_relative": "libs.tech/ngspice/osdi/psp103.osdi"}],
             "ngspice_init": ["set measureprec=12", "set numdgt=12"],
-            "timeout_s": 3600,
+            "timeout_s": timeout_s,
         },
     }
 
@@ -185,7 +186,7 @@ def files() -> dict[str, str]:
                    temps=[-40, 27, 125], vdds=[1.08, 1.2, 1.32])
     # timestep / tolerance check: nominal and the two slow and fast extremes
     tight = request(process=["mos_tt", "mos_ss"], temps=[27, 125],
-                    vdds=[1.08, 1.2], tight=True, max_step="25p")
+                    vdds=[1.08, 1.2], tight=True, max_step="25p", timeout_s=850)
     body = netlist()
     return {
         "tb_bootsw.spice": body,
@@ -202,7 +203,7 @@ def spectrum_metrics(vp: list[float], vn: list[float], vdd: float, fk: str) -> d
     r = dynamic.analyze(codes, FREQS[fk], N_BITS)
     out = {k: r[k] for k in ("sfdr_db", "thd_db", "sndr_db", "amplitude_dbfs", "spur_bin")}
     # one side alone: what remains of even harmonics if the sides do not match
-    se = dynamic.analyze([half + (2 * p / vdd - 1) * (half - 1) for p in vp],
+    se = dynamic.analyze([half + (2 * p / vdd - 1) * 0.9 * half for p in vp],
                          FREQS[fk], N_BITS)
     out["se_sfdr_db"], out["se_thd_db"] = se["sfdr_db"], se["thd_db"]
     return out
