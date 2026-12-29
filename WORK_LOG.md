@@ -11,6 +11,11 @@ _None yet._
 
 ## Entries
 
+### 2026-12-28
+
+- **PR #37**: sar_ctrl: make the sample-phase length a parameter (default 1 clock)
+- **Issue #36** (closed): sar_ctrl: make the sample-phase length a parameter (default 1 clock)
+
 ### 2026-12-25
 
 - **PR #33**: sim: add a seeded Monte Carlo runner that records seeds and draw count
