@@ -1,0 +1,811 @@
+{
+ "exploratory": true,
+ "unit_f": 1.3979999999999999e-14,
+ "side_f": 7.1577599999999996e-12,
+ "c_par_f": 3.57888e-13,
+ "sigma_unit": 0.0033333333333333335,
+ "planted_units": 0.5,
+ "monte_carlo": {
+  "n": 2000,
+  "seed": 41,
+  "vary": "mismatch"
+ },
+ "ideal": {
+  "best_fit": {
+   "dnl_abs_max": 1.6052492668450213e-11,
+   "inl_abs_max": 1.6740386854507104e-11,
+   "missing_code_count": 0
+  },
+  "endpoint": {
+   "dnl_abs_max": 1.607358690591809e-11,
+   "inl_abs_max": 2.1088908397358252e-11,
+   "missing_code_count": 0
+  },
+  "gain": 1.000000000000051,
+  "attenuation": 1.0000000355441527,
+  "composition_residual_lsb": 4.689582056016661e-11
+ },
+ "planted": {
+  "best_fit": {
+   "dnl_abs_max": 0.49780380672207114,
+   "inl_abs_max": 0.49780380672205415,
+   "missing_code_count": 0
+  },
+  "endpoint": {
+   "dnl_abs_max": 0.49853372432722254,
+   "inl_abs_max": 0.4985337243272309,
+   "missing_code_count": 0
+  },
+  "gain": 1.0004892353910975,
+  "attenuation": 1.000000035873339,
+  "composition_residual_lsb": 2.941646926046815e-11,
+  "dnl_mid_codes": {
+   "hand": 0.49853372434017595,
+   "simulated": [
+    0.49853372432722254,
+    0.49853372432722254
+   ]
+  },
+  "dnl_other_codes": {
+   "hand": -0.0009775171065493646,
+   "simulated_min_max": [
+    -0.0009775171199628563,
+    -0.0009775171046719766
+   ]
+  }
+ },
+ "parasitic": {
+  "best_fit": {
+   "dnl_abs_max": 7.435937017241656e-07,
+   "inl_abs_max": 7.435937424352852e-07,
+   "missing_code_count": 0
+  },
+  "endpoint": {
+   "dnl_abs_max": 7.443672589424466e-07,
+   "inl_abs_max": 7.443672682557263e-07,
+   "missing_code_count": 0
+  },
+  "gain": 0.9999999990006766,
+  "attenuation": 0.9523809881308973,
+  "composition_residual_lsb": 2.135462485360525e-06,
+  "hand_attenuation": 0.9523809523809523,
+  "gain_change_vs_ideal": -9.993744720659947e-10
+ },
+ "mismatch": {
+  "n": 2000,
+  "best_fit.dnl_abs_max": {
+   "n": 2000,
+   "mean": 0.05543384836992968,
+   "mean_ci95": [
+    0.054287801903211155,
+    0.05660178041691252
+   ],
+   "stdev": 0.02655097557584474,
+   "stdev_ci95": [
+    0.025485885139796882,
+    0.02766313437443605
+   ],
+   "max": 0.21500764246561244,
+   "p50": {
+    "value": 0.049928706895202124,
+    "ci95": [
+     0.0489184520305852,
+     0.05139569003520961
+    ]
+   },
+   "p95": {
+    "value": 0.10653591085158842,
+    "ci95": [
+     0.10299894427086298,
+     0.11013871635207673
+    ]
+   },
+   "p99_73": {
+    "value": 0.14908350355898592,
+    "ci95": [
+     0.14344837308652525,
+     0.21500764246561244
+    ]
+   }
+  },
+  "best_fit.inl_abs_max": {
+   "n": 2000,
+   "mean": 0.08030951629604562,
+   "mean_ci95": [
+    0.07902416456482257,
+    0.08163125809806406
+   ],
+   "stdev": 0.02924823037905121,
+   "stdev_ci95": [
+    0.028246541877695458,
+    0.030236472228396816
+   ],
+   "max": 0.21500764246565,
+   "p50": {
+    "value": 0.07667004520916045,
+    "ci95": [
+     0.07460804555732829,
+     0.07882282919876389
+    ]
+   },
+   "p95": {
+    "value": 0.13356915927521446,
+    "ci95": [
+     0.1307142778837351,
+     0.1378129549488269
+    ]
+   },
+   "p99_73": {
+    "value": 0.17639550688464173,
+    "ci95": [
+     0.16809552081528256,
+     0.21500764246565
+    ]
+   }
+  },
+  "best_fit.dies_with_missing_codes": 0,
+  "endpoint.dnl_abs_max": {
+   "n": 2000,
+   "mean": 0.05547501252525382,
+   "mean_ci95": [
+    0.05432854553891407,
+    0.05664397851386767
+   ],
+   "stdev": 0.026578555023793544,
+   "stdev_ci95": [
+    0.025512831401189807,
+    0.027690842886590253
+   ],
+   "max": 0.21528768105081442,
+   "p50": {
+    "value": 0.04998918169195676,
+    "ci95": [
+     0.048920091814385724,
+     0.05143698308006894
+    ]
+   },
+   "p95": {
+    "value": 0.10648314769186484,
+    "ci95": [
+     0.1031025045480296,
+     0.11022976062242229
+    ]
+   },
+   "p99_73": {
+    "value": 0.14923207581715792,
+    "ci95": [
+     0.14363728889854643,
+     0.21528768105081442
+    ]
+   }
+  },
+  "endpoint.inl_abs_max": {
+   "n": 2000,
+   "mean": 0.08552476074064012,
+   "mean_ci95": [
+    0.08422304087727726,
+    0.08686787075181401
+   ],
+   "stdev": 0.030336610921547314,
+   "stdev_ci95": [
+    0.029306896090874102,
+    0.031334140265891874
+   ],
+   "max": 0.21597099399810557,
+   "p50": {
+    "value": 0.08222289308907312,
+    "ci95": [
+     0.08068173997783129,
+     0.08402806051321346
+    ]
+   },
+   "p95": {
+    "value": 0.13998887568205284,
+    "ci95": [
+     0.13615275868787816,
+     0.14407377092354595
+    ]
+   },
+   "p99_73": {
+    "value": 0.19076694399343308,
+    "ci95": [
+     0.1735784713231843,
+     0.21597099399810557
+    ]
+   }
+  },
+  "endpoint.dies_with_missing_codes": 0,
+  "gain": {
+   "n": 2000,
+   "mean": 1.000000365160568,
+   "mean_ci95": [
+    0.9999979709151315,
+    1.0000028823517264
+   ],
+   "stdev": 5.6283684587179937e-05,
+   "stdev_ci95": [
+    5.460342146313063e-05,
+    5.794230081060308e-05
+   ],
+   "max": 1.0002365123795391,
+   "p50": {
+    "value": 1.0000014105002715,
+    "ci95": [
+     0.9999972859367389,
+     1.0000042387029733
+    ]
+   },
+   "p95": {
+    "value": 1.000093559527546,
+    "ci95": [
+     1.0000881927702636,
+     1.0000986314430451
+    ]
+   },
+   "p99_73": {
+    "value": 1.0001570451888246,
+    "ci95": [
+     1.0001469173600563,
+     1.0002365123795391
+    ]
+   }
+  },
+  "composition_residual_lsb_max": 3.658307908456967e-07,
+  "per_code.dnl_lsb": {
+   "code": 511,
+   "hand_sigma": 0.0532811225197087,
+   "mc_sigma": 0.05355918154868189,
+   "mc_sigma_ci95": [
+    0.05189895020652981,
+    0.055219412890833965
+   ],
+   "ratio": 1.0052187156693317
+  },
+  "per_code.inl_lsb": {
+   "code": 511,
+   "hand_sigma": 0.0532811225197087,
+   "mc_sigma": 0.053559181548682104,
+   "mc_sigma_ci95": [
+    0.05189895020653002,
+    0.05521941289083419
+   ],
+   "ratio": 1.0052187156693357
+  },
+  "groups": {
+   "p_b0": {
+    "weight": 256,
+    "relative_sigma": 0.0002063284866816191,
+    "ci95": [
+     0.00019993270148732385,
+     0.00021272427187591438
+    ],
+    "sigma_u_over_sqrt_w": 0.00020833333333333335,
+    "ratio": 0.9903767360717717,
+    "mean_over_nominal": 0.9999988838696556
+   },
+   "p_b1": {
+    "weight": 128,
+    "relative_sigma": 0.00030146458806834823,
+    "ci95": [
+     0.0002921197671956634,
+     0.00031080940894103305
+    ],
+    "sigma_u_over_sqrt_w": 0.0002946278254943948,
+    "ratio": 1.0232047416515435,
+    "mean_over_nominal": 0.9999972856531998
+   },
+   "p_b2": {
+    "weight": 64,
+    "relative_sigma": 0.00040340699252321355,
+    "ci95": [
+     0.0003909021537025981,
+     0.000415911831343829
+    ],
+    "sigma_u_over_sqrt_w": 0.0004166666666666667,
+    "ratio": 0.9681767820557124,
+    "mean_over_nominal": 1.0000072826706896
+   },
+   "p_b3": {
+    "weight": 32,
+    "relative_sigma": 0.000599991066409543,
+    "ci95": [
+     0.0005813925003997365,
+     0.0006185896324193495
+    ],
+    "sigma_u_over_sqrt_w": 0.0005892556509887896,
+    "ratio": 1.0182186041028867,
+    "mean_over_nominal": 0.9999895945779717
+   },
+   "p_b4": {
+    "weight": 16,
+    "relative_sigma": 0.0008320028528646311,
+    "ci95": [
+     0.0008062123688963451,
+     0.0008577933368329172
+    ],
+    "sigma_u_over_sqrt_w": 0.0008333333333333334,
+    "ratio": 0.9984034234375573,
+    "mean_over_nominal": 0.9999837473913809
+   },
+   "p_b5": {
+    "weight": 8,
+    "relative_sigma": 0.0011647356502660097,
+    "ci95": [
+     0.0011286310912346908,
+     0.0012008402092973287
+    ],
+    "sigma_u_over_sqrt_w": 0.0011785113019775792,
+    "ratio": 0.9883109719113823,
+    "mean_over_nominal": 0.9999728987967511
+   },
+   "p_b6": {
+    "weight": 4,
+    "relative_sigma": 0.001696372095809229,
+    "ci95": [
+     0.0016437878321969334,
+     0.0017489563594215247
+    ],
+    "sigma_u_over_sqrt_w": 0.0016666666666666668,
+    "ratio": 1.0178232574855375,
+    "mean_over_nominal": 0.9999834066979726
+   },
+   "p_b7": {
+    "weight": 2,
+    "relative_sigma": 0.0023787219190126115,
+    "ci95": [
+     0.0023049861267541117,
+     0.0024524577112711114
+    ],
+    "sigma_u_over_sqrt_w": 0.0023570226039551583,
+    "ratio": 1.0092062396945372,
+    "mean_over_nominal": 1.0001046442470811
+   },
+   "p_b8": {
+    "weight": 1,
+    "relative_sigma": 0.0033488496214520345,
+    "ci95": [
+     0.0032450417412544026,
+     0.0034526575016496663
+    ],
+    "sigma_u_over_sqrt_w": 0.0033333333333333335,
+    "ratio": 1.0046548864356102,
+    "mean_over_nominal": 1.0000233673876522
+   },
+   "p_t": {
+    "weight": 1,
+    "relative_sigma": 0.0034604345203120444,
+    "ci95": [
+     0.0033531677234349285,
+     0.0035677013171891603
+    ],
+    "sigma_u_over_sqrt_w": 0.0033333333333333335,
+    "ratio": 1.0381303560936133,
+    "mean_over_nominal": 1.0000589322150777
+   },
+   "n_b0": {
+    "weight": 256,
+    "relative_sigma": 0.00021207375237853777,
+    "ci95": [
+     0.00020549987502705848,
+     0.00021864762973001706
+    ],
+    "sigma_u_over_sqrt_w": 0.00020833333333333335,
+    "ratio": 1.0179540114169812,
+    "mean_over_nominal": 1.0000032551209046
+   },
+   "n_b1": {
+    "weight": 128,
+    "relative_sigma": 0.0002910679161001739,
+    "ci95": [
+     0.00028204537200910774,
+     0.0003000904601912401
+    ],
+    "sigma_u_over_sqrt_w": 0.0002946278254943948,
+    "ratio": 0.9879172668492963,
+    "mean_over_nominal": 1.0000102025726072
+   },
+   "n_b2": {
+    "weight": 64,
+    "relative_sigma": 0.00042067215296803963,
+    "ci95": [
+     0.0004076321274685215,
+     0.00043371217846755773
+    ],
+    "sigma_u_over_sqrt_w": 0.0004166666666666667,
+    "ratio": 1.009613167123295,
+    "mean_over_nominal": 0.9999949944340991
+   },
+   "n_b3": {
+    "weight": 32,
+    "relative_sigma": 0.000585743726918464,
+    "ci95": [
+     0.0005675868009576913,
+     0.0006039006528792368
+    ],
+    "sigma_u_over_sqrt_w": 0.0005892556509887896,
+    "ratio": 0.9940400672196653,
+    "mean_over_nominal": 1.0000025854443582
+   },
+   "n_b4": {
+    "weight": 16,
+    "relative_sigma": 0.0008451792224412788,
+    "ci95": [
+     0.0008189802964260012,
+     0.0008713781484565563
+    ],
+    "sigma_u_over_sqrt_w": 0.0008333333333333334,
+    "ratio": 1.0142150669295344,
+    "mean_over_nominal": 0.9999985844902431
+   },
+   "n_b5": {
+    "weight": 8,
+    "relative_sigma": 0.0011814863862479959,
+    "ci95": [
+     0.001144862586704084,
+     0.0012181101857919078
+    ],
+    "sigma_u_over_sqrt_w": 0.0011785113019775792,
+    "ratio": 1.0025244427146558,
+    "mean_over_nominal": 1.000009973894243
+   },
+   "n_b6": {
+    "weight": 4,
+    "relative_sigma": 0.0016924846537848329,
+    "ci95": [
+     0.001640020893378581,
+     0.0017449484141910847
+    ],
+    "sigma_u_over_sqrt_w": 0.0016666666666666668,
+    "ratio": 1.0154907922708996,
+    "mean_over_nominal": 1.0000157689924452
+   },
+   "n_b7": {
+    "weight": 2,
+    "relative_sigma": 0.0023783567039946767,
+    "ci95": [
+     0.0023046322326974364,
+     0.002452081175291917
+    ],
+    "sigma_u_over_sqrt_w": 0.0023570226039551583,
+    "ratio": 1.0090512920850734,
+    "mean_over_nominal": 0.999954731354625
+   },
+   "n_b8": {
+    "weight": 1,
+    "relative_sigma": 0.0033208047642750405,
+    "ci95": [
+     0.003217866220566972,
+     0.003423743307983109
+    ],
+    "sigma_u_over_sqrt_w": 0.0033333333333333335,
+    "ratio": 0.9962414292825121,
+    "mean_over_nominal": 1.0000050007004577
+   },
+   "n_t": {
+    "weight": 1,
+    "relative_sigma": 0.003298092337732996,
+    "ci95": [
+     0.003195857835448099,
+     0.003400326840017893
+    ],
+    "sigma_u_over_sqrt_w": 0.0033333333333333335,
+    "ratio": 0.9894277013198988,
+    "mean_over_nominal": 0.999959108166528
+   }
+  }
+ },
+ "pr5_reference": {
+  "three_sigma_dnl_lsb": 0.16,
+  "p99_73_dnl_abs_max": 0.162,
+  "p99_73_inl_abs_max": 0.182
+ },
+ "control": {
+  "n": 2000,
+  "max_peak_to_peak_v": 0.0,
+  "die": {
+   "best_fit": {
+    "dnl_abs_max": 7.435937017241656e-07,
+    "inl_abs_max": 7.435937424352852e-07,
+    "missing_code_count": 0
+   },
+   "endpoint": {
+    "dnl_abs_max": 7.443672589424466e-07,
+    "inl_abs_max": 7.443672682557263e-07,
+    "missing_code_count": 0
+   },
+   "gain": 0.9999999990006766,
+   "attenuation": 0.9523809881308973,
+   "composition_residual_lsb": 2.135462485360525e-06
+  }
+ },
+ "provenance": {
+  "ideal": {
+   "engine_version": "47",
+   "remote": null,
+   "section": "cap_typ",
+   "sha256": {
+    "cdac_array.spice": "bbb305cb389516f7961d15ffa9ce9f16d1831bd9d228ff5a737c527fd15e7895",
+    "bench.spice": "bd1076770286ff6dc3d2af7f53d3172d140a69d24963708dd3cefc6577658404",
+    "request.json": "226f62dca904534712904e5e02fd6d9fbfb67ab99b1f3a048915f09c2adc3298"
+   }
+  },
+  "planted": {
+   "engine_version": "47",
+   "remote": null,
+   "section": "cap_typ",
+   "sha256": {
+    "cdac_array.spice": "bbb305cb389516f7961d15ffa9ce9f16d1831bd9d228ff5a737c527fd15e7895",
+    "bench.spice": "f56cba1a8a3e81235e19ec7bf702bf173be0950b42e6b7f102481993400d9e8a",
+    "request.json": "226f62dca904534712904e5e02fd6d9fbfb67ab99b1f3a048915f09c2adc3298"
+   }
+  },
+  "parasitic": {
+   "engine_version": "47",
+   "remote": null,
+   "section": "cap_typ",
+   "sha256": {
+    "cdac_array.spice": "bbb305cb389516f7961d15ffa9ce9f16d1831bd9d228ff5a737c527fd15e7895",
+    "bench.spice": "1d6fa7324ffce9b6da194a3ad899ac632d8220a1db57c454057e92698a58378e",
+    "request.json": "226f62dca904534712904e5e02fd6d9fbfb67ab99b1f3a048915f09c2adc3298"
+   }
+  },
+  "mismatch": {
+   "engine_version": "47",
+   "remote": {
+    "provider": "aws-batch-fleet",
+    "job_id": "klt-sim-ff3a5a474c12",
+    "capacity": "spot",
+    "image_profile": "sim",
+    "region": "us-east-1",
+    "instance_type": "c6i.4xlarge",
+    "lifecycle": "spot",
+    "spot": true,
+    "state": "done",
+    "exit_code": "0",
+    "concurrency": "1",
+    "physical_cores": "8",
+    "elapsed_seconds": 98,
+    "client_submitted_at": "2026-12-29T20:33:24.803330Z",
+    "client_launched_at": "2026-12-29T20:41:05.979162Z",
+    "client_status_terminal_at": "2026-12-29T20:42:42.050015Z",
+    "client_collected_at": "2026-12-29T20:42:45.227940Z",
+    "capacity_wait": {
+     "requested_s": 6600.0,
+     "source": "flag",
+     "waited_s": 0.0,
+     "attempts": 0
+    },
+    "requested_max_workers": null,
+    "worker_max_workers": 8,
+    "runner_netlist_closure": [
+     {
+      "sha256": "d2c745870f1d37cf69b041b0298769ffba5daf1c579d67d09a8c4198437f2e7f"
+     },
+     {
+      "sha256": "bbb305cb389516f7961d15ffa9ce9f16d1831bd9d228ff5a737c527fd15e7895"
+     }
+    ],
+    "netlist_closure_verified_by": "worker",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.16.dev394+g486bb4ea5402",
+    "runner_compatibility": "match",
+    "runner_request_features": {
+     "required": [
+      "options.ngspice_init"
+     ],
+     "missing": [],
+     "status": "supported"
+    },
+    "worker_environment": {
+     "capture": "ok",
+     "simulator": {
+      "requested_binary": "ngspice",
+      "binary_source": "PATH",
+      "selected_path": "/usr/local/bin/ngspice",
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******\n",
+      "version_probe": "ok",
+      "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+      "binary_kind": "binary"
+     },
+     "pdk": {
+      "variant": "ihp-sg13g2",
+      "root": "/opt/pdk",
+      "stamp_scheme": "store-version-sha256",
+      "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+      "stamp_text": "store:0.3.0",
+      "models_staged": false,
+      "stamp_scope": "executed",
+      "install": {
+       "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+       "version": "0.3.0",
+       "via": null,
+       "synced": null
+      },
+      "store_layout": "flat"
+     },
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+     "omp_num_threads": null,
+     "image_manifest": null,
+     "model_inputs": null,
+     "model_inputs_closure": null,
+     "diagnostics": [
+      "pdk stamp unreadable: FileNotFoundError"
+     ],
+     "pdk_stamp_comparison": {
+      "status": "match"
+     },
+     "ngspice_init": {
+      "source": "request",
+      "lines": [
+       "set num_threads=1",
+       "set measureprec=14"
+      ],
+      "sha256": "sha256:b0cfc0df58b47f4d8981b168dc404e8112548a1593c781758a10dbd902c598b8"
+     },
+     "threads_per_worker": 1,
+     "engine_build_comparison": {
+      "status": "mismatch",
+      "warning": "the worker's ngspice --version banner differs from the local binary's; build options (e.g. FFT linkage) may differ, so results derived from them can differ from a local run",
+      "digest": "mismatch"
+     }
+    },
+    "runner_model_inputs": null,
+    "runner_models_lib_sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56",
+    "runner_corner_section_libs": null,
+    "runner_osdi_preload": null,
+    "job_ceiling": {
+     "basis": "caller_job_timeout",
+     "unit_count": 2000,
+     "per_unit_timeout_s": 120,
+     "overhead_s": 0.0,
+     "job_bound_s": 3600.0,
+     "max_job_seconds": 3600.0,
+     "max_job_seconds_source": "fleet_config",
+     "exceeds_ceiling": false,
+     "check": "warn",
+     "max_units_per_job": 2000,
+     "recommended_hosts": 1,
+     "image_profile": "sim"
+    },
+    "models_lib_comparison": {
+     "status": "match"
+    }
+   },
+   "section": "cap_typ_mismatch",
+   "sha256": {
+    "cdac_array.spice": "bbb305cb389516f7961d15ffa9ce9f16d1831bd9d228ff5a737c527fd15e7895",
+    "bench.spice": "1d6fa7324ffce9b6da194a3ad899ac632d8220a1db57c454057e92698a58378e",
+    "request.json": "d23c9071b8c35d62082b543f614feeba6bdd573174a1fb0f7168adfbf7628d8b"
+   }
+  },
+  "control": {
+   "engine_version": "47",
+   "remote": {
+    "provider": "aws-batch-fleet",
+    "job_id": "klt-sim-97ca465c7604",
+    "capacity": "spot",
+    "image_profile": "sim",
+    "region": "us-east-1",
+    "instance_type": "c7i.4xlarge",
+    "lifecycle": "spot",
+    "spot": true,
+    "state": "done",
+    "exit_code": "0",
+    "concurrency": "1",
+    "physical_cores": "8",
+    "elapsed_seconds": 76,
+    "client_submitted_at": "2026-12-29T20:33:25.902555Z",
+    "client_launched_at": "2026-12-29T20:41:03.064024Z",
+    "client_status_terminal_at": "2026-12-29T20:42:38.684334Z",
+    "client_collected_at": "2026-12-29T20:42:41.319159Z",
+    "capacity_wait": {
+     "requested_s": 6600.0,
+     "source": "flag",
+     "waited_s": 0.0,
+     "attempts": 0
+    },
+    "requested_max_workers": null,
+    "worker_max_workers": 8,
+    "runner_netlist_closure": [
+     {
+      "sha256": "d2c745870f1d37cf69b041b0298769ffba5daf1c579d67d09a8c4198437f2e7f"
+     },
+     {
+      "sha256": "bbb305cb389516f7961d15ffa9ce9f16d1831bd9d228ff5a737c527fd15e7895"
+     }
+    ],
+    "netlist_closure_verified_by": "worker",
+    "runner_klt_version": "0.10.9",
+    "client_klt_version": "0.10.16.dev394+g486bb4ea5402",
+    "runner_compatibility": "match",
+    "runner_request_features": {
+     "required": [
+      "options.ngspice_init"
+     ],
+     "missing": [],
+     "status": "supported"
+    },
+    "worker_environment": {
+     "capture": "ok",
+     "simulator": {
+      "requested_binary": "ngspice",
+      "binary_source": "PATH",
+      "selected_path": "/usr/local/bin/ngspice",
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******\n",
+      "version_probe": "ok",
+      "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+      "binary_kind": "binary"
+     },
+     "pdk": {
+      "variant": "ihp-sg13g2",
+      "root": "/opt/pdk",
+      "stamp_scheme": "store-version-sha256",
+      "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+      "stamp_text": "store:0.3.0",
+      "models_staged": false,
+      "stamp_scope": "executed",
+      "install": {
+       "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+       "version": "0.3.0",
+       "via": null,
+       "synced": null
+      },
+      "store_layout": "flat"
+     },
+     "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+     "omp_num_threads": null,
+     "image_manifest": null,
+     "model_inputs": null,
+     "model_inputs_closure": null,
+     "diagnostics": [
+      "pdk stamp unreadable: FileNotFoundError"
+     ],
+     "pdk_stamp_comparison": {
+      "status": "match"
+     },
+     "ngspice_init": {
+      "source": "request",
+      "lines": [
+       "set num_threads=1",
+       "set measureprec=14"
+      ],
+      "sha256": "sha256:b0cfc0df58b47f4d8981b168dc404e8112548a1593c781758a10dbd902c598b8"
+     },
+     "threads_per_worker": 1,
+     "engine_build_comparison": {
+      "status": "mismatch",
+      "warning": "the worker's ngspice --version banner differs from the local binary's; build options (e.g. FFT linkage) may differ, so results derived from them can differ from a local run",
+      "digest": "mismatch"
+     }
+    },
+    "runner_model_inputs": null,
+    "runner_models_lib_sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56",
+    "runner_corner_section_libs": null,
+    "runner_osdi_preload": null,
+    "job_ceiling": {
+     "basis": "caller_job_timeout",
+     "unit_count": 2000,
+     "per_unit_timeout_s": 120,
+     "overhead_s": 0.0,
+     "job_bound_s": 3600.0,
+     "max_job_seconds": 3600.0,
+     "max_job_seconds_source": "fleet_config",
+     "exceeds_ceiling": false,
+     "check": "warn",
+     "max_units_per_job": 2000,
+     "recommended_hosts": 1,
+     "image_profile": "sim"
+    },
+    "models_lib_comparison": {
+     "status": "match"
+    }
+   },
+   "section": "cap_typ",
+   "sha256": {
+    "cdac_array.spice": "bbb305cb389516f7961d15ffa9ce9f16d1831bd9d228ff5a737c527fd15e7895",
+    "bench.spice": "1d6fa7324ffce9b6da194a3ad899ac632d8220a1db57c454057e92698a58378e",
+    "request.json": "071134667c913c651ae27f2430ce5b5bade8986d1d89e06009927618843738f9"
+   }
+  }
+ }
+}

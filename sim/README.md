@@ -1,8 +1,9 @@
 # sim
 
 Analog testbenches, the PVT-corner harness and its results (ngspice). Nothing
-here is evidence about the ADC yet: the only experiments are harness smokes,
-and their numbers say nothing about the specification.
+here claims a specification row: the harness smokes say nothing about the
+converter, and `cdac-linearity` is an exploratory mismatch estimate on an
+unratified topology.
 
 | Path | What it is |
 |---|---|
@@ -11,6 +12,7 @@ and their numbers say nothing about the specification.
 | `toolchain.json` | Pinned PDK release and the ngspice / Python floors, checked before any `run`. |
 | `smoke-pdk/` | A one-device testbench that proves the harness-to-PDK wiring. Not a design netlist and never evidence: its manifest declares `"disposable": true`, so `run` records nothing for it. |
 | `smoke-cap-corners/` | A one-capacitor testbench that shows the MIM capacitor corners change the capacitance the simulator uses. Disposable like `smoke-pdk`: not a design netlist, never recorded. |
+| `cdac-linearity/` | Exploratory DNL / INL of the capacitor DAC array from PDK unit mismatch, run through `klt sim` (see [cdac-linearity/README.md](cdac-linearity/README.md)). |
 | `tests/` | Hermetic unit tests (`unittest`, also runnable under pytest) plus the PDK- and tool-dependent smoke tests, which skip with an explicit reason when their tools are absent. |
 
 ## PDK
