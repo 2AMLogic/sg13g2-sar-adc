@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "engine": "yosys-sequential",
+  "engine_version": "0.67+post",
+  "yosys_binary": "/home/ubuntu/.local/bin/yosys",
+  "sim_backend": "iverilog",
+  "status": "equivalent",
+  "gold": {
+    "top": "sar_ctrl",
+    "sources": [
+      "/home/ubuntu/GitHub/sg13g2-sar-adc/.loom/worktrees/issue-40/rtl/sar_ctrl.v"
+    ],
+    "liberty": null,
+    "parameters": {
+      "SAMPLE_CYCLES": 4
+    },
+    "defines": {}
+  },
+  "gate": {
+    "top": "sar_ctrl",
+    "sources": [
+      "/home/ubuntu/GitHub/sg13g2-sar-adc/.loom/worktrees/issue-40/flow/sar_ctrl_synth.v"
+    ],
+    "liberty": "/home/ubuntu/share/pdk/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib",
+    "parameters": {},
+    "defines": {}
+  },
+  "port_map": null,
+  "timeout_s": 60.0,
+  "elapsed_s": 0.166,
+  "induction_depth": 4,
+  "reset": {
+    "input": "rst_n",
+    "active_level": 0
+  },
+  "counterexample": null,
+  "diagnostics": [],
+  "transition_check": null,
+  "coverage": {
+    "output_bits": {
+      "count": 23,
+      "ports": [
+        {
+          "name": "busy",
+          "width": 1
+        },
+        {
+          "name": "dac",
+          "width": 10
+        },
+        {
+          "name": "data",
+          "width": 10
+        },
+        {
+          "name": "sample_en",
+          "width": 1
+        },
+        {
+          "name": "valid",
+          "width": 1
+        }
+      ]
+    },
+    "equiv_cells": {
+      "total": 31,
+      "proven": 31,
+      "unproven": 0
+    },
+    "registers": {
+      "gold": 7,
+      "gate": 30,
+      "compared": 7,
+      "names": [
+        "bit_idx",
+        "dac",
+        "data",
+        "sample_cnt",
+        "sample_en",
+        "state",
+        "valid"
+      ]
+    }
+  },
+  "artifacts": {
+    "script_path": "/home/ubuntu/GitHub/sg13g2-sar-adc/.loom/worktrees/issue-40/flow/.klt/equiv/equiv_seq_stage1.ys",
+    "netlist_path": "/home/ubuntu/GitHub/sg13g2-sar-adc/.loom/worktrees/issue-40/flow/.klt/equiv/equiv_seq_netlist.v",
+    "log_path": "/home/ubuntu/GitHub/sg13g2-sar-adc/.loom/worktrees/issue-40/flow/.klt/equiv/equiv_seq_stage1.log",
+    "stage2_script_path": null,
+    "stage2_log_path": null,
+    "stage1_blacklist_path": null,
+    "transition_miter_path": null,
+    "transition_script_path": null,
+    "transition_log_path": null,
+    "attempt_dir": "/home/ubuntu/GitHub/sg13g2-sar-adc/.loom/worktrees/issue-40/flow/.klt/equiv/runs/run-3ivat44s"
+  },
+  "provenance": {
+    "klt_version": "0.10.16.dev169+gb56da446577e",
+    "klt_git_commit": "b56da446577e70dd58c1df571178ad875c47ec68",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@b56da446577e70dd58c1df571178ad875c47ec68",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "content_hash": "sha256:64aad7f941576b660da94fccd4dbed6d83df2ef87b4948d543a20cb79101ad25",
+      "role": "source",
+      "source_hashes": {
+        "gold": [
+          {
+            "path": "/home/ubuntu/GitHub/sg13g2-sar-adc/.loom/worktrees/issue-40/rtl/sar_ctrl.v",
+            "sha256": "70270e4bbe3c335783622d585bbcb257b0a5b8f734566ebebc48cd5d265e3785"
+          }
+        ],
+        "gate": [
+          {
+            "path": "/home/ubuntu/GitHub/sg13g2-sar-adc/.loom/worktrees/issue-40/flow/sar_ctrl_synth.v",
+            "sha256": "e26b7954fc4d4e6d66e3357f876e4f6c77bfc27180c4e5f625f0a7a0d782fa22"
+          }
+        ]
+      },
+      "aux_content_hash": "sha256:7677a8918689f452e80405ad16a83e744709342574f2aedcc507c2758986b396"
+    }
+  }
+}

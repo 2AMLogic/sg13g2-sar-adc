@@ -4,6 +4,13 @@
     python3 verification/run.py                 # build with iverilog, run cocotb
     python3 verification/run.py --verbose
     python3 verification/run.py --require-tools # a missing tool is exit 2, not a skip
+    python3 verification/run.py --netlist flow/sar_ctrl_synth.v   # same tests on the gates
+
+``--netlist`` compiles a synthesized netlist and the SG13G2 standard-cell
+models in place of ``rtl/sar_ctrl.v``, zero-delay, at
+:data:`NETLIST_SAMPLE_CYCLES` only (a netlist has no parameters left). The
+models are read from ``$PDK_ROOT`` (default ``~/share/pdk``); missing models are
+treated like a missing tool.
 
 Exit status: 0 every test passed, 1 a test failed or the build or simulator
 errored, 2 the tools are missing and ``--require-tools`` was given. Without
@@ -25,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import importlib
+import os
 import shutil
 import sys
 import tempfile
@@ -41,6 +49,7 @@ SOURCES = (
     REPO_ROOT / "rtl" / "models" / "comparator_ideal.v",
     HERE / "sar_ctrl_tb.v",
 )
+RTL = SOURCES[0]
 TOPLEVEL = "sar_ctrl_tb"
 TEST_MODULE = "sar_ctrl_cocotb"
 BUILD_ARGS = ("-g2012", "-Wall")
@@ -49,6 +58,15 @@ RESULTS_XML = "results.xml"
 #: The ``SAMPLE_CYCLES`` values the regression runs at: the controller's
 #: default and the longer window its integrator uses.
 SAMPLE_CYCLES_VALUES = (1, 4)
+#: The one value the committed netlist was synthesized at
+#: (``flow/synthesize-request.json``).
+NETLIST_SAMPLE_CYCLES = 4
+#: Standard-cell simulation models, relative to ``$PDK_ROOT``.
+CELL_MODELS = (
+    "ihp-sg13g2/libs.ref/sg13g2_stdcell/verilog/sg13g2_udp.v",
+    "ihp-sg13g2/libs.ref/sg13g2_stdcell/verilog/sg13g2_stdcell.v",
+)
+NETLIST_DEFINE = "-DGATE_NETLIST"
 
 SKIP_ICARUS = "iverilog not found on PATH; the cocotb + Icarus regression was skipped"
 SKIP_COCOTB = "cocotb is not importable (pip install cocotb); the cocotb + Icarus regression was skipped"
@@ -73,6 +91,26 @@ def missing_tools() -> list[str]:
         except ImportError:
             reasons.append(SKIP_COCOTB_RUNNER)
     return reasons
+
+
+def cell_models() -> list[Path]:
+    """The standard-cell model files under ``$PDK_ROOT``."""
+    root = Path(os.environ.get("PDK_ROOT") or "~/share/pdk").expanduser()
+    return [root / name for name in CELL_MODELS]
+
+
+def missing_models() -> list[str]:
+    """Skip reasons for the cell models a netlist run needs and lacks."""
+    return [
+        f"cell model {path} not found (set PDK_ROOT); the netlist regression was skipped"
+        for path in cell_models()
+        if not path.is_file()
+    ]
+
+
+def netlist_sources(netlist: Path) -> list[Path]:
+    """:data:`SOURCES` with the RTL replaced by the cell models and ``netlist``."""
+    return [*cell_models(), Path(netlist).resolve(), *(s for s in SOURCES if s != RTL)]
 
 
 def load_runner():
@@ -118,9 +156,25 @@ def _results_written(test_dir: Path) -> Path | None:
     return found[-1] if found else None
 
 
-def run(build_dir: Path = DEFAULT_BUILD_DIR, verbose: bool = False, get_runner=None) -> int:
-    """Build and run the regression at every ``SAMPLE_CYCLES`` value; returns
-    the exit status (1 on any failure)."""
+def run(
+    build_dir: Path = DEFAULT_BUILD_DIR,
+    verbose: bool = False,
+    get_runner=None,
+    netlist: Path | None = None,
+) -> int:
+    """Build and run the regression at every ``SAMPLE_CYCLES`` value, or once on
+    ``netlist``; returns the exit status (1 on any failure)."""
+    if netlist is not None:
+        print(f"--- netlist {netlist}, SAMPLE_CYCLES = {NETLIST_SAMPLE_CYCLES}", flush=True)
+        code, _ = run_results(
+            Path(build_dir) / "netlist",
+            verbose=verbose,
+            get_runner=get_runner,
+            sources=netlist_sources(netlist),
+            sample_cycles=NETLIST_SAMPLE_CYCLES,
+            gate=True,
+        )
+        return code
     status = 0
     for sample_cycles in SAMPLE_CYCLES_VALUES:
         print(f"--- SAMPLE_CYCLES = {sample_cycles}", flush=True)
@@ -140,13 +194,14 @@ def run_results(
     get_runner=None,
     sources=SOURCES,
     sample_cycles: int = SAMPLE_CYCLES_VALUES[0],
+    gate: bool = False,
 ) -> tuple[int, Path | None]:
     """Build and run at one ``SAMPLE_CYCLES``; returns ``(exit status, results file)``.
 
     The results file is ``None`` when the build or the simulator failed, so a
     caller can tell a failing test apart from a run that never got that far.
     ``sources`` is what gets compiled (the negative controls swap in a broken
-    controller).
+    controller). ``gate`` says they hold a netlist rather than the RTL.
 
     ``get_runner`` defaults to :func:`load_runner`; the hermetic unit tests
     inject a stand-in so this function's calls are checked without a simulator.
@@ -173,7 +228,7 @@ def run_results(
             sources=list(sources),
             hdl_toplevel=TOPLEVEL,
             build_dir=build_dir,
-            build_args=list(BUILD_ARGS),
+            build_args=[*BUILD_ARGS, *([NETLIST_DEFINE] if gate else [])],
             parameters={"SAMPLE_CYCLES": sample_cycles},
             always=True,
             verbose=verbose,
@@ -216,13 +271,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--verbose", action="store_true")
     parser.add_argument("--require-tools", action="store_true",
                         help="exit 2 instead of skipping when iverilog or cocotb is missing")
+    parser.add_argument("--netlist", help="run on this synthesized netlist instead of the RTL")
     args = parser.parse_args(argv)
-    missing = missing_tools()
+    if args.netlist and not Path(args.netlist).is_file():
+        parser.error(f"no such netlist: {args.netlist}")
+    missing = missing_tools() + (missing_models() if args.netlist else [])
     if missing:
         for reason in missing:
             print(f"SKIP: {reason}")
         return 2 if args.require_tools else 0
-    return run(Path(args.build_dir), verbose=args.verbose)
+    extra = {"netlist": Path(args.netlist)} if args.netlist else {}
+    return run(Path(args.build_dir), verbose=args.verbose, **extra)
 
 
 if __name__ == "__main__":

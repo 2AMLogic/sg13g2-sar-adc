@@ -94,6 +94,26 @@ fails and the fault has to be rewritten against the new RTL.
 Exit status: 0 all caught; 1 otherwise; 2 a tool is missing. There is no skip
 mode.
 
+## The same tests on the gates
+
+```sh
+python3 verification/run.py --netlist flow/sar_ctrl_synth.v
+python3 verification/negative_controls.py --netlist flow/sar_ctrl_synth.v
+```
+
+`--netlist` replaces `rtl/sar_ctrl.v` with a synthesized netlist and the
+`sg13g2_stdcell` models from `$PDK_ROOT` (default `~/share/pdk`), and runs all
+the tests at `SAMPLE_CYCLES = 4`, the only value the netlist has. Simulation is
+zero-delay. Missing models are treated like a missing tool.
+
+The controls cut one output loose in the netlist and tie it low. The copy still
+compiles, and the named test must fail.
+
+| Netlist fault | Test that must fail |
+|---|---|
+| `netlist_result_lsb_stuck_low` | `test_conversion_resolves_every_code_region` |
+| `netlist_sample_en_stuck_low` | `test_sample_window_width_and_held_input` |
+
 ## CI
 
 The `rtl` job in `.github/workflows/ci.yml` installs Icarus Verilog and a

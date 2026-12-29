@@ -2,6 +2,10 @@
 """Negative controls: the regression must fail on each broken controller.
 
     python3 verification/negative_controls.py
+    python3 verification/negative_controls.py --netlist flow/sar_ctrl_synth.v
+
+With ``--netlist`` the same rules apply to a synthesized netlist and the faults
+in :data:`NETLIST_FAULTS`.
 
 At each ``SAMPLE_CYCLES`` value the regression uses, runs the unmodified
 ``rtl/sar_ctrl.v`` (which must pass), then one broken copy per entry in
@@ -120,6 +124,22 @@ FAULTS = (
 )
 
 
+#: Faults planted in the synthesized netlist: each cuts one output loose from
+#: the flip-flop that drives it and ties it low. The netlist still compiles.
+NETLIST_FAULTS = tuple(
+    Fault(
+        name,
+        caught_by,
+        ((f".Q({net})", ".Q()"), ("endmodule", f"  assign {net} = 1'b0;\nendmodule")),
+        sample_cycles=(regression.NETLIST_SAMPLE_CYCLES,),
+    )
+    for name, caught_by, net in (
+        ("netlist_result_lsb_stuck_low", "test_conversion_resolves_every_code_region", "data[0]"),
+        ("netlist_sample_en_stuck_low", "test_sample_window_width_and_held_input", "sample_en"),
+    )
+)
+
+
 def apply(fault: Fault, rtl: str) -> str:
     """``rtl`` with ``fault`` in it; ``ValueError`` if it no longer applies."""
     for old, new in fault.edits:
@@ -168,42 +188,65 @@ def run_copy(rtl: str, build_dir: Path, sample_cycles: int) -> tuple[int, Path |
     return regression.run_results(build_dir, sources=sources, sample_cycles=sample_cycles)
 
 
+def run_netlist_copy(netlist: str, build_dir: Path) -> tuple[int, Path | None]:
+    """Run the regression on a copy holding the netlist text ``netlist``."""
+    build_dir.mkdir(parents=True, exist_ok=True)
+    copy = build_dir / "netlist.v"
+    copy.write_text(netlist, encoding="utf-8")
+    return regression.run_results(
+        build_dir,
+        sources=regression.netlist_sources(copy),
+        sample_cycles=regression.NETLIST_SAMPLE_CYCLES,
+        gate=True,
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--build-dir", default=str(DEFAULT_BUILD_DIR),
                         help="where the broken copies, builds and results go")
+    parser.add_argument("--netlist", help="plant faults in this netlist instead of the RTL")
     args = parser.parse_args(argv)
-    missing = regression.missing_tools()
+    missing = regression.missing_tools() + (regression.missing_models() if args.netlist else [])
     if missing:
         for reason in missing:
             print(f"ERROR: {reason}")
         return 2
     build_dir = Path(args.build_dir).resolve()
-    rtl = RTL.read_text(encoding="utf-8")
+    if args.netlist:
+        text = Path(args.netlist).read_text(encoding="utf-8")
+        what, faults = "netlist", NETLIST_FAULTS
+        values = (regression.NETLIST_SAMPLE_CYCLES,)
+        run_text = lambda source, path, _cycles: run_netlist_copy(source, path)
+    else:
+        text = RTL.read_text(encoding="utf-8")
+        what, faults = "controller", FAULTS
+        values = regression.SAMPLE_CYCLES_VALUES
+        run_text = run_copy
 
     report = []
     status = 0
-    for sample_cycles in regression.SAMPLE_CYCLES_VALUES:
+    for sample_cycles in values:
         at = f"SAMPLE_CYCLES = {sample_cycles}"
         sample_dir = build_dir / f"sample{sample_cycles}"
-        code, results = run_copy(rtl, sample_dir / "unmodified", sample_cycles)
+        code, results = run_text(text, sample_dir / "unmodified", sample_cycles)
         if code != 0 or results is None:
-            print(f"FAIL: the unmodified controller does not pass at {at}; no control means anything")
+            print(f"FAIL: the unmodified {what} does not pass at {at}; no control means anything")
             return 1
         tests = set(outcomes(results))
-        report.append(f"passed: unmodified controller at {at}")
+        report.append(f"passed: unmodified {what} at {at}")
 
-        for fault in FAULTS:
+        for fault in faults:
             if sample_cycles not in fault.sample_cycles:
                 continue
             print(f"--- negative control: {fault.name} at {at}", flush=True)
             try:
-                broken = apply(fault, rtl)
+                broken = apply(fault, text)
             except ValueError as exc:
                 why = str(exc)
             else:
                 why = escaped(
-                    fault, *run_copy(broken, sample_dir / fault.name, sample_cycles), tests
+                    fault, *run_text(broken, sample_dir / fault.name, sample_cycles), tests
                 )
             if why is None:
                 report.append(f"caught: {fault.name} at {at} ({fault.caught_by} failed)")

@@ -1,0 +1,14 @@
+{
+  "_comment": [
+    "klt synthesize request (issue #40): rtl/sar_ctrl.v mapped onto IHP SG13G2",
+    "sg13g2_stdcell at SAMPLE_CYCLES = 4, set explicitly (the RTL default is 1).",
+    "Exploratory and pre-layout; see flow/README.md for the commands."
+  ],
+  "engine": "yosys",
+  "sources": ["../rtl/sar_ctrl.v"],
+  "hdl_toplevel": "sar_ctrl",
+  "parameters": {"SAMPLE_CYCLES": 4},
+  "pdk": {"cell_library": "sg13g2_stdcell", "corner": "typ_1p20V_25C"},
+  "constraints": {"clock_period_ns": 6.25},
+  "outputs": {"dir": "build/synth"}
+}
