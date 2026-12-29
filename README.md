@@ -34,6 +34,13 @@ Design stage: spec
 **Just opened, specification phase.** Nothing is designed yet, nothing has been
 taped out, and nothing has been measured.
 
+**SAR controller on gates (exploratory, pre-layout; no spec row or T1 item is
+claimed).** `sar_ctrl` at `SAMPLE_CYCLES = 4` synthesizes to 157 `sg13g2_stdcell`
+instances, 2614 um2 of cell area. The worst setup path is `bit_idx[2]` to
+`data[2]`, with 4.20 ns slack on a 6.25 ns clock at the slow corner (no wire
+load). Conditions, hold figures, equivalence and gate simulation are in
+[`flow/README.md`](flow/README.md).
+
 **Not being built yet:**
 - **Digital background calibration or decimation filtering.** Raw Nyquist-rate SAR core with deterministic binary/split-capacitor switching; foreground trim or redundancy is only added if `IHP-Open-PDK` capacitor mismatch Monte Carlo proves 10-bit DNL/INL requires it.
 - **Integrated reference buffer LDO.** Expects clean `VREF` / `VCM` supply pins with specified source impedance.

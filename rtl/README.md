@@ -27,6 +27,10 @@ from idle (S = `SAMPLE_CYCLES`):
 | S .. S + N - 1 | `TRIAL` | `dac` carries the trial word -- decided bits above, a 1 in the bit under trial, 0 below. `cmp` is sampled at the end of the cycle and decides that bit (1 = keep). |
 | S + N | `DONE` | `data` holds the result and `valid` is high until the consumer answers with `ready`. |
 
+`sample_cnt` and `bit_idx` reset to 0. Both are loaded before every use, and a
+zero reset lets the synthesized netlist be checked against this RTL
+([`flow/README.md`](../flow/README.md)).
+
 `sample_en` is a flip-flop output, high for exactly `SAMPLE_CYCLES` consecutive
 clocks from the edge that accepts `start`; the edge that drops it opens the MSB
 trial. So a conversion takes N + `SAMPLE_CYCLES` + 1 cycles with `ready` high,

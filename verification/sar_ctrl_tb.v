@@ -11,6 +11,9 @@
 //   S&H        captures `vin` as the sample phase closes (`sample_en`).
 //   CDAC       vn = dac * LSB, the trial word as an analog voltage.
 //   comparator rtl/models/comparator_ideal.v, zero offset.
+//
+// With GATE_NETLIST defined (verification/run.py --netlist), u_dut is the
+// synthesized netlist, which has its parameters already fixed.
 //------------------------------------------------------------------------------
 module sar_ctrl_tb #(
     parameter integer SAMPLE_CYCLES = 1     // set by verification/run.py
@@ -71,10 +74,14 @@ module sar_ctrl_tb #(
         .cmp (cmp)
     );
 
+`ifdef GATE_NETLIST
+    sar_ctrl u_dut (
+`else
     sar_ctrl #(
         .N             (N),
         .SAMPLE_CYCLES (SAMPLE_CYCLES)
     ) u_dut (
+`endif
         .clk       (clk),
         .rst_n     (rst_n),
         .start     (start),

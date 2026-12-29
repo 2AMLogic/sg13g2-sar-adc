@@ -70,8 +70,12 @@ module sar_ctrl #(
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             state      <= IDLE;
-            bit_idx    <= MSB_IDX;
-            sample_cnt <= CNT_LOAD;
+            // Both are loaded before every use, so the reset value is free.
+            // It is zero so that synthesis, on a library whose flip-flops only
+            // reset to 0, stores neither inverted and equivalence checking can
+            // pair each register with the RTL by name.
+            bit_idx    <= {IDX_W{1'b0}};
+            sample_cnt <= {CNT_W{1'b0}};
             dac        <= {N{1'b0}};
             data       <= {N{1'b0}};
             valid      <= 1'b0;

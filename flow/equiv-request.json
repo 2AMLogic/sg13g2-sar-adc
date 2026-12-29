@@ -1,0 +1,15 @@
+{
+  "engine": "yosys-sequential",
+  "induction_depth": 4,
+  "reset": {"input": "rst_n", "active_level": 0},
+  "gold": {
+    "top": "sar_ctrl",
+    "sources": ["../rtl/sar_ctrl.v"],
+    "parameters": {"SAMPLE_CYCLES": 4}
+  },
+  "gate": {
+    "top": "sar_ctrl",
+    "sources": ["sar_ctrl_synth.v"],
+    "liberty": "$PDK_ROOT/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib"
+  }
+}

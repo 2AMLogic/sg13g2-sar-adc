@@ -113,3 +113,5 @@ flow/build/
 
 # Repo Skills Codex-side machine-local install metadata (never committed)
 .agents/skills/repo/.install-local.json
+# klt scratch (synthesize/equiv run directories)
+flow/.klt/

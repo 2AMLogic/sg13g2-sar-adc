@@ -1,0 +1,137 @@
+{
+  "_comment": [
+    "klt sta request (issue #40): the one netlist flow/sar_ctrl_synth.v at three",
+    "corners, 6.25 ns clock. Pre-layout: ideal clock, no wire load. The delays,",
+    "input slew and output load are exploratory assumptions, not spec values."
+  ],
+  "verilog": "sar_ctrl_synth.v",
+  "hdl_toplevel": "sar_ctrl",
+  "pdk": {
+    "cell_library": "sg13g2_stdcell",
+    "corners": [
+      "slow_1p08V_125C",
+      "typ_1p20V_25C",
+      "fast_1p32V_m40C"
+    ]
+  },
+  "constraints": {
+    "clock_port": "clk",
+    "clock_period_ns": 6.25,
+    "input_delays": {
+      "rst_n": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      },
+      "start": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      },
+      "ready": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      },
+      "cmp": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      }
+    },
+    "output_delays": {
+      "dac[0]": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      },
+      "dac[1]": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      },
+      "dac[2]": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      },
+      "dac[3]": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      },
+      "dac[4]": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      },
+      "dac[5]": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      },
+      "dac[6]": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      },
+      "dac[7]": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      },
+      "dac[8]": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      },
+      "dac[9]": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      },
+      "data[0]": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      },
+      "data[1]": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      },
+      "data[2]": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      },
+      "data[3]": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      },
+      "data[4]": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      },
+      "data[5]": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      },
+      "data[6]": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      },
+      "data[7]": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      },
+      "data[8]": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      },
+      "data[9]": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      },
+      "valid": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      },
+      "busy": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      },
+      "sample_en": {
+        "min_ns": 0.0,
+        "max_ns": 1.0
+      }
+    },
+    "input_transition_ns": 0.2,
+    "output_load_pf": 0.02,
+    "report_path_stages": true,
+    "report_reg_to_reg": true
+  }
+}
