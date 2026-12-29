@@ -1,9 +1,9 @@
 # sim
 
-Analog testbenches, the PVT-corner harness and its results (ngspice). Apart
-from the harness smokes, whose numbers say nothing about the specification,
-there is one exploratory block-level bench (`bootsw-distortion/`); it claims no
-specification row.
+Analog testbenches, the PVT-corner harness and its results (ngspice). Nothing
+here claims a specification row: the harness smokes say nothing about the
+converter, `bootsw-distortion` is an exploratory block-level bench, and
+`cdac-linearity` is an exploratory mismatch estimate on an unratified topology.
 
 | Path | What it is |
 |---|---|
@@ -13,6 +13,7 @@ specification row.
 | `smoke-pdk/` | A one-device testbench that proves the harness-to-PDK wiring. Not a design netlist and never evidence: its manifest declares `"disposable": true`, so `run` records nothing for it. |
 | `smoke-cap-corners/` | A one-capacitor testbench that shows the MIM capacitor corners change the capacitance the simulator uses. Disposable like `smoke-pdk`: not a design netlist, never recorded. |
 | `bootsw-distortion/` | Exploratory distortion and voltage-stress bench for `design/bootsw`, run through `klt sim` (see [its README](bootsw-distortion/README.md)). |
+| `cdac-linearity/` | Exploratory DNL / INL of the capacitor DAC array from PDK unit mismatch, run through `klt sim` (see [cdac-linearity/README.md](cdac-linearity/README.md)). |
 | `tests/` | Hermetic unit tests (`unittest`, also runnable under pytest) plus the PDK- and tool-dependent smoke tests, which skip with an explicit reason when their tools are absent. |
 
 ## PDK

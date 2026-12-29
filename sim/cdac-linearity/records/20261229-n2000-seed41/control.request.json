@@ -1,0 +1,355 @@
+{
+ "netlist": "bench.spice",
+ "models": {
+  "pdk": "ihp-sg13g2",
+  "lib": "libs.tech/ngspice/models/cornerCAP.lib"
+ },
+ "corners": {
+  "process": [
+   "cap_typ"
+  ],
+  "temperature_c": [
+   27
+  ]
+ },
+ "analysis": {
+  "kind": "tran",
+  "args": "0.5n 160n"
+ },
+ "measurements": [
+  {
+   "name": "vp_b0_0",
+   "unit": "V",
+   "spice": ".meas tran vp_b0_0 FIND v(topp) AT=0.5n"
+  },
+  {
+   "name": "vp_b0_1",
+   "unit": "V",
+   "spice": ".meas tran vp_b0_1 FIND v(topp) AT=5n"
+  },
+  {
+   "name": "vn_b0_0",
+   "unit": "V",
+   "spice": ".meas tran vn_b0_0 FIND v(topn) AT=0.5n"
+  },
+  {
+   "name": "vn_b0_1",
+   "unit": "V",
+   "spice": ".meas tran vn_b0_1 FIND v(topn) AT=5n"
+  },
+  {
+   "name": "vp_b1_0",
+   "unit": "V",
+   "spice": ".meas tran vp_b1_0 FIND v(topp) AT=10.5n"
+  },
+  {
+   "name": "vp_b1_1",
+   "unit": "V",
+   "spice": ".meas tran vp_b1_1 FIND v(topp) AT=15n"
+  },
+  {
+   "name": "vn_b1_0",
+   "unit": "V",
+   "spice": ".meas tran vn_b1_0 FIND v(topn) AT=10.5n"
+  },
+  {
+   "name": "vn_b1_1",
+   "unit": "V",
+   "spice": ".meas tran vn_b1_1 FIND v(topn) AT=15n"
+  },
+  {
+   "name": "vp_b2_0",
+   "unit": "V",
+   "spice": ".meas tran vp_b2_0 FIND v(topp) AT=20.5n"
+  },
+  {
+   "name": "vp_b2_1",
+   "unit": "V",
+   "spice": ".meas tran vp_b2_1 FIND v(topp) AT=25n"
+  },
+  {
+   "name": "vn_b2_0",
+   "unit": "V",
+   "spice": ".meas tran vn_b2_0 FIND v(topn) AT=20.5n"
+  },
+  {
+   "name": "vn_b2_1",
+   "unit": "V",
+   "spice": ".meas tran vn_b2_1 FIND v(topn) AT=25n"
+  },
+  {
+   "name": "vp_b3_0",
+   "unit": "V",
+   "spice": ".meas tran vp_b3_0 FIND v(topp) AT=30.5n"
+  },
+  {
+   "name": "vp_b3_1",
+   "unit": "V",
+   "spice": ".meas tran vp_b3_1 FIND v(topp) AT=35n"
+  },
+  {
+   "name": "vn_b3_0",
+   "unit": "V",
+   "spice": ".meas tran vn_b3_0 FIND v(topn) AT=30.5n"
+  },
+  {
+   "name": "vn_b3_1",
+   "unit": "V",
+   "spice": ".meas tran vn_b3_1 FIND v(topn) AT=35n"
+  },
+  {
+   "name": "vp_b4_0",
+   "unit": "V",
+   "spice": ".meas tran vp_b4_0 FIND v(topp) AT=40.5n"
+  },
+  {
+   "name": "vp_b4_1",
+   "unit": "V",
+   "spice": ".meas tran vp_b4_1 FIND v(topp) AT=45n"
+  },
+  {
+   "name": "vn_b4_0",
+   "unit": "V",
+   "spice": ".meas tran vn_b4_0 FIND v(topn) AT=40.5n"
+  },
+  {
+   "name": "vn_b4_1",
+   "unit": "V",
+   "spice": ".meas tran vn_b4_1 FIND v(topn) AT=45n"
+  },
+  {
+   "name": "vp_b5_0",
+   "unit": "V",
+   "spice": ".meas tran vp_b5_0 FIND v(topp) AT=50.5n"
+  },
+  {
+   "name": "vp_b5_1",
+   "unit": "V",
+   "spice": ".meas tran vp_b5_1 FIND v(topp) AT=55n"
+  },
+  {
+   "name": "vn_b5_0",
+   "unit": "V",
+   "spice": ".meas tran vn_b5_0 FIND v(topn) AT=50.5n"
+  },
+  {
+   "name": "vn_b5_1",
+   "unit": "V",
+   "spice": ".meas tran vn_b5_1 FIND v(topn) AT=55n"
+  },
+  {
+   "name": "vp_b6_0",
+   "unit": "V",
+   "spice": ".meas tran vp_b6_0 FIND v(topp) AT=60.5n"
+  },
+  {
+   "name": "vp_b6_1",
+   "unit": "V",
+   "spice": ".meas tran vp_b6_1 FIND v(topp) AT=65n"
+  },
+  {
+   "name": "vn_b6_0",
+   "unit": "V",
+   "spice": ".meas tran vn_b6_0 FIND v(topn) AT=60.5n"
+  },
+  {
+   "name": "vn_b6_1",
+   "unit": "V",
+   "spice": ".meas tran vn_b6_1 FIND v(topn) AT=65n"
+  },
+  {
+   "name": "vp_b7_0",
+   "unit": "V",
+   "spice": ".meas tran vp_b7_0 FIND v(topp) AT=70.5n"
+  },
+  {
+   "name": "vp_b7_1",
+   "unit": "V",
+   "spice": ".meas tran vp_b7_1 FIND v(topp) AT=75n"
+  },
+  {
+   "name": "vn_b7_0",
+   "unit": "V",
+   "spice": ".meas tran vn_b7_0 FIND v(topn) AT=70.5n"
+  },
+  {
+   "name": "vn_b7_1",
+   "unit": "V",
+   "spice": ".meas tran vn_b7_1 FIND v(topn) AT=75n"
+  },
+  {
+   "name": "vp_b8_0",
+   "unit": "V",
+   "spice": ".meas tran vp_b8_0 FIND v(topp) AT=80.5n"
+  },
+  {
+   "name": "vp_b8_1",
+   "unit": "V",
+   "spice": ".meas tran vp_b8_1 FIND v(topp) AT=85n"
+  },
+  {
+   "name": "vn_b8_0",
+   "unit": "V",
+   "spice": ".meas tran vn_b8_0 FIND v(topn) AT=80.5n"
+  },
+  {
+   "name": "vn_b8_1",
+   "unit": "V",
+   "spice": ".meas tran vn_b8_1 FIND v(topn) AT=85n"
+  },
+  {
+   "name": "vp_t_0",
+   "unit": "V",
+   "spice": ".meas tran vp_t_0 FIND v(topp) AT=90.5n"
+  },
+  {
+   "name": "vp_t_1",
+   "unit": "V",
+   "spice": ".meas tran vp_t_1 FIND v(topp) AT=95n"
+  },
+  {
+   "name": "vn_t_0",
+   "unit": "V",
+   "spice": ".meas tran vn_t_0 FIND v(topn) AT=90.5n"
+  },
+  {
+   "name": "vn_t_1",
+   "unit": "V",
+   "spice": ".meas tran vn_t_1 FIND v(topn) AT=95n"
+  },
+  {
+   "name": "vp_all_0",
+   "unit": "V",
+   "spice": ".meas tran vp_all_0 FIND v(topp) AT=100.5n"
+  },
+  {
+   "name": "vp_all_1",
+   "unit": "V",
+   "spice": ".meas tran vp_all_1 FIND v(topp) AT=105n"
+  },
+  {
+   "name": "vn_all_0",
+   "unit": "V",
+   "spice": ".meas tran vn_all_0 FIND v(topn) AT=100.5n"
+  },
+  {
+   "name": "vn_all_1",
+   "unit": "V",
+   "spice": ".meas tran vn_all_1 FIND v(topn) AT=105n"
+  },
+  {
+   "name": "vp_c0_0",
+   "unit": "V",
+   "spice": ".meas tran vp_c0_0 FIND v(topp) AT=110.5n"
+  },
+  {
+   "name": "vp_c0_1",
+   "unit": "V",
+   "spice": ".meas tran vp_c0_1 FIND v(topp) AT=115n"
+  },
+  {
+   "name": "vn_c0_0",
+   "unit": "V",
+   "spice": ".meas tran vn_c0_0 FIND v(topn) AT=110.5n"
+  },
+  {
+   "name": "vn_c0_1",
+   "unit": "V",
+   "spice": ".meas tran vn_c0_1 FIND v(topn) AT=115n"
+  },
+  {
+   "name": "vp_c1_0",
+   "unit": "V",
+   "spice": ".meas tran vp_c1_0 FIND v(topp) AT=120.5n"
+  },
+  {
+   "name": "vp_c1_1",
+   "unit": "V",
+   "spice": ".meas tran vp_c1_1 FIND v(topp) AT=125n"
+  },
+  {
+   "name": "vn_c1_0",
+   "unit": "V",
+   "spice": ".meas tran vn_c1_0 FIND v(topn) AT=120.5n"
+  },
+  {
+   "name": "vn_c1_1",
+   "unit": "V",
+   "spice": ".meas tran vn_c1_1 FIND v(topn) AT=125n"
+  },
+  {
+   "name": "vp_c2_0",
+   "unit": "V",
+   "spice": ".meas tran vp_c2_0 FIND v(topp) AT=130.5n"
+  },
+  {
+   "name": "vp_c2_1",
+   "unit": "V",
+   "spice": ".meas tran vp_c2_1 FIND v(topp) AT=135n"
+  },
+  {
+   "name": "vn_c2_0",
+   "unit": "V",
+   "spice": ".meas tran vn_c2_0 FIND v(topn) AT=130.5n"
+  },
+  {
+   "name": "vn_c2_1",
+   "unit": "V",
+   "spice": ".meas tran vn_c2_1 FIND v(topn) AT=135n"
+  },
+  {
+   "name": "vp_c3_0",
+   "unit": "V",
+   "spice": ".meas tran vp_c3_0 FIND v(topp) AT=140.5n"
+  },
+  {
+   "name": "vp_c3_1",
+   "unit": "V",
+   "spice": ".meas tran vp_c3_1 FIND v(topp) AT=145n"
+  },
+  {
+   "name": "vn_c3_0",
+   "unit": "V",
+   "spice": ".meas tran vn_c3_0 FIND v(topn) AT=140.5n"
+  },
+  {
+   "name": "vn_c3_1",
+   "unit": "V",
+   "spice": ".meas tran vn_c3_1 FIND v(topn) AT=145n"
+  },
+  {
+   "name": "vp_c4_0",
+   "unit": "V",
+   "spice": ".meas tran vp_c4_0 FIND v(topp) AT=150.5n"
+  },
+  {
+   "name": "vp_c4_1",
+   "unit": "V",
+   "spice": ".meas tran vp_c4_1 FIND v(topp) AT=155n"
+  },
+  {
+   "name": "vn_c4_0",
+   "unit": "V",
+   "spice": ".meas tran vn_c4_0 FIND v(topn) AT=150.5n"
+  },
+  {
+   "name": "vn_c4_1",
+   "unit": "V",
+   "spice": ".meas tran vn_c4_1 FIND v(topn) AT=155n"
+  }
+ ],
+ "options": {
+  "timeout_s": 120,
+  "ngspice_init": [
+   "set measureprec=14"
+  ]
+ },
+ "monte_carlo": {
+  "n": 2000,
+  "seed": 41,
+  "vary": "mismatch"
+ },
+ "batch": {
+  "job_timeout_s": 3600
+ }
+}
