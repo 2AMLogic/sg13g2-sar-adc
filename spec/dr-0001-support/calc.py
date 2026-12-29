@@ -42,6 +42,8 @@ UNITS_PER_SIDE = 1 << (N_BITS - 1)
 F_S = 10e6
 F_S_STRETCH = 25e6
 CLOCK_MULTIPLE = 16
+SAMPLE_CYCLES = 4
+HALF_LSB_TIME_CONSTANTS = math.log(2 * CODES)  # settling from a full-scale step
 P_TARGET = 1.2e-3
 P_STRETCH = 0.6e-3
 FOM_TARGET_FJ = 250.0
@@ -85,6 +87,12 @@ def cap_ff(side_um_value: float) -> float:
         CAP_AREA_DENSITY_FF_PER_UM2 * side_um_value**2
         + 4 * CAP_PERIMETER_FF_PER_UM * side_um_value
     )
+
+
+def max_acquisition_load_f(sample_rate_hz: float, path_ohm: float) -> float:
+    """Maximum total track capacitance per side for half-LSB RC settling."""
+    track_s = SAMPLE_CYCLES / (CLOCK_MULTIPLE * sample_rate_hz)
+    return track_s / (HALF_LSB_TIME_CONSTANTS * path_ohm)
 
 
 def h(title: str) -> None:
@@ -429,10 +437,6 @@ def main() -> None:
             f"{scheme:13s} {e:8.2f} C_u*VREF^2 = {e * e_cu * 1e15:.3f} fJ/conversion -> {e * e_cu * F_S * 1e6:.2f} uW at {F_S / 1e6:.0f} MS/s "
             f"({e * e_cu * F_S_STRETCH * 1e6:.2f} uW at {F_S_STRETCH / 1e6:.0f} MS/s)"
         )
-    e_mcs = switching_energy_cu_vref2("mcs") * e_cu
-    print(
-        f"CDAC share of the {P_TARGET * 1e3:.1f} mW target at {F_S / 1e6:.0f} MS/s: {e_mcs * F_S / P_TARGET * 100:.2f} %"
-    )
 
     h("Walden FoM_W = P / (2^ENOB * f_s)")
     for label, p, enob, fs in (
@@ -457,14 +461,13 @@ def main() -> None:
         "Timing budget (synchronous, M = 16 clocks per conversion: 4 sample + 10 bit trials + 2 output/reset)"
     )
     c_block_max = (1 << (N_BITS - 2)) * cu * 1e-15
-    settle_tau = math.log(2 ** (N_BITS + 1))
-    r_in = 100.0
-    r_on = 300.0
+    path_ohm = 100.0 + 300.0  # maximum external source + assumed switch R_on
     for label, fs in (("target", F_S), ("stretch", F_S_STRETCH)):
         t_bit = 1 / (CLOCK_MULTIPLE * fs)
-        t_acq = 4 * t_bit
-        tau_max = 0.5 * t_bit / settle_tau
-        tau_acq = (r_in + r_on) * c_side
+        t_acq = SAMPLE_CYCLES * t_bit
+        tau_max = 0.5 * t_bit / HALF_LSB_TIME_CONSTANTS
+        tau_acq = path_ohm * c_side
+        max_load = max_acquisition_load_f(fs, path_ohm)
         print(
             f"{label:8s} f_clk {CLOCK_MULTIPLE * fs / 1e6:.0f} MHz, T_bit {t_bit * 1e9:.3f} ns, acquisition {t_acq * 1e9:.1f} ns"
         )
@@ -473,8 +476,16 @@ def main() -> None:
             f"for the {c_block_max * 1e12:.2f} pF MSB block"
         )
         print(
-            f"         acquisition: (R_source + R_on) C_in = {(r_in + r_on) * c_side * 1e9:.2f} ns -> {settle_tau * tau_acq * 1e9:.1f} ns to 0.5 LSB "
-            f"(needs <= {t_acq * 1e9:.1f} ns); with M = 12 the acquisition slot is {1e9 / (12 * fs):.2f} ns"
+            f"         acquisition: (R_source + R_on) C_in = {tau_acq * 1e9:.2f} ns -> {HALF_LSB_TIME_CONSTANTS * tau_acq * 1e9:.1f} ns to 0.5 LSB "
+            f"(needs <= {t_acq * 1e9:.1f} ns); one period at 12 x f_s is {1e9 / (12 * fs):.2f} ns"
+        )
+        print(
+            f"         acquisition limit: RC <= {path_ohm * max_load * 1e9:.3f} ns; "
+            f"at {path_ohm:.0f} Ohm, C_in <= {max_load * 1e12:.3f} pF per side "
+            f"(C_u <= {max_load / UNITS_PER_SIDE * 1e15:.2f} fF with zero parasitics)"
+        )
+        print(
+            f"         nominal array alone: R_source + R_on <= {path_ohm * max_load / c_side:.1f} Ohm"
         )
         print(
             f"         logic allowance = T_bit - settle - comparator: {t_bit * 1e9 - 0.5 * t_bit * 1e9 - COMP_DECISION_BOUND_NS:.3f} ns "
@@ -483,12 +494,12 @@ def main() -> None:
         )
 
     h(
-        f"Clock aperture jitter (equal-share bound at f_in = f_s/2, {STIMULUS_DBFS:.0f} dBFS, VREF = {VDD_LO} V)"
+        f"External clock sampling-edge time error (equal-share bound at f_in = f_s/2, {STIMULUS_DBFS:.0f} dBFS, VREF = {VDD_LO} V)"
     )
     for label, fs in (("target", F_S), ("stretch", F_S_STRETCH)):
         t_j = nb[label]["share_lsb"] / jitter_noise_lsb(1.0, fs)
         print(
-            f"{label:8s} equal share allows sigma_jitter <= {t_j * 1e12:.2f} ps rms; committed {JITTER_S[label] * 1e12:.0f} ps"
+            f"{label:8s} equal share allows sigma_jitter <= {t_j * 1e12:.2f} ps rms; design target {JITTER_S[label] * 1e12:.0f} ps"
         )
 
     h("Area estimate (planning only; not a spec value)")

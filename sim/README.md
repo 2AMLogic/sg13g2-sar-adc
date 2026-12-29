@@ -130,9 +130,10 @@ A corner is one `LIB` section per device family, in the order MOS, MIM cap,
 resistor: `tt` is `mos_tt` / `cap_typ` / `res_typ`; `ff` and `ss` skew every
 family; `fs` and `sf` skew only the MOS; `cap_ff` / `cap_ss` and `res_ff` /
 `res_ss` skew one passive family. Corner sets: `tt`, `mos` (the default),
-`cap`, `res`. `ff_captyp` / `ss_captyp` skew MOS and resistors but hold the MIM
-caps typical; the `spec_pvt` set and its mismatch counterpart `spec_mc` are the
-corner populations `spec/target-spec.md` grades. `smoke-cap-corners` is where `cap_ff` / `cap_ss` are shown to
+`cap`, `res`. For the five MOS corners in `spec_pvt`, including `ff_captyp`
+and `ss_captyp`, the harness holds both passives at `cap_typ` and `res_typ`.
+The `spec_mc` population uses the same five bundles with each family's
+`_mismatch` section. `smoke-cap-corners` checks that `cap_ff` and `cap_ss`
 move a `cap_cmim`.
 
 Every corner has a `_mismatch` twin that enables the PDK's per-instance

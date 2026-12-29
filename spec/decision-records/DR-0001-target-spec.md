@@ -2,12 +2,10 @@
 
 - **Status**: RATIFIED in part — the rows marked `ratified` in the target
   table. Rows marked `design target` are proposed, not ratified.
-- **Date**: 2026-12-15; revised 2026-12-24, before merge, after the EE and
-  market reviews of the first draft, and again after the EE review of that
-  revision (comparator noise and decision time moved to design target), and after the EE
-  review of that head (reference drive, input range and switches, and digital
-  timing moved to design target; `VREFN` bound to 0 V; jitter redefined as
-  sampling-edge time error; statistical decks aligned; no value loosened)
+- **Date**: 2026-12-15, revised before merge on 2026-12-24 and 2026-12-29
+  after EE and market review. The revisions distinguish design targets from
+  architecture decisions, ground `VREFN`, define sampling-edge time error,
+  align the statistical decks, and bind CDAC sizing to the acquisition window.
 - **Decided by**: Builder agent, issue #1; ratified through the route in
   `CLAUDE.md` — an EE review and a market review by two reviewers who are
   distinct from each other and from the author, recorded against this head,
@@ -65,13 +63,14 @@ part.** This record fixes the four choices that produced it.
 
 - **Ratified** (scope and derived rows, with the test conditions, external
   models and corner matrix): supply, resolution and input topology, reference
-  levels, clock, CDAC and unit capacitor, comparator topology, digital
-  controller and PDN, PVT corner set. Stretch entries are not ratified. Each follows from a scope choice, the PDK, or reproducible
-  arithmetic.
+  levels, synchronous clock schedule, CDAC and unit capacitor, comparator
+  topology, digital controller and PDN, PVT corner set. Stretch entries are
+  not ratified. Each target in this group follows from a scope choice, the
+  PDK, or reproducible arithmetic.
 - **Design targets** (not ratified): sampling rate, `ENOB`, `SFDR`,
   `DNL`/`INL`, active power, `FoM_W`, area, `AREA-EFF`, comparator noise and
-  decision time, reference drive, input range and sampling switches, digital
-  timing. No `sim/` record backs
+  decision time, external clock sampling-edge time error, reference drive,
+  input range and sampling switches, digital timing. No `sim/` record backs
   them: published parts show what others built, not what this design does,
   and `calc.py` covers capacitor mismatch only. Design works toward these
   values and may not loosen them; a later record ratifies each once a `sim/`
@@ -83,10 +82,12 @@ part.** This record fixes the four choices that produced it.
   await device-stress and settling evidence; digital timing awaits
   three-corner STA.
 
-The derived bounds (clock jitter, comparator noise) are computed from the
-`ENOB` and `SFDR` design targets. The jitter bound is ratified and binds as
-written (as sampling-edge time error); the comparator noise bound is itself a design target. If `ENOB` or
-`SFDR` changes, the record that changes it re-derives both.
+The digital schedule fixes the 16 × clock. The 20 ps rms sampling-edge
+time-error allocation comes from the same noise budget as comparator noise.
+Both depend on the proposed `ENOB` and `SFDR`. Retain 20 ps in the integration
+budget (5 ps at stretch) until a `sim/` record quantifies the headroom at
+the limiting dynamic corner. A record changing sampling rate, `ENOB`,
+`SFDR` or comparator noise must re-derive both noise allocations.
 
 ### 1. The rows against the public record
 
@@ -142,12 +143,17 @@ What the comparison shows, row by row:
 
 ### 2. Topology selection
 
-- **CDAC switching: VCM-based merged-capacitor switching (MCS), both sides
-  every trial.** The closed-form switching energies in units of
+- **CDAC switching: VCM-based merged-capacitor switching (MCS).** The
+  initial comparison is at midscale. Each of the next nine trials steers
+  one matched group on each side, in opposite directions, according to the
+  preceding comparator decision. The 256-through-1 binary groups contain
+  511 units and the dummy supplies the 512th, as assumed by the mismatch
+  model. The target spec defines the decode of the controller's trial word.
+  The closed-form switching energies in units of
   `C_u·VREF²` are 1363.3 (conventional), 255.5 (monotonic) and 170.2 (MCS)
   [1], [6], [7]; at the ratified `C_u` and `VREF` that is 274, 51 and 34 µW
-  at 10 MS/s. Energy alone would not decide it — conventional still fits the
-  power row — but MCS also halves the array (512 units per side instead of
+  of ideal reference switching power at 10 MS/s. MCS also halves the array
+  (512 units per side instead of
   1024) and, in differential mode, leaves the comparator's input common
   mode at `VCM` for the whole conversion, where monotonic switching lets it
   fall from `VCM` toward the negative rail as the conversion proceeds [1].
@@ -166,9 +172,11 @@ What the comparison shows, row by row:
   of 0.50 and 0.55 of 0.70 LSB derated), so mismatch alone does not require
   3.0 µm. The 3.0 µm floor is kept as margin: at 2.0 µm the `DNL` share has
   0.01 LSB to spare on a derating that nothing has confirmed, and the floor
-  may be lowered only by a record with extracted-layout evidence. The cost is
-  input capacitance, settling and area. An earlier draft of this record
-  omitted the two-side average and overstated these figures by `√2`.
+  may be lowered only by a record with extracted-layout evidence. A larger
+  plate improves matching but increases input load, settling time and area.
+  Before adopting one, repeat the acquisition calculation below with the
+  proposed load and switch resistance over input and PVT. An earlier draft
+  omitted the two-side average and overstated the mismatch figures by `√2`.
 - **Sampling: bottom-plate (ratified), through bootstrapped input switches
   (design target).**
   Bottom-plate because the gf180 sibling measured a −4.5 LSB `INL` bow
@@ -187,11 +195,13 @@ What the comparison shows, row by row:
   put the comparator → logic → CDAC loop inside every analog Monte Carlo
   run.
   The gf180 sibling reached the same conclusion for the same reasons (its
-  DR-0008). 16 × rather than 12 × because acquisition needs it: with
-  `C_in = 7.16 pF` per side and 400 Ω of source plus switch resistance the
-  input settles to 0.5 LSB in 21.8 ns, which fits the 25 ns four-clock slot
-  and not the 8.33 ns one cycle of a 120 MHz 12 × clock leaves. The controller
-  implements the schedule with `SAMPLE_CYCLES = 4`. At 400 MHz neither
+  DR-0008). The controller implements the schedule with `SAMPLE_CYCLES = 4`.
+  At 10 MS/s those four clocks give 25 ns for a full-scale step to settle
+  to 0.5 LSB. With 7.16 pF per side and 400 Ω of source plus switch
+  resistance, the first-order estimate is 21.8 ns. The RC ceiling is
+  `25 ns / ln(2048)`. At 400 Ω that permits about 8.197 pF total per side,
+  or 16.01 fF per unit with zero parasitics. Corner capacitance and track
+  parasitics spend the same allowance. At 400 MHz neither
   acquisition (10 ns) nor the logic slack (−0.45 ns) closes, so 25 MS/s stays
   proposed.
 - **Comparator: a StrongARM-class dynamic latch designed in this block.**
@@ -281,8 +291,8 @@ StrongARM topology is ratified.
   The eight original rows keep their values; the added rows state the
   conditions those values already implied.
 - **Conventional or monotonic switching.** Not chosen (above). Conventional
-  stays the fallback if the `VCM` pin proves costly to drive: it fits the
-  power row (274 µW) at 8 × the switching energy and 2 × the array, and
+  stays the fallback if the `VCM` pin proves costly to drive. Its ideal
+  reference load is 274 µW at 8 × the switching energy and 2 × the array, and
   monotonic would force a comparator to be re-evidenced at a falling
   common mode.
 - **A smaller unit capacitor (2.0–2.5 µm).** Not chosen. It fits the
@@ -326,10 +336,10 @@ ratified`.
   layout exists.
 - The stretch rows are not all reachable at once: `|DNL| < 0.5 LSB` closes
   on the PDK constant only (with the 0.25 LSB systematic share), and `≤ 0.045 mm²` conflicts with the plate size
-  the `DNL` target wants. 25 MS/s halves every time budget: the MSB block
-  then wants `R_eff ≤ 46 Ω`, acquisition wants a source impedance near
-  50 Ω, and the sibling's worst-corner comparator decision (1.66 ns) does
-  not fit a 2.5 ns trial.
+  the `DNL` target wants. At 25 MS/s the track slot shrinks to 10 ns,
+  requiring about 183 Ω or less for the entire path at the nominal array
+  load. The MSB block then needs `R_eff ≤ 46 Ω`. Half of the 2.5 ns trial
+  goes to settling, leaving 1.25 ns for the comparator and logic together.
 - The `VCM`-based scheme makes three reference pins, each with its own
   source-impedance bound (proposed), an integration requirement of the block.
 - The bootstrapped input switch's device stress is unresolved and the PDK

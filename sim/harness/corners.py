@@ -135,12 +135,9 @@ _BASE_CORNERS: dict[str, Corner] = {
     "cap_ss": _skew("cap_ss", {_CAP: "cap_wcs"}, "MIM caps high (worst case), rest typical"),
     "res_ff": _skew("res_ff", {_RES: "res_bcs"}, "resistors low (best case), rest typical"),
     "res_ss": _skew("res_ss", {_RES: "res_wcs"}, "resistors high (worst case), rest typical"),
-    # spec/target-spec.md holds the MIM caps at cap_typ across its MOS corners;
-    # "ff" / "ss" above skew the capacitors too.
-    "ff_captyp": Corner("ff_captyp", _bundle("mos_ff", "cap_typ", "res_bcs"),
-                        "fast MOS and low sheet, MIM caps typical"),
-    "ss_captyp": Corner("ss_captyp", _bundle("mos_ss", "cap_typ", "res_wcs"),
-                        "slow MOS and high sheet, MIM caps typical"),
+    # The spec sweeps only MOS process. Global ff/ss above also skew the passives.
+    "ff_captyp": _skew("ff_captyp", {_MOS: "mos_ff"}, "fast MOS, passives typical"),
+    "ss_captyp": _skew("ss_captyp", {_MOS: "mos_ss"}, "slow MOS, passives typical"),
 }
 
 #: Every mismatch-off corner, plus its ``_mismatch`` twin (same process
@@ -152,6 +149,8 @@ for _name, _corner in _BASE_CORNERS.items():
         sections=tuple(section + MISMATCH_SUFFIX for section in _corner.sections),
         description=_corner.description + ", mismatch ON",
     )
+
+_SPEC_MOS_CORNERS = ("tt", "ff_captyp", "ss_captyp", "fs", "sf")
 
 CORNER_SETS: dict[str, tuple[str, ...]] = {
     # Minimum bar for a quick smoke run. Not a valid evidence matrix on its own.
@@ -166,14 +165,8 @@ CORNER_SETS: dict[str, tuple[str, ...]] = {
     "cap_mismatch": ("cap_ff_mismatch", "cap_ss_mismatch"),
     "res_mismatch": ("res_ff_mismatch", "res_ss_mismatch"),
     # spec/target-spec.md corner matrix: 45-point grid and statistical rows.
-    "spec_pvt": ("tt", "ff_captyp", "ss_captyp", "fs", "sf"),
-    "spec_mc": (
-        "tt_mismatch",
-        "ff_captyp_mismatch",
-        "ss_captyp_mismatch",
-        "fs_mismatch",
-        "sf_mismatch",
-    ),
+    "spec_pvt": _SPEC_MOS_CORNERS,
+    "spec_mc": tuple(name + MISMATCH_SUFFIX for name in _SPEC_MOS_CORNERS),
 }
 DEFAULT_CORNER_SET = "mos"
 
