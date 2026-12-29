@@ -11,6 +11,18 @@ _None yet._
 
 ## Entries
 
+### 2026-12-28
+
+- **PR #37**: sar_ctrl: make the sample-phase length a parameter (default 1 clock)
+- **Issue #36** (closed): sar_ctrl: make the sample-phase length a parameter (default 1 clock)
+
+### 2026-12-25
+
+- **PR #33**: sim: add a seeded Monte Carlo runner that records seeds and draw count
+- **PR #31**: ci: run the SAR controller regression and its negative controls
+- **Issue #28** (closed): Add a seeded Monte Carlo runner to sim/harness that records seeds and draw count
+- **Issue #29** (closed): Run the SAR controller cocotb regression in CI and commit its broken-controller negative controls
+
 ### 2026-12-21
 
 - **PR #23**: test: add a MIM capacitance smoke for the capacitor corners

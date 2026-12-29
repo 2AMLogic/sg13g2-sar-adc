@@ -12,10 +12,13 @@ runner prints ``SKIP: <reason>`` and exits 0, so a PDK-free unit-test job can
 call it and stay green. The reason is an explicit string
 (:data:`SKIP_ICARUS` / :data:`SKIP_COCOTB`), never a bare "ok".
 
+The regression runs once per value in :data:`SAMPLE_CYCLES_VALUES` (the
+controller's sample-window parameter), and passes only if every run passes.
+
 The testbench is cocotb (``verification/sar_ctrl_cocotb.py``) against the
 ``sar_ctrl_tb`` toplevel in ``verification/sar_ctrl_tb.v``, compiled with
-``iverilog -g2012``. Build products go to ``verification/sim_build/``
-(git-ignored). Standard library only apart from cocotb itself.
+``iverilog -g2012``. Build products go to
+``verification/sim_build/sample<SAMPLE_CYCLES>/`` (git-ignored). Standard library only apart from cocotb itself.
 """
 
 from __future__ import annotations
@@ -43,6 +46,9 @@ TEST_MODULE = "sar_ctrl_cocotb"
 BUILD_ARGS = ("-g2012", "-Wall")
 DEFAULT_BUILD_DIR = HERE / "sim_build"
 RESULTS_XML = "results.xml"
+#: The ``SAMPLE_CYCLES`` values the regression runs at: the controller's
+#: default and the longer window its integrator uses.
+SAMPLE_CYCLES_VALUES = (1, 4)
 
 SKIP_ICARUS = "iverilog not found on PATH; the cocotb + Icarus regression was skipped"
 SKIP_COCOTB = "cocotb is not importable (pip install cocotb); the cocotb + Icarus regression was skipped"
@@ -113,7 +119,34 @@ def _results_written(test_dir: Path) -> Path | None:
 
 
 def run(build_dir: Path = DEFAULT_BUILD_DIR, verbose: bool = False, get_runner=None) -> int:
-    """Build and run the regression; returns the exit status (1 on any failure).
+    """Build and run the regression at every ``SAMPLE_CYCLES`` value; returns
+    the exit status (1 on any failure)."""
+    status = 0
+    for sample_cycles in SAMPLE_CYCLES_VALUES:
+        print(f"--- SAMPLE_CYCLES = {sample_cycles}", flush=True)
+        code, _ = run_results(
+            Path(build_dir) / f"sample{sample_cycles}",
+            verbose=verbose,
+            get_runner=get_runner,
+            sample_cycles=sample_cycles,
+        )
+        status = max(status, code)
+    return status
+
+
+def run_results(
+    build_dir: Path = DEFAULT_BUILD_DIR,
+    verbose: bool = False,
+    get_runner=None,
+    sources=SOURCES,
+    sample_cycles: int = SAMPLE_CYCLES_VALUES[0],
+) -> tuple[int, Path | None]:
+    """Build and run at one ``SAMPLE_CYCLES``; returns ``(exit status, results file)``.
+
+    The results file is ``None`` when the build or the simulator failed, so a
+    caller can tell a failing test apart from a run that never got that far.
+    ``sources`` is what gets compiled (the negative controls swap in a broken
+    controller).
 
     ``get_runner`` defaults to :func:`load_runner`; the hermetic unit tests
     inject a stand-in so this function's calls are checked without a simulator.
@@ -137,10 +170,11 @@ def run(build_dir: Path = DEFAULT_BUILD_DIR, verbose: bool = False, get_runner=N
     exit_failed = False
     try:
         runner.build(
-            sources=list(SOURCES),
+            sources=list(sources),
             hdl_toplevel=TOPLEVEL,
             build_dir=build_dir,
             build_args=list(BUILD_ARGS),
+            parameters={"SAMPLE_CYCLES": sample_cycles},
             always=True,
             verbose=verbose,
         )
@@ -152,6 +186,9 @@ def run(build_dir: Path = DEFAULT_BUILD_DIR, verbose: bool = False, get_runner=N
             hdl_toplevel=TOPLEVEL,
             build_dir=build_dir,
             test_dir=test_dir,
+            # Use a simulator argument so cocotb's environment merge cannot
+            # overwrite the requested width with an inherited value.
+            plusargs=[f"+SAR_SAMPLE_CYCLES={sample_cycles}"],
             verbose=verbose,
         )
     except SystemExit as exc:
@@ -162,14 +199,14 @@ def run(build_dir: Path = DEFAULT_BUILD_DIR, verbose: bool = False, get_runner=N
         exit_failed = exc.code not in (None, 0)
     except Exception as exc:  # a build or simulator failure is a failed run
         print(f"FAIL: cocotb + Icarus regression did not complete: {type(exc).__name__}: {exc}")
-        return 1
+        return 1, None
     finally:
         sys.path[:] = saved_path
     code, summary = verdict(Path(written))
     if exit_failed and code == 0:
         code, summary = 1, f"the simulator exited unsuccessfully although the results read: {summary}"
     print(("ok: " if code == 0 else "FAIL: ") + summary + f" ({Path(written)})")
-    return code
+    return code, None if exit_failed else Path(written)
 
 
 def main(argv: list[str] | None = None) -> int:

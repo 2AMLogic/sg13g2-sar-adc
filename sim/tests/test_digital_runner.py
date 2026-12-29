@@ -244,19 +244,24 @@ class TestRun(unittest.TestCase):
         code, fake, text = self._run()
         self.assertEqual(code, 0)
         self.assertIn("ok: 6 test(s)", text)
+        # The fake keeps the last call: the last SAMPLE_CYCLES value.
+        last = run.SAMPLE_CYCLES_VALUES[-1]
+        build_dir = self.tmp / "build" / f"sample{last}"
         build = fake.calls["build"]
         self.assertEqual(build["sources"], list(run.SOURCES))
         self.assertEqual(build["hdl_toplevel"], run.TOPLEVEL)
         self.assertEqual(build["build_args"], ["-g2012", "-Wall"])
         self.assertTrue(build["always"])
-        self.assertEqual(Path(build["build_dir"]), self.tmp / "build")
+        self.assertEqual(Path(build["build_dir"]), build_dir)
+        self.assertEqual(build["parameters"], {"SAMPLE_CYCLES": last})
         test = fake.calls["test"]
         self.assertEqual(test["test_module"], run.TEST_MODULE)
         self.assertEqual(test["hdl_toplevel"], run.TOPLEVEL)
         # cocotb names the results file itself under pytest, so none is given.
         self.assertNotIn("results_xml", test)
-        self.assertEqual(Path(test["build_dir"]), self.tmp / "build")
-        self.assertEqual(Path(test["test_dir"]).parent, self.tmp / "build")
+        self.assertEqual(Path(test["build_dir"]), build_dir)
+        self.assertEqual(Path(test["test_dir"]).parent, build_dir)
+        self.assertEqual(test["plusargs"], [f"+SAR_SAMPLE_CYCLES={last}"])
         self.assertTrue(Path(test["test_dir"]).is_dir())
 
     def test_failing_results_exit_one(self):
@@ -264,6 +269,22 @@ class TestRun(unittest.TestCase):
         code, _, text = self._run(cases)
         self.assertEqual(code, 1)
         self.assertIn("FAIL: 6 test(s): 1 failed", text)
+
+    def test_both_sample_cycles_values_are_run_and_one_failure_fails(self):
+        self.assertEqual(run.SAMPLE_CYCLES_VALUES, (1, 4))
+        for bad in run.SAMPLE_CYCLES_VALUES:
+            with self.subTest(failing=bad):
+                seen = []
+
+                def get_runner(simulator, bad=bad, seen=seen):
+                    value = run.SAMPLE_CYCLES_VALUES[len(seen)]
+                    seen.append(value)
+                    return FakeRunner(junit([CASES["fail" if value == bad else "pass"]]))
+
+                with contextlib.redirect_stdout(io.StringIO()):
+                    code = run.run(self.tmp / "build", get_runner=get_runner)
+                self.assertEqual(code, 1)
+                self.assertEqual(seen, list(run.SAMPLE_CYCLES_VALUES))
 
     def test_a_build_exception_is_a_failed_run(self):
         code, fake, text = self._run(fail_build=True)
@@ -279,7 +300,7 @@ class TestRun(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("ok: 6 test(s)", text)
         self.assertIn(str(self.tmp / "build"), text)
-        self.assertEqual(fake.search_path, [str(run.HERE), str(run.HERE)])
+        self.assertEqual(fake.search_path, [str(run.HERE)] * 2 * len(run.SAMPLE_CYCLES_VALUES))
         self.assertEqual(sys.path, before)
 
     def test_a_runner_system_exit_is_a_verdict_not_a_dead_process(self):

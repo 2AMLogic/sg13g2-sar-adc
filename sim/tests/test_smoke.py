@@ -55,7 +55,7 @@ for entry in (str(SIM_DIR), str(TESTS_DIR)):
         sys.path.insert(0, entry)
 
 import environment  # noqa: E402
-from harness import cli, report, runner, testbench, toolchain  # noqa: E402
+from harness import cli, montecarlo, report, runner, testbench, toolchain  # noqa: E402
 from harness.corners import build_grid, resolve_corners, sabotage, supply_points  # noqa: E402
 from harness.pdk import PdkNotFound  # noqa: E402
 
@@ -196,6 +196,23 @@ class TestAnalogSmoke(InstalledPdkCase):
         for corner, result in results.items():
             with self.subTest(corner=corner):
                 self.assertEqual(self._checks(result), [])
+
+    def test_monte_carlo_population_and_its_negative_control(self):
+        def population(corner, control):
+            self.workdirs += 1
+            point = self._point(corner)
+            seeds = montecarlo.seed_list(1, 2)
+            results = montecarlo.run_draws(
+                self.tb, self.pdk, point, seeds, self.tmp / f"mc-{self.workdirs}")
+            return montecarlo.summarize_draws(self.tb, point, seeds, results, control)
+
+        first, again = (population("tt_mismatch", False) for _ in range(2))
+        self.assertEqual(first["status"], "complete", first["failures"])
+        values = [d["measurements"]["vout"] for d in first["draws"]]
+        self.assertEqual(values, [d["measurements"]["vout"] for d in again["draws"]])
+        self.assertNotEqual(values[0], values[1])
+        control = population("tt", True)
+        self.assertEqual(control["status"], "complete", control["control_problems"])
 
     def test_mismatch_draws_repeat_for_the_same_seed(self):
         for corner in ("tt", "tt_mismatch"):
