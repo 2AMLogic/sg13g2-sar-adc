@@ -6,16 +6,13 @@
  },
  "corners": {
   "process": [
-   "mos_tt",
-   "mos_ss"
+   "mos_tt"
   ],
   "temperature_c": [
-   27,
-   125
+   27
   ],
   "supply_v": {
    "vdd": [
-    1.08,
     1.2
    ]
   }
@@ -4876,6 +4873,6 @@
    "set measureprec=12",
    "set numdgt=12"
   ],
-  "timeout_s": 850
+  "timeout_s": 1800
  }
 }

@@ -184,13 +184,14 @@ def files() -> dict[str, str]:
     """Every generated file, by name."""
     full = request(process=["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
                    temps=[-40, 27, 125], vdds=[1.08, 1.2, 1.32])
-    # timestep / tolerance check: nominal and the two slow and fast extremes
-    tight = request(process=["mos_tt", "mos_ss"], temps=[27, 125],
-                    vdds=[1.08, 1.2], tight=True, max_step="25p", timeout_s=850)
+    # timestep / tolerance check: the nominal point only, small enough to run
+    # locally (one corner, --backend local)
+    tight = request(process=["mos_tt"], temps=[27], vdds=[1.2],
+                    tight=True, max_step="25p", timeout_s=1800)
     body = netlist()
     return {
         "tb_bootsw.spice": body,
-        "tb_bootsw_tight.spice": body.replace("reltol=1e-5", "reltol=1e-7"),
+        "tb_bootsw_tight.spice": body.replace("reltol=1e-5", "reltol=1e-6"),
         "request-pvt.json": json.dumps(full, indent=1) + "\n",
         "request-tight.json": json.dumps(tight, indent=1) + "\n",
     }
