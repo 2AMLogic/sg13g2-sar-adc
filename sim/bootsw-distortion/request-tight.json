@@ -1,0 +1,4878 @@
+{
+ "netlist": "tb_bootsw_tight.spice",
+ "models": {
+  "pdk": "ihp-sg13g2",
+  "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+ },
+ "corners": {
+  "process": [
+   "mos_tt"
+  ],
+  "temperature_c": [
+   27
+  ],
+  "supply_v": {
+   "vdd": [
+    1.2
+   ]
+  }
+ },
+ "analysis": {
+  "kind": "tran",
+  "args": "25p 6800n 0 25p"
+ },
+ "measurements": [
+  {
+   "name": "s_boot_lo_p_00",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_00 FIND v(out_boot_lo_p) AT=425n"
+  },
+  {
+   "name": "s_boot_lo_p_01",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_01 FIND v(out_boot_lo_p) AT=525n"
+  },
+  {
+   "name": "s_boot_lo_p_02",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_02 FIND v(out_boot_lo_p) AT=625n"
+  },
+  {
+   "name": "s_boot_lo_p_03",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_03 FIND v(out_boot_lo_p) AT=725n"
+  },
+  {
+   "name": "s_boot_lo_p_04",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_04 FIND v(out_boot_lo_p) AT=825n"
+  },
+  {
+   "name": "s_boot_lo_p_05",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_05 FIND v(out_boot_lo_p) AT=925n"
+  },
+  {
+   "name": "s_boot_lo_p_06",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_06 FIND v(out_boot_lo_p) AT=1025n"
+  },
+  {
+   "name": "s_boot_lo_p_07",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_07 FIND v(out_boot_lo_p) AT=1125n"
+  },
+  {
+   "name": "s_boot_lo_p_08",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_08 FIND v(out_boot_lo_p) AT=1225n"
+  },
+  {
+   "name": "s_boot_lo_p_09",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_09 FIND v(out_boot_lo_p) AT=1325n"
+  },
+  {
+   "name": "s_boot_lo_p_10",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_10 FIND v(out_boot_lo_p) AT=1425n"
+  },
+  {
+   "name": "s_boot_lo_p_11",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_11 FIND v(out_boot_lo_p) AT=1525n"
+  },
+  {
+   "name": "s_boot_lo_p_12",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_12 FIND v(out_boot_lo_p) AT=1625n"
+  },
+  {
+   "name": "s_boot_lo_p_13",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_13 FIND v(out_boot_lo_p) AT=1725n"
+  },
+  {
+   "name": "s_boot_lo_p_14",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_14 FIND v(out_boot_lo_p) AT=1825n"
+  },
+  {
+   "name": "s_boot_lo_p_15",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_15 FIND v(out_boot_lo_p) AT=1925n"
+  },
+  {
+   "name": "s_boot_lo_p_16",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_16 FIND v(out_boot_lo_p) AT=2025n"
+  },
+  {
+   "name": "s_boot_lo_p_17",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_17 FIND v(out_boot_lo_p) AT=2125n"
+  },
+  {
+   "name": "s_boot_lo_p_18",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_18 FIND v(out_boot_lo_p) AT=2225n"
+  },
+  {
+   "name": "s_boot_lo_p_19",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_19 FIND v(out_boot_lo_p) AT=2325n"
+  },
+  {
+   "name": "s_boot_lo_p_20",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_20 FIND v(out_boot_lo_p) AT=2425n"
+  },
+  {
+   "name": "s_boot_lo_p_21",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_21 FIND v(out_boot_lo_p) AT=2525n"
+  },
+  {
+   "name": "s_boot_lo_p_22",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_22 FIND v(out_boot_lo_p) AT=2625n"
+  },
+  {
+   "name": "s_boot_lo_p_23",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_23 FIND v(out_boot_lo_p) AT=2725n"
+  },
+  {
+   "name": "s_boot_lo_p_24",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_24 FIND v(out_boot_lo_p) AT=2825n"
+  },
+  {
+   "name": "s_boot_lo_p_25",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_25 FIND v(out_boot_lo_p) AT=2925n"
+  },
+  {
+   "name": "s_boot_lo_p_26",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_26 FIND v(out_boot_lo_p) AT=3025n"
+  },
+  {
+   "name": "s_boot_lo_p_27",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_27 FIND v(out_boot_lo_p) AT=3125n"
+  },
+  {
+   "name": "s_boot_lo_p_28",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_28 FIND v(out_boot_lo_p) AT=3225n"
+  },
+  {
+   "name": "s_boot_lo_p_29",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_29 FIND v(out_boot_lo_p) AT=3325n"
+  },
+  {
+   "name": "s_boot_lo_p_30",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_30 FIND v(out_boot_lo_p) AT=3425n"
+  },
+  {
+   "name": "s_boot_lo_p_31",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_31 FIND v(out_boot_lo_p) AT=3525n"
+  },
+  {
+   "name": "s_boot_lo_p_32",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_32 FIND v(out_boot_lo_p) AT=3625n"
+  },
+  {
+   "name": "s_boot_lo_p_33",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_33 FIND v(out_boot_lo_p) AT=3725n"
+  },
+  {
+   "name": "s_boot_lo_p_34",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_34 FIND v(out_boot_lo_p) AT=3825n"
+  },
+  {
+   "name": "s_boot_lo_p_35",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_35 FIND v(out_boot_lo_p) AT=3925n"
+  },
+  {
+   "name": "s_boot_lo_p_36",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_36 FIND v(out_boot_lo_p) AT=4025n"
+  },
+  {
+   "name": "s_boot_lo_p_37",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_37 FIND v(out_boot_lo_p) AT=4125n"
+  },
+  {
+   "name": "s_boot_lo_p_38",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_38 FIND v(out_boot_lo_p) AT=4225n"
+  },
+  {
+   "name": "s_boot_lo_p_39",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_39 FIND v(out_boot_lo_p) AT=4325n"
+  },
+  {
+   "name": "s_boot_lo_p_40",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_40 FIND v(out_boot_lo_p) AT=4425n"
+  },
+  {
+   "name": "s_boot_lo_p_41",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_41 FIND v(out_boot_lo_p) AT=4525n"
+  },
+  {
+   "name": "s_boot_lo_p_42",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_42 FIND v(out_boot_lo_p) AT=4625n"
+  },
+  {
+   "name": "s_boot_lo_p_43",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_43 FIND v(out_boot_lo_p) AT=4725n"
+  },
+  {
+   "name": "s_boot_lo_p_44",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_44 FIND v(out_boot_lo_p) AT=4825n"
+  },
+  {
+   "name": "s_boot_lo_p_45",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_45 FIND v(out_boot_lo_p) AT=4925n"
+  },
+  {
+   "name": "s_boot_lo_p_46",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_46 FIND v(out_boot_lo_p) AT=5025n"
+  },
+  {
+   "name": "s_boot_lo_p_47",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_47 FIND v(out_boot_lo_p) AT=5125n"
+  },
+  {
+   "name": "s_boot_lo_p_48",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_48 FIND v(out_boot_lo_p) AT=5225n"
+  },
+  {
+   "name": "s_boot_lo_p_49",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_49 FIND v(out_boot_lo_p) AT=5325n"
+  },
+  {
+   "name": "s_boot_lo_p_50",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_50 FIND v(out_boot_lo_p) AT=5425n"
+  },
+  {
+   "name": "s_boot_lo_p_51",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_51 FIND v(out_boot_lo_p) AT=5525n"
+  },
+  {
+   "name": "s_boot_lo_p_52",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_52 FIND v(out_boot_lo_p) AT=5625n"
+  },
+  {
+   "name": "s_boot_lo_p_53",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_53 FIND v(out_boot_lo_p) AT=5725n"
+  },
+  {
+   "name": "s_boot_lo_p_54",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_54 FIND v(out_boot_lo_p) AT=5825n"
+  },
+  {
+   "name": "s_boot_lo_p_55",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_55 FIND v(out_boot_lo_p) AT=5925n"
+  },
+  {
+   "name": "s_boot_lo_p_56",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_56 FIND v(out_boot_lo_p) AT=6025n"
+  },
+  {
+   "name": "s_boot_lo_p_57",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_57 FIND v(out_boot_lo_p) AT=6125n"
+  },
+  {
+   "name": "s_boot_lo_p_58",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_58 FIND v(out_boot_lo_p) AT=6225n"
+  },
+  {
+   "name": "s_boot_lo_p_59",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_59 FIND v(out_boot_lo_p) AT=6325n"
+  },
+  {
+   "name": "s_boot_lo_p_60",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_60 FIND v(out_boot_lo_p) AT=6425n"
+  },
+  {
+   "name": "s_boot_lo_p_61",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_61 FIND v(out_boot_lo_p) AT=6525n"
+  },
+  {
+   "name": "s_boot_lo_p_62",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_62 FIND v(out_boot_lo_p) AT=6625n"
+  },
+  {
+   "name": "s_boot_lo_p_63",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_p_63 FIND v(out_boot_lo_p) AT=6725n"
+  },
+  {
+   "name": "s_boot_lo_n_00",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_00 FIND v(out_boot_lo_n) AT=425n"
+  },
+  {
+   "name": "s_boot_lo_n_01",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_01 FIND v(out_boot_lo_n) AT=525n"
+  },
+  {
+   "name": "s_boot_lo_n_02",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_02 FIND v(out_boot_lo_n) AT=625n"
+  },
+  {
+   "name": "s_boot_lo_n_03",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_03 FIND v(out_boot_lo_n) AT=725n"
+  },
+  {
+   "name": "s_boot_lo_n_04",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_04 FIND v(out_boot_lo_n) AT=825n"
+  },
+  {
+   "name": "s_boot_lo_n_05",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_05 FIND v(out_boot_lo_n) AT=925n"
+  },
+  {
+   "name": "s_boot_lo_n_06",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_06 FIND v(out_boot_lo_n) AT=1025n"
+  },
+  {
+   "name": "s_boot_lo_n_07",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_07 FIND v(out_boot_lo_n) AT=1125n"
+  },
+  {
+   "name": "s_boot_lo_n_08",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_08 FIND v(out_boot_lo_n) AT=1225n"
+  },
+  {
+   "name": "s_boot_lo_n_09",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_09 FIND v(out_boot_lo_n) AT=1325n"
+  },
+  {
+   "name": "s_boot_lo_n_10",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_10 FIND v(out_boot_lo_n) AT=1425n"
+  },
+  {
+   "name": "s_boot_lo_n_11",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_11 FIND v(out_boot_lo_n) AT=1525n"
+  },
+  {
+   "name": "s_boot_lo_n_12",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_12 FIND v(out_boot_lo_n) AT=1625n"
+  },
+  {
+   "name": "s_boot_lo_n_13",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_13 FIND v(out_boot_lo_n) AT=1725n"
+  },
+  {
+   "name": "s_boot_lo_n_14",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_14 FIND v(out_boot_lo_n) AT=1825n"
+  },
+  {
+   "name": "s_boot_lo_n_15",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_15 FIND v(out_boot_lo_n) AT=1925n"
+  },
+  {
+   "name": "s_boot_lo_n_16",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_16 FIND v(out_boot_lo_n) AT=2025n"
+  },
+  {
+   "name": "s_boot_lo_n_17",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_17 FIND v(out_boot_lo_n) AT=2125n"
+  },
+  {
+   "name": "s_boot_lo_n_18",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_18 FIND v(out_boot_lo_n) AT=2225n"
+  },
+  {
+   "name": "s_boot_lo_n_19",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_19 FIND v(out_boot_lo_n) AT=2325n"
+  },
+  {
+   "name": "s_boot_lo_n_20",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_20 FIND v(out_boot_lo_n) AT=2425n"
+  },
+  {
+   "name": "s_boot_lo_n_21",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_21 FIND v(out_boot_lo_n) AT=2525n"
+  },
+  {
+   "name": "s_boot_lo_n_22",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_22 FIND v(out_boot_lo_n) AT=2625n"
+  },
+  {
+   "name": "s_boot_lo_n_23",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_23 FIND v(out_boot_lo_n) AT=2725n"
+  },
+  {
+   "name": "s_boot_lo_n_24",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_24 FIND v(out_boot_lo_n) AT=2825n"
+  },
+  {
+   "name": "s_boot_lo_n_25",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_25 FIND v(out_boot_lo_n) AT=2925n"
+  },
+  {
+   "name": "s_boot_lo_n_26",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_26 FIND v(out_boot_lo_n) AT=3025n"
+  },
+  {
+   "name": "s_boot_lo_n_27",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_27 FIND v(out_boot_lo_n) AT=3125n"
+  },
+  {
+   "name": "s_boot_lo_n_28",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_28 FIND v(out_boot_lo_n) AT=3225n"
+  },
+  {
+   "name": "s_boot_lo_n_29",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_29 FIND v(out_boot_lo_n) AT=3325n"
+  },
+  {
+   "name": "s_boot_lo_n_30",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_30 FIND v(out_boot_lo_n) AT=3425n"
+  },
+  {
+   "name": "s_boot_lo_n_31",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_31 FIND v(out_boot_lo_n) AT=3525n"
+  },
+  {
+   "name": "s_boot_lo_n_32",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_32 FIND v(out_boot_lo_n) AT=3625n"
+  },
+  {
+   "name": "s_boot_lo_n_33",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_33 FIND v(out_boot_lo_n) AT=3725n"
+  },
+  {
+   "name": "s_boot_lo_n_34",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_34 FIND v(out_boot_lo_n) AT=3825n"
+  },
+  {
+   "name": "s_boot_lo_n_35",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_35 FIND v(out_boot_lo_n) AT=3925n"
+  },
+  {
+   "name": "s_boot_lo_n_36",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_36 FIND v(out_boot_lo_n) AT=4025n"
+  },
+  {
+   "name": "s_boot_lo_n_37",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_37 FIND v(out_boot_lo_n) AT=4125n"
+  },
+  {
+   "name": "s_boot_lo_n_38",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_38 FIND v(out_boot_lo_n) AT=4225n"
+  },
+  {
+   "name": "s_boot_lo_n_39",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_39 FIND v(out_boot_lo_n) AT=4325n"
+  },
+  {
+   "name": "s_boot_lo_n_40",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_40 FIND v(out_boot_lo_n) AT=4425n"
+  },
+  {
+   "name": "s_boot_lo_n_41",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_41 FIND v(out_boot_lo_n) AT=4525n"
+  },
+  {
+   "name": "s_boot_lo_n_42",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_42 FIND v(out_boot_lo_n) AT=4625n"
+  },
+  {
+   "name": "s_boot_lo_n_43",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_43 FIND v(out_boot_lo_n) AT=4725n"
+  },
+  {
+   "name": "s_boot_lo_n_44",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_44 FIND v(out_boot_lo_n) AT=4825n"
+  },
+  {
+   "name": "s_boot_lo_n_45",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_45 FIND v(out_boot_lo_n) AT=4925n"
+  },
+  {
+   "name": "s_boot_lo_n_46",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_46 FIND v(out_boot_lo_n) AT=5025n"
+  },
+  {
+   "name": "s_boot_lo_n_47",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_47 FIND v(out_boot_lo_n) AT=5125n"
+  },
+  {
+   "name": "s_boot_lo_n_48",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_48 FIND v(out_boot_lo_n) AT=5225n"
+  },
+  {
+   "name": "s_boot_lo_n_49",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_49 FIND v(out_boot_lo_n) AT=5325n"
+  },
+  {
+   "name": "s_boot_lo_n_50",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_50 FIND v(out_boot_lo_n) AT=5425n"
+  },
+  {
+   "name": "s_boot_lo_n_51",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_51 FIND v(out_boot_lo_n) AT=5525n"
+  },
+  {
+   "name": "s_boot_lo_n_52",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_52 FIND v(out_boot_lo_n) AT=5625n"
+  },
+  {
+   "name": "s_boot_lo_n_53",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_53 FIND v(out_boot_lo_n) AT=5725n"
+  },
+  {
+   "name": "s_boot_lo_n_54",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_54 FIND v(out_boot_lo_n) AT=5825n"
+  },
+  {
+   "name": "s_boot_lo_n_55",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_55 FIND v(out_boot_lo_n) AT=5925n"
+  },
+  {
+   "name": "s_boot_lo_n_56",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_56 FIND v(out_boot_lo_n) AT=6025n"
+  },
+  {
+   "name": "s_boot_lo_n_57",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_57 FIND v(out_boot_lo_n) AT=6125n"
+  },
+  {
+   "name": "s_boot_lo_n_58",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_58 FIND v(out_boot_lo_n) AT=6225n"
+  },
+  {
+   "name": "s_boot_lo_n_59",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_59 FIND v(out_boot_lo_n) AT=6325n"
+  },
+  {
+   "name": "s_boot_lo_n_60",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_60 FIND v(out_boot_lo_n) AT=6425n"
+  },
+  {
+   "name": "s_boot_lo_n_61",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_61 FIND v(out_boot_lo_n) AT=6525n"
+  },
+  {
+   "name": "s_boot_lo_n_62",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_62 FIND v(out_boot_lo_n) AT=6625n"
+  },
+  {
+   "name": "s_boot_lo_n_63",
+   "unit": "V",
+   "spice": ".meas tran s_boot_lo_n_63 FIND v(out_boot_lo_n) AT=6725n"
+  },
+  {
+   "name": "s_boot_ny_p_00",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_00 FIND v(out_boot_ny_p) AT=425n"
+  },
+  {
+   "name": "s_boot_ny_p_01",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_01 FIND v(out_boot_ny_p) AT=525n"
+  },
+  {
+   "name": "s_boot_ny_p_02",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_02 FIND v(out_boot_ny_p) AT=625n"
+  },
+  {
+   "name": "s_boot_ny_p_03",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_03 FIND v(out_boot_ny_p) AT=725n"
+  },
+  {
+   "name": "s_boot_ny_p_04",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_04 FIND v(out_boot_ny_p) AT=825n"
+  },
+  {
+   "name": "s_boot_ny_p_05",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_05 FIND v(out_boot_ny_p) AT=925n"
+  },
+  {
+   "name": "s_boot_ny_p_06",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_06 FIND v(out_boot_ny_p) AT=1025n"
+  },
+  {
+   "name": "s_boot_ny_p_07",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_07 FIND v(out_boot_ny_p) AT=1125n"
+  },
+  {
+   "name": "s_boot_ny_p_08",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_08 FIND v(out_boot_ny_p) AT=1225n"
+  },
+  {
+   "name": "s_boot_ny_p_09",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_09 FIND v(out_boot_ny_p) AT=1325n"
+  },
+  {
+   "name": "s_boot_ny_p_10",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_10 FIND v(out_boot_ny_p) AT=1425n"
+  },
+  {
+   "name": "s_boot_ny_p_11",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_11 FIND v(out_boot_ny_p) AT=1525n"
+  },
+  {
+   "name": "s_boot_ny_p_12",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_12 FIND v(out_boot_ny_p) AT=1625n"
+  },
+  {
+   "name": "s_boot_ny_p_13",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_13 FIND v(out_boot_ny_p) AT=1725n"
+  },
+  {
+   "name": "s_boot_ny_p_14",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_14 FIND v(out_boot_ny_p) AT=1825n"
+  },
+  {
+   "name": "s_boot_ny_p_15",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_15 FIND v(out_boot_ny_p) AT=1925n"
+  },
+  {
+   "name": "s_boot_ny_p_16",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_16 FIND v(out_boot_ny_p) AT=2025n"
+  },
+  {
+   "name": "s_boot_ny_p_17",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_17 FIND v(out_boot_ny_p) AT=2125n"
+  },
+  {
+   "name": "s_boot_ny_p_18",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_18 FIND v(out_boot_ny_p) AT=2225n"
+  },
+  {
+   "name": "s_boot_ny_p_19",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_19 FIND v(out_boot_ny_p) AT=2325n"
+  },
+  {
+   "name": "s_boot_ny_p_20",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_20 FIND v(out_boot_ny_p) AT=2425n"
+  },
+  {
+   "name": "s_boot_ny_p_21",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_21 FIND v(out_boot_ny_p) AT=2525n"
+  },
+  {
+   "name": "s_boot_ny_p_22",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_22 FIND v(out_boot_ny_p) AT=2625n"
+  },
+  {
+   "name": "s_boot_ny_p_23",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_23 FIND v(out_boot_ny_p) AT=2725n"
+  },
+  {
+   "name": "s_boot_ny_p_24",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_24 FIND v(out_boot_ny_p) AT=2825n"
+  },
+  {
+   "name": "s_boot_ny_p_25",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_25 FIND v(out_boot_ny_p) AT=2925n"
+  },
+  {
+   "name": "s_boot_ny_p_26",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_26 FIND v(out_boot_ny_p) AT=3025n"
+  },
+  {
+   "name": "s_boot_ny_p_27",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_27 FIND v(out_boot_ny_p) AT=3125n"
+  },
+  {
+   "name": "s_boot_ny_p_28",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_28 FIND v(out_boot_ny_p) AT=3225n"
+  },
+  {
+   "name": "s_boot_ny_p_29",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_29 FIND v(out_boot_ny_p) AT=3325n"
+  },
+  {
+   "name": "s_boot_ny_p_30",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_30 FIND v(out_boot_ny_p) AT=3425n"
+  },
+  {
+   "name": "s_boot_ny_p_31",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_31 FIND v(out_boot_ny_p) AT=3525n"
+  },
+  {
+   "name": "s_boot_ny_p_32",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_32 FIND v(out_boot_ny_p) AT=3625n"
+  },
+  {
+   "name": "s_boot_ny_p_33",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_33 FIND v(out_boot_ny_p) AT=3725n"
+  },
+  {
+   "name": "s_boot_ny_p_34",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_34 FIND v(out_boot_ny_p) AT=3825n"
+  },
+  {
+   "name": "s_boot_ny_p_35",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_35 FIND v(out_boot_ny_p) AT=3925n"
+  },
+  {
+   "name": "s_boot_ny_p_36",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_36 FIND v(out_boot_ny_p) AT=4025n"
+  },
+  {
+   "name": "s_boot_ny_p_37",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_37 FIND v(out_boot_ny_p) AT=4125n"
+  },
+  {
+   "name": "s_boot_ny_p_38",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_38 FIND v(out_boot_ny_p) AT=4225n"
+  },
+  {
+   "name": "s_boot_ny_p_39",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_39 FIND v(out_boot_ny_p) AT=4325n"
+  },
+  {
+   "name": "s_boot_ny_p_40",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_40 FIND v(out_boot_ny_p) AT=4425n"
+  },
+  {
+   "name": "s_boot_ny_p_41",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_41 FIND v(out_boot_ny_p) AT=4525n"
+  },
+  {
+   "name": "s_boot_ny_p_42",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_42 FIND v(out_boot_ny_p) AT=4625n"
+  },
+  {
+   "name": "s_boot_ny_p_43",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_43 FIND v(out_boot_ny_p) AT=4725n"
+  },
+  {
+   "name": "s_boot_ny_p_44",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_44 FIND v(out_boot_ny_p) AT=4825n"
+  },
+  {
+   "name": "s_boot_ny_p_45",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_45 FIND v(out_boot_ny_p) AT=4925n"
+  },
+  {
+   "name": "s_boot_ny_p_46",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_46 FIND v(out_boot_ny_p) AT=5025n"
+  },
+  {
+   "name": "s_boot_ny_p_47",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_47 FIND v(out_boot_ny_p) AT=5125n"
+  },
+  {
+   "name": "s_boot_ny_p_48",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_48 FIND v(out_boot_ny_p) AT=5225n"
+  },
+  {
+   "name": "s_boot_ny_p_49",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_49 FIND v(out_boot_ny_p) AT=5325n"
+  },
+  {
+   "name": "s_boot_ny_p_50",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_50 FIND v(out_boot_ny_p) AT=5425n"
+  },
+  {
+   "name": "s_boot_ny_p_51",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_51 FIND v(out_boot_ny_p) AT=5525n"
+  },
+  {
+   "name": "s_boot_ny_p_52",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_52 FIND v(out_boot_ny_p) AT=5625n"
+  },
+  {
+   "name": "s_boot_ny_p_53",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_53 FIND v(out_boot_ny_p) AT=5725n"
+  },
+  {
+   "name": "s_boot_ny_p_54",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_54 FIND v(out_boot_ny_p) AT=5825n"
+  },
+  {
+   "name": "s_boot_ny_p_55",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_55 FIND v(out_boot_ny_p) AT=5925n"
+  },
+  {
+   "name": "s_boot_ny_p_56",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_56 FIND v(out_boot_ny_p) AT=6025n"
+  },
+  {
+   "name": "s_boot_ny_p_57",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_57 FIND v(out_boot_ny_p) AT=6125n"
+  },
+  {
+   "name": "s_boot_ny_p_58",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_58 FIND v(out_boot_ny_p) AT=6225n"
+  },
+  {
+   "name": "s_boot_ny_p_59",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_59 FIND v(out_boot_ny_p) AT=6325n"
+  },
+  {
+   "name": "s_boot_ny_p_60",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_60 FIND v(out_boot_ny_p) AT=6425n"
+  },
+  {
+   "name": "s_boot_ny_p_61",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_61 FIND v(out_boot_ny_p) AT=6525n"
+  },
+  {
+   "name": "s_boot_ny_p_62",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_62 FIND v(out_boot_ny_p) AT=6625n"
+  },
+  {
+   "name": "s_boot_ny_p_63",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_p_63 FIND v(out_boot_ny_p) AT=6725n"
+  },
+  {
+   "name": "s_boot_ny_n_00",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_00 FIND v(out_boot_ny_n) AT=425n"
+  },
+  {
+   "name": "s_boot_ny_n_01",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_01 FIND v(out_boot_ny_n) AT=525n"
+  },
+  {
+   "name": "s_boot_ny_n_02",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_02 FIND v(out_boot_ny_n) AT=625n"
+  },
+  {
+   "name": "s_boot_ny_n_03",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_03 FIND v(out_boot_ny_n) AT=725n"
+  },
+  {
+   "name": "s_boot_ny_n_04",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_04 FIND v(out_boot_ny_n) AT=825n"
+  },
+  {
+   "name": "s_boot_ny_n_05",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_05 FIND v(out_boot_ny_n) AT=925n"
+  },
+  {
+   "name": "s_boot_ny_n_06",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_06 FIND v(out_boot_ny_n) AT=1025n"
+  },
+  {
+   "name": "s_boot_ny_n_07",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_07 FIND v(out_boot_ny_n) AT=1125n"
+  },
+  {
+   "name": "s_boot_ny_n_08",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_08 FIND v(out_boot_ny_n) AT=1225n"
+  },
+  {
+   "name": "s_boot_ny_n_09",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_09 FIND v(out_boot_ny_n) AT=1325n"
+  },
+  {
+   "name": "s_boot_ny_n_10",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_10 FIND v(out_boot_ny_n) AT=1425n"
+  },
+  {
+   "name": "s_boot_ny_n_11",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_11 FIND v(out_boot_ny_n) AT=1525n"
+  },
+  {
+   "name": "s_boot_ny_n_12",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_12 FIND v(out_boot_ny_n) AT=1625n"
+  },
+  {
+   "name": "s_boot_ny_n_13",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_13 FIND v(out_boot_ny_n) AT=1725n"
+  },
+  {
+   "name": "s_boot_ny_n_14",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_14 FIND v(out_boot_ny_n) AT=1825n"
+  },
+  {
+   "name": "s_boot_ny_n_15",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_15 FIND v(out_boot_ny_n) AT=1925n"
+  },
+  {
+   "name": "s_boot_ny_n_16",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_16 FIND v(out_boot_ny_n) AT=2025n"
+  },
+  {
+   "name": "s_boot_ny_n_17",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_17 FIND v(out_boot_ny_n) AT=2125n"
+  },
+  {
+   "name": "s_boot_ny_n_18",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_18 FIND v(out_boot_ny_n) AT=2225n"
+  },
+  {
+   "name": "s_boot_ny_n_19",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_19 FIND v(out_boot_ny_n) AT=2325n"
+  },
+  {
+   "name": "s_boot_ny_n_20",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_20 FIND v(out_boot_ny_n) AT=2425n"
+  },
+  {
+   "name": "s_boot_ny_n_21",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_21 FIND v(out_boot_ny_n) AT=2525n"
+  },
+  {
+   "name": "s_boot_ny_n_22",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_22 FIND v(out_boot_ny_n) AT=2625n"
+  },
+  {
+   "name": "s_boot_ny_n_23",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_23 FIND v(out_boot_ny_n) AT=2725n"
+  },
+  {
+   "name": "s_boot_ny_n_24",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_24 FIND v(out_boot_ny_n) AT=2825n"
+  },
+  {
+   "name": "s_boot_ny_n_25",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_25 FIND v(out_boot_ny_n) AT=2925n"
+  },
+  {
+   "name": "s_boot_ny_n_26",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_26 FIND v(out_boot_ny_n) AT=3025n"
+  },
+  {
+   "name": "s_boot_ny_n_27",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_27 FIND v(out_boot_ny_n) AT=3125n"
+  },
+  {
+   "name": "s_boot_ny_n_28",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_28 FIND v(out_boot_ny_n) AT=3225n"
+  },
+  {
+   "name": "s_boot_ny_n_29",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_29 FIND v(out_boot_ny_n) AT=3325n"
+  },
+  {
+   "name": "s_boot_ny_n_30",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_30 FIND v(out_boot_ny_n) AT=3425n"
+  },
+  {
+   "name": "s_boot_ny_n_31",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_31 FIND v(out_boot_ny_n) AT=3525n"
+  },
+  {
+   "name": "s_boot_ny_n_32",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_32 FIND v(out_boot_ny_n) AT=3625n"
+  },
+  {
+   "name": "s_boot_ny_n_33",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_33 FIND v(out_boot_ny_n) AT=3725n"
+  },
+  {
+   "name": "s_boot_ny_n_34",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_34 FIND v(out_boot_ny_n) AT=3825n"
+  },
+  {
+   "name": "s_boot_ny_n_35",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_35 FIND v(out_boot_ny_n) AT=3925n"
+  },
+  {
+   "name": "s_boot_ny_n_36",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_36 FIND v(out_boot_ny_n) AT=4025n"
+  },
+  {
+   "name": "s_boot_ny_n_37",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_37 FIND v(out_boot_ny_n) AT=4125n"
+  },
+  {
+   "name": "s_boot_ny_n_38",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_38 FIND v(out_boot_ny_n) AT=4225n"
+  },
+  {
+   "name": "s_boot_ny_n_39",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_39 FIND v(out_boot_ny_n) AT=4325n"
+  },
+  {
+   "name": "s_boot_ny_n_40",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_40 FIND v(out_boot_ny_n) AT=4425n"
+  },
+  {
+   "name": "s_boot_ny_n_41",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_41 FIND v(out_boot_ny_n) AT=4525n"
+  },
+  {
+   "name": "s_boot_ny_n_42",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_42 FIND v(out_boot_ny_n) AT=4625n"
+  },
+  {
+   "name": "s_boot_ny_n_43",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_43 FIND v(out_boot_ny_n) AT=4725n"
+  },
+  {
+   "name": "s_boot_ny_n_44",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_44 FIND v(out_boot_ny_n) AT=4825n"
+  },
+  {
+   "name": "s_boot_ny_n_45",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_45 FIND v(out_boot_ny_n) AT=4925n"
+  },
+  {
+   "name": "s_boot_ny_n_46",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_46 FIND v(out_boot_ny_n) AT=5025n"
+  },
+  {
+   "name": "s_boot_ny_n_47",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_47 FIND v(out_boot_ny_n) AT=5125n"
+  },
+  {
+   "name": "s_boot_ny_n_48",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_48 FIND v(out_boot_ny_n) AT=5225n"
+  },
+  {
+   "name": "s_boot_ny_n_49",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_49 FIND v(out_boot_ny_n) AT=5325n"
+  },
+  {
+   "name": "s_boot_ny_n_50",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_50 FIND v(out_boot_ny_n) AT=5425n"
+  },
+  {
+   "name": "s_boot_ny_n_51",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_51 FIND v(out_boot_ny_n) AT=5525n"
+  },
+  {
+   "name": "s_boot_ny_n_52",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_52 FIND v(out_boot_ny_n) AT=5625n"
+  },
+  {
+   "name": "s_boot_ny_n_53",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_53 FIND v(out_boot_ny_n) AT=5725n"
+  },
+  {
+   "name": "s_boot_ny_n_54",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_54 FIND v(out_boot_ny_n) AT=5825n"
+  },
+  {
+   "name": "s_boot_ny_n_55",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_55 FIND v(out_boot_ny_n) AT=5925n"
+  },
+  {
+   "name": "s_boot_ny_n_56",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_56 FIND v(out_boot_ny_n) AT=6025n"
+  },
+  {
+   "name": "s_boot_ny_n_57",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_57 FIND v(out_boot_ny_n) AT=6125n"
+  },
+  {
+   "name": "s_boot_ny_n_58",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_58 FIND v(out_boot_ny_n) AT=6225n"
+  },
+  {
+   "name": "s_boot_ny_n_59",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_59 FIND v(out_boot_ny_n) AT=6325n"
+  },
+  {
+   "name": "s_boot_ny_n_60",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_60 FIND v(out_boot_ny_n) AT=6425n"
+  },
+  {
+   "name": "s_boot_ny_n_61",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_61 FIND v(out_boot_ny_n) AT=6525n"
+  },
+  {
+   "name": "s_boot_ny_n_62",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_62 FIND v(out_boot_ny_n) AT=6625n"
+  },
+  {
+   "name": "s_boot_ny_n_63",
+   "unit": "V",
+   "spice": ".meas tran s_boot_ny_n_63 FIND v(out_boot_ny_n) AT=6725n"
+  },
+  {
+   "name": "s_ideal_lo_p_00",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_00 FIND v(out_ideal_lo_p) AT=425n"
+  },
+  {
+   "name": "s_ideal_lo_p_01",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_01 FIND v(out_ideal_lo_p) AT=525n"
+  },
+  {
+   "name": "s_ideal_lo_p_02",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_02 FIND v(out_ideal_lo_p) AT=625n"
+  },
+  {
+   "name": "s_ideal_lo_p_03",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_03 FIND v(out_ideal_lo_p) AT=725n"
+  },
+  {
+   "name": "s_ideal_lo_p_04",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_04 FIND v(out_ideal_lo_p) AT=825n"
+  },
+  {
+   "name": "s_ideal_lo_p_05",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_05 FIND v(out_ideal_lo_p) AT=925n"
+  },
+  {
+   "name": "s_ideal_lo_p_06",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_06 FIND v(out_ideal_lo_p) AT=1025n"
+  },
+  {
+   "name": "s_ideal_lo_p_07",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_07 FIND v(out_ideal_lo_p) AT=1125n"
+  },
+  {
+   "name": "s_ideal_lo_p_08",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_08 FIND v(out_ideal_lo_p) AT=1225n"
+  },
+  {
+   "name": "s_ideal_lo_p_09",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_09 FIND v(out_ideal_lo_p) AT=1325n"
+  },
+  {
+   "name": "s_ideal_lo_p_10",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_10 FIND v(out_ideal_lo_p) AT=1425n"
+  },
+  {
+   "name": "s_ideal_lo_p_11",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_11 FIND v(out_ideal_lo_p) AT=1525n"
+  },
+  {
+   "name": "s_ideal_lo_p_12",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_12 FIND v(out_ideal_lo_p) AT=1625n"
+  },
+  {
+   "name": "s_ideal_lo_p_13",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_13 FIND v(out_ideal_lo_p) AT=1725n"
+  },
+  {
+   "name": "s_ideal_lo_p_14",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_14 FIND v(out_ideal_lo_p) AT=1825n"
+  },
+  {
+   "name": "s_ideal_lo_p_15",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_15 FIND v(out_ideal_lo_p) AT=1925n"
+  },
+  {
+   "name": "s_ideal_lo_p_16",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_16 FIND v(out_ideal_lo_p) AT=2025n"
+  },
+  {
+   "name": "s_ideal_lo_p_17",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_17 FIND v(out_ideal_lo_p) AT=2125n"
+  },
+  {
+   "name": "s_ideal_lo_p_18",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_18 FIND v(out_ideal_lo_p) AT=2225n"
+  },
+  {
+   "name": "s_ideal_lo_p_19",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_19 FIND v(out_ideal_lo_p) AT=2325n"
+  },
+  {
+   "name": "s_ideal_lo_p_20",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_20 FIND v(out_ideal_lo_p) AT=2425n"
+  },
+  {
+   "name": "s_ideal_lo_p_21",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_21 FIND v(out_ideal_lo_p) AT=2525n"
+  },
+  {
+   "name": "s_ideal_lo_p_22",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_22 FIND v(out_ideal_lo_p) AT=2625n"
+  },
+  {
+   "name": "s_ideal_lo_p_23",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_23 FIND v(out_ideal_lo_p) AT=2725n"
+  },
+  {
+   "name": "s_ideal_lo_p_24",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_24 FIND v(out_ideal_lo_p) AT=2825n"
+  },
+  {
+   "name": "s_ideal_lo_p_25",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_25 FIND v(out_ideal_lo_p) AT=2925n"
+  },
+  {
+   "name": "s_ideal_lo_p_26",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_26 FIND v(out_ideal_lo_p) AT=3025n"
+  },
+  {
+   "name": "s_ideal_lo_p_27",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_27 FIND v(out_ideal_lo_p) AT=3125n"
+  },
+  {
+   "name": "s_ideal_lo_p_28",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_28 FIND v(out_ideal_lo_p) AT=3225n"
+  },
+  {
+   "name": "s_ideal_lo_p_29",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_29 FIND v(out_ideal_lo_p) AT=3325n"
+  },
+  {
+   "name": "s_ideal_lo_p_30",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_30 FIND v(out_ideal_lo_p) AT=3425n"
+  },
+  {
+   "name": "s_ideal_lo_p_31",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_31 FIND v(out_ideal_lo_p) AT=3525n"
+  },
+  {
+   "name": "s_ideal_lo_p_32",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_32 FIND v(out_ideal_lo_p) AT=3625n"
+  },
+  {
+   "name": "s_ideal_lo_p_33",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_33 FIND v(out_ideal_lo_p) AT=3725n"
+  },
+  {
+   "name": "s_ideal_lo_p_34",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_34 FIND v(out_ideal_lo_p) AT=3825n"
+  },
+  {
+   "name": "s_ideal_lo_p_35",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_35 FIND v(out_ideal_lo_p) AT=3925n"
+  },
+  {
+   "name": "s_ideal_lo_p_36",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_36 FIND v(out_ideal_lo_p) AT=4025n"
+  },
+  {
+   "name": "s_ideal_lo_p_37",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_37 FIND v(out_ideal_lo_p) AT=4125n"
+  },
+  {
+   "name": "s_ideal_lo_p_38",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_38 FIND v(out_ideal_lo_p) AT=4225n"
+  },
+  {
+   "name": "s_ideal_lo_p_39",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_39 FIND v(out_ideal_lo_p) AT=4325n"
+  },
+  {
+   "name": "s_ideal_lo_p_40",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_40 FIND v(out_ideal_lo_p) AT=4425n"
+  },
+  {
+   "name": "s_ideal_lo_p_41",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_41 FIND v(out_ideal_lo_p) AT=4525n"
+  },
+  {
+   "name": "s_ideal_lo_p_42",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_42 FIND v(out_ideal_lo_p) AT=4625n"
+  },
+  {
+   "name": "s_ideal_lo_p_43",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_43 FIND v(out_ideal_lo_p) AT=4725n"
+  },
+  {
+   "name": "s_ideal_lo_p_44",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_44 FIND v(out_ideal_lo_p) AT=4825n"
+  },
+  {
+   "name": "s_ideal_lo_p_45",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_45 FIND v(out_ideal_lo_p) AT=4925n"
+  },
+  {
+   "name": "s_ideal_lo_p_46",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_46 FIND v(out_ideal_lo_p) AT=5025n"
+  },
+  {
+   "name": "s_ideal_lo_p_47",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_47 FIND v(out_ideal_lo_p) AT=5125n"
+  },
+  {
+   "name": "s_ideal_lo_p_48",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_48 FIND v(out_ideal_lo_p) AT=5225n"
+  },
+  {
+   "name": "s_ideal_lo_p_49",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_49 FIND v(out_ideal_lo_p) AT=5325n"
+  },
+  {
+   "name": "s_ideal_lo_p_50",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_50 FIND v(out_ideal_lo_p) AT=5425n"
+  },
+  {
+   "name": "s_ideal_lo_p_51",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_51 FIND v(out_ideal_lo_p) AT=5525n"
+  },
+  {
+   "name": "s_ideal_lo_p_52",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_52 FIND v(out_ideal_lo_p) AT=5625n"
+  },
+  {
+   "name": "s_ideal_lo_p_53",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_53 FIND v(out_ideal_lo_p) AT=5725n"
+  },
+  {
+   "name": "s_ideal_lo_p_54",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_54 FIND v(out_ideal_lo_p) AT=5825n"
+  },
+  {
+   "name": "s_ideal_lo_p_55",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_55 FIND v(out_ideal_lo_p) AT=5925n"
+  },
+  {
+   "name": "s_ideal_lo_p_56",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_56 FIND v(out_ideal_lo_p) AT=6025n"
+  },
+  {
+   "name": "s_ideal_lo_p_57",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_57 FIND v(out_ideal_lo_p) AT=6125n"
+  },
+  {
+   "name": "s_ideal_lo_p_58",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_58 FIND v(out_ideal_lo_p) AT=6225n"
+  },
+  {
+   "name": "s_ideal_lo_p_59",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_59 FIND v(out_ideal_lo_p) AT=6325n"
+  },
+  {
+   "name": "s_ideal_lo_p_60",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_60 FIND v(out_ideal_lo_p) AT=6425n"
+  },
+  {
+   "name": "s_ideal_lo_p_61",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_61 FIND v(out_ideal_lo_p) AT=6525n"
+  },
+  {
+   "name": "s_ideal_lo_p_62",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_62 FIND v(out_ideal_lo_p) AT=6625n"
+  },
+  {
+   "name": "s_ideal_lo_p_63",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_p_63 FIND v(out_ideal_lo_p) AT=6725n"
+  },
+  {
+   "name": "s_ideal_lo_n_00",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_00 FIND v(out_ideal_lo_n) AT=425n"
+  },
+  {
+   "name": "s_ideal_lo_n_01",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_01 FIND v(out_ideal_lo_n) AT=525n"
+  },
+  {
+   "name": "s_ideal_lo_n_02",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_02 FIND v(out_ideal_lo_n) AT=625n"
+  },
+  {
+   "name": "s_ideal_lo_n_03",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_03 FIND v(out_ideal_lo_n) AT=725n"
+  },
+  {
+   "name": "s_ideal_lo_n_04",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_04 FIND v(out_ideal_lo_n) AT=825n"
+  },
+  {
+   "name": "s_ideal_lo_n_05",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_05 FIND v(out_ideal_lo_n) AT=925n"
+  },
+  {
+   "name": "s_ideal_lo_n_06",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_06 FIND v(out_ideal_lo_n) AT=1025n"
+  },
+  {
+   "name": "s_ideal_lo_n_07",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_07 FIND v(out_ideal_lo_n) AT=1125n"
+  },
+  {
+   "name": "s_ideal_lo_n_08",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_08 FIND v(out_ideal_lo_n) AT=1225n"
+  },
+  {
+   "name": "s_ideal_lo_n_09",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_09 FIND v(out_ideal_lo_n) AT=1325n"
+  },
+  {
+   "name": "s_ideal_lo_n_10",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_10 FIND v(out_ideal_lo_n) AT=1425n"
+  },
+  {
+   "name": "s_ideal_lo_n_11",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_11 FIND v(out_ideal_lo_n) AT=1525n"
+  },
+  {
+   "name": "s_ideal_lo_n_12",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_12 FIND v(out_ideal_lo_n) AT=1625n"
+  },
+  {
+   "name": "s_ideal_lo_n_13",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_13 FIND v(out_ideal_lo_n) AT=1725n"
+  },
+  {
+   "name": "s_ideal_lo_n_14",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_14 FIND v(out_ideal_lo_n) AT=1825n"
+  },
+  {
+   "name": "s_ideal_lo_n_15",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_15 FIND v(out_ideal_lo_n) AT=1925n"
+  },
+  {
+   "name": "s_ideal_lo_n_16",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_16 FIND v(out_ideal_lo_n) AT=2025n"
+  },
+  {
+   "name": "s_ideal_lo_n_17",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_17 FIND v(out_ideal_lo_n) AT=2125n"
+  },
+  {
+   "name": "s_ideal_lo_n_18",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_18 FIND v(out_ideal_lo_n) AT=2225n"
+  },
+  {
+   "name": "s_ideal_lo_n_19",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_19 FIND v(out_ideal_lo_n) AT=2325n"
+  },
+  {
+   "name": "s_ideal_lo_n_20",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_20 FIND v(out_ideal_lo_n) AT=2425n"
+  },
+  {
+   "name": "s_ideal_lo_n_21",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_21 FIND v(out_ideal_lo_n) AT=2525n"
+  },
+  {
+   "name": "s_ideal_lo_n_22",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_22 FIND v(out_ideal_lo_n) AT=2625n"
+  },
+  {
+   "name": "s_ideal_lo_n_23",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_23 FIND v(out_ideal_lo_n) AT=2725n"
+  },
+  {
+   "name": "s_ideal_lo_n_24",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_24 FIND v(out_ideal_lo_n) AT=2825n"
+  },
+  {
+   "name": "s_ideal_lo_n_25",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_25 FIND v(out_ideal_lo_n) AT=2925n"
+  },
+  {
+   "name": "s_ideal_lo_n_26",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_26 FIND v(out_ideal_lo_n) AT=3025n"
+  },
+  {
+   "name": "s_ideal_lo_n_27",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_27 FIND v(out_ideal_lo_n) AT=3125n"
+  },
+  {
+   "name": "s_ideal_lo_n_28",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_28 FIND v(out_ideal_lo_n) AT=3225n"
+  },
+  {
+   "name": "s_ideal_lo_n_29",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_29 FIND v(out_ideal_lo_n) AT=3325n"
+  },
+  {
+   "name": "s_ideal_lo_n_30",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_30 FIND v(out_ideal_lo_n) AT=3425n"
+  },
+  {
+   "name": "s_ideal_lo_n_31",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_31 FIND v(out_ideal_lo_n) AT=3525n"
+  },
+  {
+   "name": "s_ideal_lo_n_32",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_32 FIND v(out_ideal_lo_n) AT=3625n"
+  },
+  {
+   "name": "s_ideal_lo_n_33",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_33 FIND v(out_ideal_lo_n) AT=3725n"
+  },
+  {
+   "name": "s_ideal_lo_n_34",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_34 FIND v(out_ideal_lo_n) AT=3825n"
+  },
+  {
+   "name": "s_ideal_lo_n_35",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_35 FIND v(out_ideal_lo_n) AT=3925n"
+  },
+  {
+   "name": "s_ideal_lo_n_36",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_36 FIND v(out_ideal_lo_n) AT=4025n"
+  },
+  {
+   "name": "s_ideal_lo_n_37",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_37 FIND v(out_ideal_lo_n) AT=4125n"
+  },
+  {
+   "name": "s_ideal_lo_n_38",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_38 FIND v(out_ideal_lo_n) AT=4225n"
+  },
+  {
+   "name": "s_ideal_lo_n_39",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_39 FIND v(out_ideal_lo_n) AT=4325n"
+  },
+  {
+   "name": "s_ideal_lo_n_40",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_40 FIND v(out_ideal_lo_n) AT=4425n"
+  },
+  {
+   "name": "s_ideal_lo_n_41",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_41 FIND v(out_ideal_lo_n) AT=4525n"
+  },
+  {
+   "name": "s_ideal_lo_n_42",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_42 FIND v(out_ideal_lo_n) AT=4625n"
+  },
+  {
+   "name": "s_ideal_lo_n_43",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_43 FIND v(out_ideal_lo_n) AT=4725n"
+  },
+  {
+   "name": "s_ideal_lo_n_44",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_44 FIND v(out_ideal_lo_n) AT=4825n"
+  },
+  {
+   "name": "s_ideal_lo_n_45",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_45 FIND v(out_ideal_lo_n) AT=4925n"
+  },
+  {
+   "name": "s_ideal_lo_n_46",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_46 FIND v(out_ideal_lo_n) AT=5025n"
+  },
+  {
+   "name": "s_ideal_lo_n_47",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_47 FIND v(out_ideal_lo_n) AT=5125n"
+  },
+  {
+   "name": "s_ideal_lo_n_48",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_48 FIND v(out_ideal_lo_n) AT=5225n"
+  },
+  {
+   "name": "s_ideal_lo_n_49",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_49 FIND v(out_ideal_lo_n) AT=5325n"
+  },
+  {
+   "name": "s_ideal_lo_n_50",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_50 FIND v(out_ideal_lo_n) AT=5425n"
+  },
+  {
+   "name": "s_ideal_lo_n_51",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_51 FIND v(out_ideal_lo_n) AT=5525n"
+  },
+  {
+   "name": "s_ideal_lo_n_52",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_52 FIND v(out_ideal_lo_n) AT=5625n"
+  },
+  {
+   "name": "s_ideal_lo_n_53",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_53 FIND v(out_ideal_lo_n) AT=5725n"
+  },
+  {
+   "name": "s_ideal_lo_n_54",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_54 FIND v(out_ideal_lo_n) AT=5825n"
+  },
+  {
+   "name": "s_ideal_lo_n_55",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_55 FIND v(out_ideal_lo_n) AT=5925n"
+  },
+  {
+   "name": "s_ideal_lo_n_56",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_56 FIND v(out_ideal_lo_n) AT=6025n"
+  },
+  {
+   "name": "s_ideal_lo_n_57",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_57 FIND v(out_ideal_lo_n) AT=6125n"
+  },
+  {
+   "name": "s_ideal_lo_n_58",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_58 FIND v(out_ideal_lo_n) AT=6225n"
+  },
+  {
+   "name": "s_ideal_lo_n_59",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_59 FIND v(out_ideal_lo_n) AT=6325n"
+  },
+  {
+   "name": "s_ideal_lo_n_60",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_60 FIND v(out_ideal_lo_n) AT=6425n"
+  },
+  {
+   "name": "s_ideal_lo_n_61",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_61 FIND v(out_ideal_lo_n) AT=6525n"
+  },
+  {
+   "name": "s_ideal_lo_n_62",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_62 FIND v(out_ideal_lo_n) AT=6625n"
+  },
+  {
+   "name": "s_ideal_lo_n_63",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_lo_n_63 FIND v(out_ideal_lo_n) AT=6725n"
+  },
+  {
+   "name": "s_ideal_ny_p_00",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_00 FIND v(out_ideal_ny_p) AT=425n"
+  },
+  {
+   "name": "s_ideal_ny_p_01",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_01 FIND v(out_ideal_ny_p) AT=525n"
+  },
+  {
+   "name": "s_ideal_ny_p_02",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_02 FIND v(out_ideal_ny_p) AT=625n"
+  },
+  {
+   "name": "s_ideal_ny_p_03",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_03 FIND v(out_ideal_ny_p) AT=725n"
+  },
+  {
+   "name": "s_ideal_ny_p_04",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_04 FIND v(out_ideal_ny_p) AT=825n"
+  },
+  {
+   "name": "s_ideal_ny_p_05",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_05 FIND v(out_ideal_ny_p) AT=925n"
+  },
+  {
+   "name": "s_ideal_ny_p_06",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_06 FIND v(out_ideal_ny_p) AT=1025n"
+  },
+  {
+   "name": "s_ideal_ny_p_07",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_07 FIND v(out_ideal_ny_p) AT=1125n"
+  },
+  {
+   "name": "s_ideal_ny_p_08",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_08 FIND v(out_ideal_ny_p) AT=1225n"
+  },
+  {
+   "name": "s_ideal_ny_p_09",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_09 FIND v(out_ideal_ny_p) AT=1325n"
+  },
+  {
+   "name": "s_ideal_ny_p_10",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_10 FIND v(out_ideal_ny_p) AT=1425n"
+  },
+  {
+   "name": "s_ideal_ny_p_11",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_11 FIND v(out_ideal_ny_p) AT=1525n"
+  },
+  {
+   "name": "s_ideal_ny_p_12",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_12 FIND v(out_ideal_ny_p) AT=1625n"
+  },
+  {
+   "name": "s_ideal_ny_p_13",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_13 FIND v(out_ideal_ny_p) AT=1725n"
+  },
+  {
+   "name": "s_ideal_ny_p_14",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_14 FIND v(out_ideal_ny_p) AT=1825n"
+  },
+  {
+   "name": "s_ideal_ny_p_15",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_15 FIND v(out_ideal_ny_p) AT=1925n"
+  },
+  {
+   "name": "s_ideal_ny_p_16",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_16 FIND v(out_ideal_ny_p) AT=2025n"
+  },
+  {
+   "name": "s_ideal_ny_p_17",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_17 FIND v(out_ideal_ny_p) AT=2125n"
+  },
+  {
+   "name": "s_ideal_ny_p_18",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_18 FIND v(out_ideal_ny_p) AT=2225n"
+  },
+  {
+   "name": "s_ideal_ny_p_19",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_19 FIND v(out_ideal_ny_p) AT=2325n"
+  },
+  {
+   "name": "s_ideal_ny_p_20",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_20 FIND v(out_ideal_ny_p) AT=2425n"
+  },
+  {
+   "name": "s_ideal_ny_p_21",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_21 FIND v(out_ideal_ny_p) AT=2525n"
+  },
+  {
+   "name": "s_ideal_ny_p_22",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_22 FIND v(out_ideal_ny_p) AT=2625n"
+  },
+  {
+   "name": "s_ideal_ny_p_23",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_23 FIND v(out_ideal_ny_p) AT=2725n"
+  },
+  {
+   "name": "s_ideal_ny_p_24",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_24 FIND v(out_ideal_ny_p) AT=2825n"
+  },
+  {
+   "name": "s_ideal_ny_p_25",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_25 FIND v(out_ideal_ny_p) AT=2925n"
+  },
+  {
+   "name": "s_ideal_ny_p_26",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_26 FIND v(out_ideal_ny_p) AT=3025n"
+  },
+  {
+   "name": "s_ideal_ny_p_27",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_27 FIND v(out_ideal_ny_p) AT=3125n"
+  },
+  {
+   "name": "s_ideal_ny_p_28",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_28 FIND v(out_ideal_ny_p) AT=3225n"
+  },
+  {
+   "name": "s_ideal_ny_p_29",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_29 FIND v(out_ideal_ny_p) AT=3325n"
+  },
+  {
+   "name": "s_ideal_ny_p_30",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_30 FIND v(out_ideal_ny_p) AT=3425n"
+  },
+  {
+   "name": "s_ideal_ny_p_31",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_31 FIND v(out_ideal_ny_p) AT=3525n"
+  },
+  {
+   "name": "s_ideal_ny_p_32",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_32 FIND v(out_ideal_ny_p) AT=3625n"
+  },
+  {
+   "name": "s_ideal_ny_p_33",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_33 FIND v(out_ideal_ny_p) AT=3725n"
+  },
+  {
+   "name": "s_ideal_ny_p_34",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_34 FIND v(out_ideal_ny_p) AT=3825n"
+  },
+  {
+   "name": "s_ideal_ny_p_35",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_35 FIND v(out_ideal_ny_p) AT=3925n"
+  },
+  {
+   "name": "s_ideal_ny_p_36",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_36 FIND v(out_ideal_ny_p) AT=4025n"
+  },
+  {
+   "name": "s_ideal_ny_p_37",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_37 FIND v(out_ideal_ny_p) AT=4125n"
+  },
+  {
+   "name": "s_ideal_ny_p_38",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_38 FIND v(out_ideal_ny_p) AT=4225n"
+  },
+  {
+   "name": "s_ideal_ny_p_39",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_39 FIND v(out_ideal_ny_p) AT=4325n"
+  },
+  {
+   "name": "s_ideal_ny_p_40",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_40 FIND v(out_ideal_ny_p) AT=4425n"
+  },
+  {
+   "name": "s_ideal_ny_p_41",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_41 FIND v(out_ideal_ny_p) AT=4525n"
+  },
+  {
+   "name": "s_ideal_ny_p_42",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_42 FIND v(out_ideal_ny_p) AT=4625n"
+  },
+  {
+   "name": "s_ideal_ny_p_43",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_43 FIND v(out_ideal_ny_p) AT=4725n"
+  },
+  {
+   "name": "s_ideal_ny_p_44",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_44 FIND v(out_ideal_ny_p) AT=4825n"
+  },
+  {
+   "name": "s_ideal_ny_p_45",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_45 FIND v(out_ideal_ny_p) AT=4925n"
+  },
+  {
+   "name": "s_ideal_ny_p_46",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_46 FIND v(out_ideal_ny_p) AT=5025n"
+  },
+  {
+   "name": "s_ideal_ny_p_47",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_47 FIND v(out_ideal_ny_p) AT=5125n"
+  },
+  {
+   "name": "s_ideal_ny_p_48",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_48 FIND v(out_ideal_ny_p) AT=5225n"
+  },
+  {
+   "name": "s_ideal_ny_p_49",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_49 FIND v(out_ideal_ny_p) AT=5325n"
+  },
+  {
+   "name": "s_ideal_ny_p_50",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_50 FIND v(out_ideal_ny_p) AT=5425n"
+  },
+  {
+   "name": "s_ideal_ny_p_51",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_51 FIND v(out_ideal_ny_p) AT=5525n"
+  },
+  {
+   "name": "s_ideal_ny_p_52",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_52 FIND v(out_ideal_ny_p) AT=5625n"
+  },
+  {
+   "name": "s_ideal_ny_p_53",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_53 FIND v(out_ideal_ny_p) AT=5725n"
+  },
+  {
+   "name": "s_ideal_ny_p_54",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_54 FIND v(out_ideal_ny_p) AT=5825n"
+  },
+  {
+   "name": "s_ideal_ny_p_55",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_55 FIND v(out_ideal_ny_p) AT=5925n"
+  },
+  {
+   "name": "s_ideal_ny_p_56",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_56 FIND v(out_ideal_ny_p) AT=6025n"
+  },
+  {
+   "name": "s_ideal_ny_p_57",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_57 FIND v(out_ideal_ny_p) AT=6125n"
+  },
+  {
+   "name": "s_ideal_ny_p_58",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_58 FIND v(out_ideal_ny_p) AT=6225n"
+  },
+  {
+   "name": "s_ideal_ny_p_59",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_59 FIND v(out_ideal_ny_p) AT=6325n"
+  },
+  {
+   "name": "s_ideal_ny_p_60",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_60 FIND v(out_ideal_ny_p) AT=6425n"
+  },
+  {
+   "name": "s_ideal_ny_p_61",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_61 FIND v(out_ideal_ny_p) AT=6525n"
+  },
+  {
+   "name": "s_ideal_ny_p_62",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_62 FIND v(out_ideal_ny_p) AT=6625n"
+  },
+  {
+   "name": "s_ideal_ny_p_63",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_p_63 FIND v(out_ideal_ny_p) AT=6725n"
+  },
+  {
+   "name": "s_ideal_ny_n_00",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_00 FIND v(out_ideal_ny_n) AT=425n"
+  },
+  {
+   "name": "s_ideal_ny_n_01",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_01 FIND v(out_ideal_ny_n) AT=525n"
+  },
+  {
+   "name": "s_ideal_ny_n_02",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_02 FIND v(out_ideal_ny_n) AT=625n"
+  },
+  {
+   "name": "s_ideal_ny_n_03",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_03 FIND v(out_ideal_ny_n) AT=725n"
+  },
+  {
+   "name": "s_ideal_ny_n_04",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_04 FIND v(out_ideal_ny_n) AT=825n"
+  },
+  {
+   "name": "s_ideal_ny_n_05",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_05 FIND v(out_ideal_ny_n) AT=925n"
+  },
+  {
+   "name": "s_ideal_ny_n_06",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_06 FIND v(out_ideal_ny_n) AT=1025n"
+  },
+  {
+   "name": "s_ideal_ny_n_07",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_07 FIND v(out_ideal_ny_n) AT=1125n"
+  },
+  {
+   "name": "s_ideal_ny_n_08",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_08 FIND v(out_ideal_ny_n) AT=1225n"
+  },
+  {
+   "name": "s_ideal_ny_n_09",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_09 FIND v(out_ideal_ny_n) AT=1325n"
+  },
+  {
+   "name": "s_ideal_ny_n_10",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_10 FIND v(out_ideal_ny_n) AT=1425n"
+  },
+  {
+   "name": "s_ideal_ny_n_11",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_11 FIND v(out_ideal_ny_n) AT=1525n"
+  },
+  {
+   "name": "s_ideal_ny_n_12",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_12 FIND v(out_ideal_ny_n) AT=1625n"
+  },
+  {
+   "name": "s_ideal_ny_n_13",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_13 FIND v(out_ideal_ny_n) AT=1725n"
+  },
+  {
+   "name": "s_ideal_ny_n_14",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_14 FIND v(out_ideal_ny_n) AT=1825n"
+  },
+  {
+   "name": "s_ideal_ny_n_15",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_15 FIND v(out_ideal_ny_n) AT=1925n"
+  },
+  {
+   "name": "s_ideal_ny_n_16",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_16 FIND v(out_ideal_ny_n) AT=2025n"
+  },
+  {
+   "name": "s_ideal_ny_n_17",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_17 FIND v(out_ideal_ny_n) AT=2125n"
+  },
+  {
+   "name": "s_ideal_ny_n_18",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_18 FIND v(out_ideal_ny_n) AT=2225n"
+  },
+  {
+   "name": "s_ideal_ny_n_19",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_19 FIND v(out_ideal_ny_n) AT=2325n"
+  },
+  {
+   "name": "s_ideal_ny_n_20",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_20 FIND v(out_ideal_ny_n) AT=2425n"
+  },
+  {
+   "name": "s_ideal_ny_n_21",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_21 FIND v(out_ideal_ny_n) AT=2525n"
+  },
+  {
+   "name": "s_ideal_ny_n_22",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_22 FIND v(out_ideal_ny_n) AT=2625n"
+  },
+  {
+   "name": "s_ideal_ny_n_23",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_23 FIND v(out_ideal_ny_n) AT=2725n"
+  },
+  {
+   "name": "s_ideal_ny_n_24",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_24 FIND v(out_ideal_ny_n) AT=2825n"
+  },
+  {
+   "name": "s_ideal_ny_n_25",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_25 FIND v(out_ideal_ny_n) AT=2925n"
+  },
+  {
+   "name": "s_ideal_ny_n_26",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_26 FIND v(out_ideal_ny_n) AT=3025n"
+  },
+  {
+   "name": "s_ideal_ny_n_27",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_27 FIND v(out_ideal_ny_n) AT=3125n"
+  },
+  {
+   "name": "s_ideal_ny_n_28",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_28 FIND v(out_ideal_ny_n) AT=3225n"
+  },
+  {
+   "name": "s_ideal_ny_n_29",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_29 FIND v(out_ideal_ny_n) AT=3325n"
+  },
+  {
+   "name": "s_ideal_ny_n_30",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_30 FIND v(out_ideal_ny_n) AT=3425n"
+  },
+  {
+   "name": "s_ideal_ny_n_31",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_31 FIND v(out_ideal_ny_n) AT=3525n"
+  },
+  {
+   "name": "s_ideal_ny_n_32",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_32 FIND v(out_ideal_ny_n) AT=3625n"
+  },
+  {
+   "name": "s_ideal_ny_n_33",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_33 FIND v(out_ideal_ny_n) AT=3725n"
+  },
+  {
+   "name": "s_ideal_ny_n_34",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_34 FIND v(out_ideal_ny_n) AT=3825n"
+  },
+  {
+   "name": "s_ideal_ny_n_35",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_35 FIND v(out_ideal_ny_n) AT=3925n"
+  },
+  {
+   "name": "s_ideal_ny_n_36",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_36 FIND v(out_ideal_ny_n) AT=4025n"
+  },
+  {
+   "name": "s_ideal_ny_n_37",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_37 FIND v(out_ideal_ny_n) AT=4125n"
+  },
+  {
+   "name": "s_ideal_ny_n_38",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_38 FIND v(out_ideal_ny_n) AT=4225n"
+  },
+  {
+   "name": "s_ideal_ny_n_39",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_39 FIND v(out_ideal_ny_n) AT=4325n"
+  },
+  {
+   "name": "s_ideal_ny_n_40",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_40 FIND v(out_ideal_ny_n) AT=4425n"
+  },
+  {
+   "name": "s_ideal_ny_n_41",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_41 FIND v(out_ideal_ny_n) AT=4525n"
+  },
+  {
+   "name": "s_ideal_ny_n_42",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_42 FIND v(out_ideal_ny_n) AT=4625n"
+  },
+  {
+   "name": "s_ideal_ny_n_43",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_43 FIND v(out_ideal_ny_n) AT=4725n"
+  },
+  {
+   "name": "s_ideal_ny_n_44",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_44 FIND v(out_ideal_ny_n) AT=4825n"
+  },
+  {
+   "name": "s_ideal_ny_n_45",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_45 FIND v(out_ideal_ny_n) AT=4925n"
+  },
+  {
+   "name": "s_ideal_ny_n_46",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_46 FIND v(out_ideal_ny_n) AT=5025n"
+  },
+  {
+   "name": "s_ideal_ny_n_47",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_47 FIND v(out_ideal_ny_n) AT=5125n"
+  },
+  {
+   "name": "s_ideal_ny_n_48",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_48 FIND v(out_ideal_ny_n) AT=5225n"
+  },
+  {
+   "name": "s_ideal_ny_n_49",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_49 FIND v(out_ideal_ny_n) AT=5325n"
+  },
+  {
+   "name": "s_ideal_ny_n_50",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_50 FIND v(out_ideal_ny_n) AT=5425n"
+  },
+  {
+   "name": "s_ideal_ny_n_51",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_51 FIND v(out_ideal_ny_n) AT=5525n"
+  },
+  {
+   "name": "s_ideal_ny_n_52",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_52 FIND v(out_ideal_ny_n) AT=5625n"
+  },
+  {
+   "name": "s_ideal_ny_n_53",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_53 FIND v(out_ideal_ny_n) AT=5725n"
+  },
+  {
+   "name": "s_ideal_ny_n_54",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_54 FIND v(out_ideal_ny_n) AT=5825n"
+  },
+  {
+   "name": "s_ideal_ny_n_55",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_55 FIND v(out_ideal_ny_n) AT=5925n"
+  },
+  {
+   "name": "s_ideal_ny_n_56",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_56 FIND v(out_ideal_ny_n) AT=6025n"
+  },
+  {
+   "name": "s_ideal_ny_n_57",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_57 FIND v(out_ideal_ny_n) AT=6125n"
+  },
+  {
+   "name": "s_ideal_ny_n_58",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_58 FIND v(out_ideal_ny_n) AT=6225n"
+  },
+  {
+   "name": "s_ideal_ny_n_59",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_59 FIND v(out_ideal_ny_n) AT=6325n"
+  },
+  {
+   "name": "s_ideal_ny_n_60",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_60 FIND v(out_ideal_ny_n) AT=6425n"
+  },
+  {
+   "name": "s_ideal_ny_n_61",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_61 FIND v(out_ideal_ny_n) AT=6525n"
+  },
+  {
+   "name": "s_ideal_ny_n_62",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_62 FIND v(out_ideal_ny_n) AT=6625n"
+  },
+  {
+   "name": "s_ideal_ny_n_63",
+   "unit": "V",
+   "spice": ".meas tran s_ideal_ny_n_63 FIND v(out_ideal_ny_n) AT=6725n"
+  },
+  {
+   "name": "s_nmos_lo_p_00",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_00 FIND v(out_nmos_lo_p) AT=425n"
+  },
+  {
+   "name": "s_nmos_lo_p_01",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_01 FIND v(out_nmos_lo_p) AT=525n"
+  },
+  {
+   "name": "s_nmos_lo_p_02",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_02 FIND v(out_nmos_lo_p) AT=625n"
+  },
+  {
+   "name": "s_nmos_lo_p_03",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_03 FIND v(out_nmos_lo_p) AT=725n"
+  },
+  {
+   "name": "s_nmos_lo_p_04",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_04 FIND v(out_nmos_lo_p) AT=825n"
+  },
+  {
+   "name": "s_nmos_lo_p_05",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_05 FIND v(out_nmos_lo_p) AT=925n"
+  },
+  {
+   "name": "s_nmos_lo_p_06",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_06 FIND v(out_nmos_lo_p) AT=1025n"
+  },
+  {
+   "name": "s_nmos_lo_p_07",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_07 FIND v(out_nmos_lo_p) AT=1125n"
+  },
+  {
+   "name": "s_nmos_lo_p_08",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_08 FIND v(out_nmos_lo_p) AT=1225n"
+  },
+  {
+   "name": "s_nmos_lo_p_09",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_09 FIND v(out_nmos_lo_p) AT=1325n"
+  },
+  {
+   "name": "s_nmos_lo_p_10",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_10 FIND v(out_nmos_lo_p) AT=1425n"
+  },
+  {
+   "name": "s_nmos_lo_p_11",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_11 FIND v(out_nmos_lo_p) AT=1525n"
+  },
+  {
+   "name": "s_nmos_lo_p_12",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_12 FIND v(out_nmos_lo_p) AT=1625n"
+  },
+  {
+   "name": "s_nmos_lo_p_13",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_13 FIND v(out_nmos_lo_p) AT=1725n"
+  },
+  {
+   "name": "s_nmos_lo_p_14",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_14 FIND v(out_nmos_lo_p) AT=1825n"
+  },
+  {
+   "name": "s_nmos_lo_p_15",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_15 FIND v(out_nmos_lo_p) AT=1925n"
+  },
+  {
+   "name": "s_nmos_lo_p_16",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_16 FIND v(out_nmos_lo_p) AT=2025n"
+  },
+  {
+   "name": "s_nmos_lo_p_17",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_17 FIND v(out_nmos_lo_p) AT=2125n"
+  },
+  {
+   "name": "s_nmos_lo_p_18",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_18 FIND v(out_nmos_lo_p) AT=2225n"
+  },
+  {
+   "name": "s_nmos_lo_p_19",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_19 FIND v(out_nmos_lo_p) AT=2325n"
+  },
+  {
+   "name": "s_nmos_lo_p_20",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_20 FIND v(out_nmos_lo_p) AT=2425n"
+  },
+  {
+   "name": "s_nmos_lo_p_21",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_21 FIND v(out_nmos_lo_p) AT=2525n"
+  },
+  {
+   "name": "s_nmos_lo_p_22",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_22 FIND v(out_nmos_lo_p) AT=2625n"
+  },
+  {
+   "name": "s_nmos_lo_p_23",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_23 FIND v(out_nmos_lo_p) AT=2725n"
+  },
+  {
+   "name": "s_nmos_lo_p_24",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_24 FIND v(out_nmos_lo_p) AT=2825n"
+  },
+  {
+   "name": "s_nmos_lo_p_25",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_25 FIND v(out_nmos_lo_p) AT=2925n"
+  },
+  {
+   "name": "s_nmos_lo_p_26",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_26 FIND v(out_nmos_lo_p) AT=3025n"
+  },
+  {
+   "name": "s_nmos_lo_p_27",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_27 FIND v(out_nmos_lo_p) AT=3125n"
+  },
+  {
+   "name": "s_nmos_lo_p_28",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_28 FIND v(out_nmos_lo_p) AT=3225n"
+  },
+  {
+   "name": "s_nmos_lo_p_29",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_29 FIND v(out_nmos_lo_p) AT=3325n"
+  },
+  {
+   "name": "s_nmos_lo_p_30",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_30 FIND v(out_nmos_lo_p) AT=3425n"
+  },
+  {
+   "name": "s_nmos_lo_p_31",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_31 FIND v(out_nmos_lo_p) AT=3525n"
+  },
+  {
+   "name": "s_nmos_lo_p_32",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_32 FIND v(out_nmos_lo_p) AT=3625n"
+  },
+  {
+   "name": "s_nmos_lo_p_33",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_33 FIND v(out_nmos_lo_p) AT=3725n"
+  },
+  {
+   "name": "s_nmos_lo_p_34",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_34 FIND v(out_nmos_lo_p) AT=3825n"
+  },
+  {
+   "name": "s_nmos_lo_p_35",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_35 FIND v(out_nmos_lo_p) AT=3925n"
+  },
+  {
+   "name": "s_nmos_lo_p_36",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_36 FIND v(out_nmos_lo_p) AT=4025n"
+  },
+  {
+   "name": "s_nmos_lo_p_37",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_37 FIND v(out_nmos_lo_p) AT=4125n"
+  },
+  {
+   "name": "s_nmos_lo_p_38",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_38 FIND v(out_nmos_lo_p) AT=4225n"
+  },
+  {
+   "name": "s_nmos_lo_p_39",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_39 FIND v(out_nmos_lo_p) AT=4325n"
+  },
+  {
+   "name": "s_nmos_lo_p_40",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_40 FIND v(out_nmos_lo_p) AT=4425n"
+  },
+  {
+   "name": "s_nmos_lo_p_41",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_41 FIND v(out_nmos_lo_p) AT=4525n"
+  },
+  {
+   "name": "s_nmos_lo_p_42",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_42 FIND v(out_nmos_lo_p) AT=4625n"
+  },
+  {
+   "name": "s_nmos_lo_p_43",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_43 FIND v(out_nmos_lo_p) AT=4725n"
+  },
+  {
+   "name": "s_nmos_lo_p_44",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_44 FIND v(out_nmos_lo_p) AT=4825n"
+  },
+  {
+   "name": "s_nmos_lo_p_45",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_45 FIND v(out_nmos_lo_p) AT=4925n"
+  },
+  {
+   "name": "s_nmos_lo_p_46",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_46 FIND v(out_nmos_lo_p) AT=5025n"
+  },
+  {
+   "name": "s_nmos_lo_p_47",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_47 FIND v(out_nmos_lo_p) AT=5125n"
+  },
+  {
+   "name": "s_nmos_lo_p_48",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_48 FIND v(out_nmos_lo_p) AT=5225n"
+  },
+  {
+   "name": "s_nmos_lo_p_49",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_49 FIND v(out_nmos_lo_p) AT=5325n"
+  },
+  {
+   "name": "s_nmos_lo_p_50",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_50 FIND v(out_nmos_lo_p) AT=5425n"
+  },
+  {
+   "name": "s_nmos_lo_p_51",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_51 FIND v(out_nmos_lo_p) AT=5525n"
+  },
+  {
+   "name": "s_nmos_lo_p_52",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_52 FIND v(out_nmos_lo_p) AT=5625n"
+  },
+  {
+   "name": "s_nmos_lo_p_53",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_53 FIND v(out_nmos_lo_p) AT=5725n"
+  },
+  {
+   "name": "s_nmos_lo_p_54",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_54 FIND v(out_nmos_lo_p) AT=5825n"
+  },
+  {
+   "name": "s_nmos_lo_p_55",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_55 FIND v(out_nmos_lo_p) AT=5925n"
+  },
+  {
+   "name": "s_nmos_lo_p_56",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_56 FIND v(out_nmos_lo_p) AT=6025n"
+  },
+  {
+   "name": "s_nmos_lo_p_57",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_57 FIND v(out_nmos_lo_p) AT=6125n"
+  },
+  {
+   "name": "s_nmos_lo_p_58",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_58 FIND v(out_nmos_lo_p) AT=6225n"
+  },
+  {
+   "name": "s_nmos_lo_p_59",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_59 FIND v(out_nmos_lo_p) AT=6325n"
+  },
+  {
+   "name": "s_nmos_lo_p_60",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_60 FIND v(out_nmos_lo_p) AT=6425n"
+  },
+  {
+   "name": "s_nmos_lo_p_61",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_61 FIND v(out_nmos_lo_p) AT=6525n"
+  },
+  {
+   "name": "s_nmos_lo_p_62",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_62 FIND v(out_nmos_lo_p) AT=6625n"
+  },
+  {
+   "name": "s_nmos_lo_p_63",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_p_63 FIND v(out_nmos_lo_p) AT=6725n"
+  },
+  {
+   "name": "s_nmos_lo_n_00",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_00 FIND v(out_nmos_lo_n) AT=425n"
+  },
+  {
+   "name": "s_nmos_lo_n_01",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_01 FIND v(out_nmos_lo_n) AT=525n"
+  },
+  {
+   "name": "s_nmos_lo_n_02",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_02 FIND v(out_nmos_lo_n) AT=625n"
+  },
+  {
+   "name": "s_nmos_lo_n_03",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_03 FIND v(out_nmos_lo_n) AT=725n"
+  },
+  {
+   "name": "s_nmos_lo_n_04",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_04 FIND v(out_nmos_lo_n) AT=825n"
+  },
+  {
+   "name": "s_nmos_lo_n_05",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_05 FIND v(out_nmos_lo_n) AT=925n"
+  },
+  {
+   "name": "s_nmos_lo_n_06",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_06 FIND v(out_nmos_lo_n) AT=1025n"
+  },
+  {
+   "name": "s_nmos_lo_n_07",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_07 FIND v(out_nmos_lo_n) AT=1125n"
+  },
+  {
+   "name": "s_nmos_lo_n_08",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_08 FIND v(out_nmos_lo_n) AT=1225n"
+  },
+  {
+   "name": "s_nmos_lo_n_09",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_09 FIND v(out_nmos_lo_n) AT=1325n"
+  },
+  {
+   "name": "s_nmos_lo_n_10",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_10 FIND v(out_nmos_lo_n) AT=1425n"
+  },
+  {
+   "name": "s_nmos_lo_n_11",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_11 FIND v(out_nmos_lo_n) AT=1525n"
+  },
+  {
+   "name": "s_nmos_lo_n_12",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_12 FIND v(out_nmos_lo_n) AT=1625n"
+  },
+  {
+   "name": "s_nmos_lo_n_13",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_13 FIND v(out_nmos_lo_n) AT=1725n"
+  },
+  {
+   "name": "s_nmos_lo_n_14",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_14 FIND v(out_nmos_lo_n) AT=1825n"
+  },
+  {
+   "name": "s_nmos_lo_n_15",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_15 FIND v(out_nmos_lo_n) AT=1925n"
+  },
+  {
+   "name": "s_nmos_lo_n_16",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_16 FIND v(out_nmos_lo_n) AT=2025n"
+  },
+  {
+   "name": "s_nmos_lo_n_17",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_17 FIND v(out_nmos_lo_n) AT=2125n"
+  },
+  {
+   "name": "s_nmos_lo_n_18",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_18 FIND v(out_nmos_lo_n) AT=2225n"
+  },
+  {
+   "name": "s_nmos_lo_n_19",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_19 FIND v(out_nmos_lo_n) AT=2325n"
+  },
+  {
+   "name": "s_nmos_lo_n_20",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_20 FIND v(out_nmos_lo_n) AT=2425n"
+  },
+  {
+   "name": "s_nmos_lo_n_21",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_21 FIND v(out_nmos_lo_n) AT=2525n"
+  },
+  {
+   "name": "s_nmos_lo_n_22",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_22 FIND v(out_nmos_lo_n) AT=2625n"
+  },
+  {
+   "name": "s_nmos_lo_n_23",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_23 FIND v(out_nmos_lo_n) AT=2725n"
+  },
+  {
+   "name": "s_nmos_lo_n_24",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_24 FIND v(out_nmos_lo_n) AT=2825n"
+  },
+  {
+   "name": "s_nmos_lo_n_25",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_25 FIND v(out_nmos_lo_n) AT=2925n"
+  },
+  {
+   "name": "s_nmos_lo_n_26",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_26 FIND v(out_nmos_lo_n) AT=3025n"
+  },
+  {
+   "name": "s_nmos_lo_n_27",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_27 FIND v(out_nmos_lo_n) AT=3125n"
+  },
+  {
+   "name": "s_nmos_lo_n_28",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_28 FIND v(out_nmos_lo_n) AT=3225n"
+  },
+  {
+   "name": "s_nmos_lo_n_29",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_29 FIND v(out_nmos_lo_n) AT=3325n"
+  },
+  {
+   "name": "s_nmos_lo_n_30",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_30 FIND v(out_nmos_lo_n) AT=3425n"
+  },
+  {
+   "name": "s_nmos_lo_n_31",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_31 FIND v(out_nmos_lo_n) AT=3525n"
+  },
+  {
+   "name": "s_nmos_lo_n_32",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_32 FIND v(out_nmos_lo_n) AT=3625n"
+  },
+  {
+   "name": "s_nmos_lo_n_33",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_33 FIND v(out_nmos_lo_n) AT=3725n"
+  },
+  {
+   "name": "s_nmos_lo_n_34",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_34 FIND v(out_nmos_lo_n) AT=3825n"
+  },
+  {
+   "name": "s_nmos_lo_n_35",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_35 FIND v(out_nmos_lo_n) AT=3925n"
+  },
+  {
+   "name": "s_nmos_lo_n_36",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_36 FIND v(out_nmos_lo_n) AT=4025n"
+  },
+  {
+   "name": "s_nmos_lo_n_37",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_37 FIND v(out_nmos_lo_n) AT=4125n"
+  },
+  {
+   "name": "s_nmos_lo_n_38",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_38 FIND v(out_nmos_lo_n) AT=4225n"
+  },
+  {
+   "name": "s_nmos_lo_n_39",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_39 FIND v(out_nmos_lo_n) AT=4325n"
+  },
+  {
+   "name": "s_nmos_lo_n_40",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_40 FIND v(out_nmos_lo_n) AT=4425n"
+  },
+  {
+   "name": "s_nmos_lo_n_41",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_41 FIND v(out_nmos_lo_n) AT=4525n"
+  },
+  {
+   "name": "s_nmos_lo_n_42",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_42 FIND v(out_nmos_lo_n) AT=4625n"
+  },
+  {
+   "name": "s_nmos_lo_n_43",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_43 FIND v(out_nmos_lo_n) AT=4725n"
+  },
+  {
+   "name": "s_nmos_lo_n_44",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_44 FIND v(out_nmos_lo_n) AT=4825n"
+  },
+  {
+   "name": "s_nmos_lo_n_45",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_45 FIND v(out_nmos_lo_n) AT=4925n"
+  },
+  {
+   "name": "s_nmos_lo_n_46",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_46 FIND v(out_nmos_lo_n) AT=5025n"
+  },
+  {
+   "name": "s_nmos_lo_n_47",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_47 FIND v(out_nmos_lo_n) AT=5125n"
+  },
+  {
+   "name": "s_nmos_lo_n_48",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_48 FIND v(out_nmos_lo_n) AT=5225n"
+  },
+  {
+   "name": "s_nmos_lo_n_49",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_49 FIND v(out_nmos_lo_n) AT=5325n"
+  },
+  {
+   "name": "s_nmos_lo_n_50",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_50 FIND v(out_nmos_lo_n) AT=5425n"
+  },
+  {
+   "name": "s_nmos_lo_n_51",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_51 FIND v(out_nmos_lo_n) AT=5525n"
+  },
+  {
+   "name": "s_nmos_lo_n_52",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_52 FIND v(out_nmos_lo_n) AT=5625n"
+  },
+  {
+   "name": "s_nmos_lo_n_53",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_53 FIND v(out_nmos_lo_n) AT=5725n"
+  },
+  {
+   "name": "s_nmos_lo_n_54",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_54 FIND v(out_nmos_lo_n) AT=5825n"
+  },
+  {
+   "name": "s_nmos_lo_n_55",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_55 FIND v(out_nmos_lo_n) AT=5925n"
+  },
+  {
+   "name": "s_nmos_lo_n_56",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_56 FIND v(out_nmos_lo_n) AT=6025n"
+  },
+  {
+   "name": "s_nmos_lo_n_57",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_57 FIND v(out_nmos_lo_n) AT=6125n"
+  },
+  {
+   "name": "s_nmos_lo_n_58",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_58 FIND v(out_nmos_lo_n) AT=6225n"
+  },
+  {
+   "name": "s_nmos_lo_n_59",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_59 FIND v(out_nmos_lo_n) AT=6325n"
+  },
+  {
+   "name": "s_nmos_lo_n_60",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_60 FIND v(out_nmos_lo_n) AT=6425n"
+  },
+  {
+   "name": "s_nmos_lo_n_61",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_61 FIND v(out_nmos_lo_n) AT=6525n"
+  },
+  {
+   "name": "s_nmos_lo_n_62",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_62 FIND v(out_nmos_lo_n) AT=6625n"
+  },
+  {
+   "name": "s_nmos_lo_n_63",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_lo_n_63 FIND v(out_nmos_lo_n) AT=6725n"
+  },
+  {
+   "name": "s_nmos_ny_p_00",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_00 FIND v(out_nmos_ny_p) AT=425n"
+  },
+  {
+   "name": "s_nmos_ny_p_01",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_01 FIND v(out_nmos_ny_p) AT=525n"
+  },
+  {
+   "name": "s_nmos_ny_p_02",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_02 FIND v(out_nmos_ny_p) AT=625n"
+  },
+  {
+   "name": "s_nmos_ny_p_03",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_03 FIND v(out_nmos_ny_p) AT=725n"
+  },
+  {
+   "name": "s_nmos_ny_p_04",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_04 FIND v(out_nmos_ny_p) AT=825n"
+  },
+  {
+   "name": "s_nmos_ny_p_05",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_05 FIND v(out_nmos_ny_p) AT=925n"
+  },
+  {
+   "name": "s_nmos_ny_p_06",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_06 FIND v(out_nmos_ny_p) AT=1025n"
+  },
+  {
+   "name": "s_nmos_ny_p_07",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_07 FIND v(out_nmos_ny_p) AT=1125n"
+  },
+  {
+   "name": "s_nmos_ny_p_08",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_08 FIND v(out_nmos_ny_p) AT=1225n"
+  },
+  {
+   "name": "s_nmos_ny_p_09",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_09 FIND v(out_nmos_ny_p) AT=1325n"
+  },
+  {
+   "name": "s_nmos_ny_p_10",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_10 FIND v(out_nmos_ny_p) AT=1425n"
+  },
+  {
+   "name": "s_nmos_ny_p_11",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_11 FIND v(out_nmos_ny_p) AT=1525n"
+  },
+  {
+   "name": "s_nmos_ny_p_12",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_12 FIND v(out_nmos_ny_p) AT=1625n"
+  },
+  {
+   "name": "s_nmos_ny_p_13",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_13 FIND v(out_nmos_ny_p) AT=1725n"
+  },
+  {
+   "name": "s_nmos_ny_p_14",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_14 FIND v(out_nmos_ny_p) AT=1825n"
+  },
+  {
+   "name": "s_nmos_ny_p_15",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_15 FIND v(out_nmos_ny_p) AT=1925n"
+  },
+  {
+   "name": "s_nmos_ny_p_16",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_16 FIND v(out_nmos_ny_p) AT=2025n"
+  },
+  {
+   "name": "s_nmos_ny_p_17",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_17 FIND v(out_nmos_ny_p) AT=2125n"
+  },
+  {
+   "name": "s_nmos_ny_p_18",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_18 FIND v(out_nmos_ny_p) AT=2225n"
+  },
+  {
+   "name": "s_nmos_ny_p_19",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_19 FIND v(out_nmos_ny_p) AT=2325n"
+  },
+  {
+   "name": "s_nmos_ny_p_20",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_20 FIND v(out_nmos_ny_p) AT=2425n"
+  },
+  {
+   "name": "s_nmos_ny_p_21",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_21 FIND v(out_nmos_ny_p) AT=2525n"
+  },
+  {
+   "name": "s_nmos_ny_p_22",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_22 FIND v(out_nmos_ny_p) AT=2625n"
+  },
+  {
+   "name": "s_nmos_ny_p_23",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_23 FIND v(out_nmos_ny_p) AT=2725n"
+  },
+  {
+   "name": "s_nmos_ny_p_24",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_24 FIND v(out_nmos_ny_p) AT=2825n"
+  },
+  {
+   "name": "s_nmos_ny_p_25",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_25 FIND v(out_nmos_ny_p) AT=2925n"
+  },
+  {
+   "name": "s_nmos_ny_p_26",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_26 FIND v(out_nmos_ny_p) AT=3025n"
+  },
+  {
+   "name": "s_nmos_ny_p_27",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_27 FIND v(out_nmos_ny_p) AT=3125n"
+  },
+  {
+   "name": "s_nmos_ny_p_28",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_28 FIND v(out_nmos_ny_p) AT=3225n"
+  },
+  {
+   "name": "s_nmos_ny_p_29",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_29 FIND v(out_nmos_ny_p) AT=3325n"
+  },
+  {
+   "name": "s_nmos_ny_p_30",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_30 FIND v(out_nmos_ny_p) AT=3425n"
+  },
+  {
+   "name": "s_nmos_ny_p_31",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_31 FIND v(out_nmos_ny_p) AT=3525n"
+  },
+  {
+   "name": "s_nmos_ny_p_32",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_32 FIND v(out_nmos_ny_p) AT=3625n"
+  },
+  {
+   "name": "s_nmos_ny_p_33",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_33 FIND v(out_nmos_ny_p) AT=3725n"
+  },
+  {
+   "name": "s_nmos_ny_p_34",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_34 FIND v(out_nmos_ny_p) AT=3825n"
+  },
+  {
+   "name": "s_nmos_ny_p_35",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_35 FIND v(out_nmos_ny_p) AT=3925n"
+  },
+  {
+   "name": "s_nmos_ny_p_36",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_36 FIND v(out_nmos_ny_p) AT=4025n"
+  },
+  {
+   "name": "s_nmos_ny_p_37",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_37 FIND v(out_nmos_ny_p) AT=4125n"
+  },
+  {
+   "name": "s_nmos_ny_p_38",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_38 FIND v(out_nmos_ny_p) AT=4225n"
+  },
+  {
+   "name": "s_nmos_ny_p_39",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_39 FIND v(out_nmos_ny_p) AT=4325n"
+  },
+  {
+   "name": "s_nmos_ny_p_40",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_40 FIND v(out_nmos_ny_p) AT=4425n"
+  },
+  {
+   "name": "s_nmos_ny_p_41",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_41 FIND v(out_nmos_ny_p) AT=4525n"
+  },
+  {
+   "name": "s_nmos_ny_p_42",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_42 FIND v(out_nmos_ny_p) AT=4625n"
+  },
+  {
+   "name": "s_nmos_ny_p_43",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_43 FIND v(out_nmos_ny_p) AT=4725n"
+  },
+  {
+   "name": "s_nmos_ny_p_44",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_44 FIND v(out_nmos_ny_p) AT=4825n"
+  },
+  {
+   "name": "s_nmos_ny_p_45",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_45 FIND v(out_nmos_ny_p) AT=4925n"
+  },
+  {
+   "name": "s_nmos_ny_p_46",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_46 FIND v(out_nmos_ny_p) AT=5025n"
+  },
+  {
+   "name": "s_nmos_ny_p_47",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_47 FIND v(out_nmos_ny_p) AT=5125n"
+  },
+  {
+   "name": "s_nmos_ny_p_48",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_48 FIND v(out_nmos_ny_p) AT=5225n"
+  },
+  {
+   "name": "s_nmos_ny_p_49",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_49 FIND v(out_nmos_ny_p) AT=5325n"
+  },
+  {
+   "name": "s_nmos_ny_p_50",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_50 FIND v(out_nmos_ny_p) AT=5425n"
+  },
+  {
+   "name": "s_nmos_ny_p_51",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_51 FIND v(out_nmos_ny_p) AT=5525n"
+  },
+  {
+   "name": "s_nmos_ny_p_52",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_52 FIND v(out_nmos_ny_p) AT=5625n"
+  },
+  {
+   "name": "s_nmos_ny_p_53",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_53 FIND v(out_nmos_ny_p) AT=5725n"
+  },
+  {
+   "name": "s_nmos_ny_p_54",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_54 FIND v(out_nmos_ny_p) AT=5825n"
+  },
+  {
+   "name": "s_nmos_ny_p_55",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_55 FIND v(out_nmos_ny_p) AT=5925n"
+  },
+  {
+   "name": "s_nmos_ny_p_56",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_56 FIND v(out_nmos_ny_p) AT=6025n"
+  },
+  {
+   "name": "s_nmos_ny_p_57",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_57 FIND v(out_nmos_ny_p) AT=6125n"
+  },
+  {
+   "name": "s_nmos_ny_p_58",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_58 FIND v(out_nmos_ny_p) AT=6225n"
+  },
+  {
+   "name": "s_nmos_ny_p_59",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_59 FIND v(out_nmos_ny_p) AT=6325n"
+  },
+  {
+   "name": "s_nmos_ny_p_60",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_60 FIND v(out_nmos_ny_p) AT=6425n"
+  },
+  {
+   "name": "s_nmos_ny_p_61",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_61 FIND v(out_nmos_ny_p) AT=6525n"
+  },
+  {
+   "name": "s_nmos_ny_p_62",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_62 FIND v(out_nmos_ny_p) AT=6625n"
+  },
+  {
+   "name": "s_nmos_ny_p_63",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_p_63 FIND v(out_nmos_ny_p) AT=6725n"
+  },
+  {
+   "name": "s_nmos_ny_n_00",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_00 FIND v(out_nmos_ny_n) AT=425n"
+  },
+  {
+   "name": "s_nmos_ny_n_01",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_01 FIND v(out_nmos_ny_n) AT=525n"
+  },
+  {
+   "name": "s_nmos_ny_n_02",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_02 FIND v(out_nmos_ny_n) AT=625n"
+  },
+  {
+   "name": "s_nmos_ny_n_03",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_03 FIND v(out_nmos_ny_n) AT=725n"
+  },
+  {
+   "name": "s_nmos_ny_n_04",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_04 FIND v(out_nmos_ny_n) AT=825n"
+  },
+  {
+   "name": "s_nmos_ny_n_05",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_05 FIND v(out_nmos_ny_n) AT=925n"
+  },
+  {
+   "name": "s_nmos_ny_n_06",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_06 FIND v(out_nmos_ny_n) AT=1025n"
+  },
+  {
+   "name": "s_nmos_ny_n_07",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_07 FIND v(out_nmos_ny_n) AT=1125n"
+  },
+  {
+   "name": "s_nmos_ny_n_08",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_08 FIND v(out_nmos_ny_n) AT=1225n"
+  },
+  {
+   "name": "s_nmos_ny_n_09",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_09 FIND v(out_nmos_ny_n) AT=1325n"
+  },
+  {
+   "name": "s_nmos_ny_n_10",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_10 FIND v(out_nmos_ny_n) AT=1425n"
+  },
+  {
+   "name": "s_nmos_ny_n_11",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_11 FIND v(out_nmos_ny_n) AT=1525n"
+  },
+  {
+   "name": "s_nmos_ny_n_12",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_12 FIND v(out_nmos_ny_n) AT=1625n"
+  },
+  {
+   "name": "s_nmos_ny_n_13",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_13 FIND v(out_nmos_ny_n) AT=1725n"
+  },
+  {
+   "name": "s_nmos_ny_n_14",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_14 FIND v(out_nmos_ny_n) AT=1825n"
+  },
+  {
+   "name": "s_nmos_ny_n_15",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_15 FIND v(out_nmos_ny_n) AT=1925n"
+  },
+  {
+   "name": "s_nmos_ny_n_16",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_16 FIND v(out_nmos_ny_n) AT=2025n"
+  },
+  {
+   "name": "s_nmos_ny_n_17",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_17 FIND v(out_nmos_ny_n) AT=2125n"
+  },
+  {
+   "name": "s_nmos_ny_n_18",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_18 FIND v(out_nmos_ny_n) AT=2225n"
+  },
+  {
+   "name": "s_nmos_ny_n_19",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_19 FIND v(out_nmos_ny_n) AT=2325n"
+  },
+  {
+   "name": "s_nmos_ny_n_20",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_20 FIND v(out_nmos_ny_n) AT=2425n"
+  },
+  {
+   "name": "s_nmos_ny_n_21",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_21 FIND v(out_nmos_ny_n) AT=2525n"
+  },
+  {
+   "name": "s_nmos_ny_n_22",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_22 FIND v(out_nmos_ny_n) AT=2625n"
+  },
+  {
+   "name": "s_nmos_ny_n_23",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_23 FIND v(out_nmos_ny_n) AT=2725n"
+  },
+  {
+   "name": "s_nmos_ny_n_24",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_24 FIND v(out_nmos_ny_n) AT=2825n"
+  },
+  {
+   "name": "s_nmos_ny_n_25",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_25 FIND v(out_nmos_ny_n) AT=2925n"
+  },
+  {
+   "name": "s_nmos_ny_n_26",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_26 FIND v(out_nmos_ny_n) AT=3025n"
+  },
+  {
+   "name": "s_nmos_ny_n_27",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_27 FIND v(out_nmos_ny_n) AT=3125n"
+  },
+  {
+   "name": "s_nmos_ny_n_28",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_28 FIND v(out_nmos_ny_n) AT=3225n"
+  },
+  {
+   "name": "s_nmos_ny_n_29",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_29 FIND v(out_nmos_ny_n) AT=3325n"
+  },
+  {
+   "name": "s_nmos_ny_n_30",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_30 FIND v(out_nmos_ny_n) AT=3425n"
+  },
+  {
+   "name": "s_nmos_ny_n_31",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_31 FIND v(out_nmos_ny_n) AT=3525n"
+  },
+  {
+   "name": "s_nmos_ny_n_32",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_32 FIND v(out_nmos_ny_n) AT=3625n"
+  },
+  {
+   "name": "s_nmos_ny_n_33",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_33 FIND v(out_nmos_ny_n) AT=3725n"
+  },
+  {
+   "name": "s_nmos_ny_n_34",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_34 FIND v(out_nmos_ny_n) AT=3825n"
+  },
+  {
+   "name": "s_nmos_ny_n_35",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_35 FIND v(out_nmos_ny_n) AT=3925n"
+  },
+  {
+   "name": "s_nmos_ny_n_36",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_36 FIND v(out_nmos_ny_n) AT=4025n"
+  },
+  {
+   "name": "s_nmos_ny_n_37",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_37 FIND v(out_nmos_ny_n) AT=4125n"
+  },
+  {
+   "name": "s_nmos_ny_n_38",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_38 FIND v(out_nmos_ny_n) AT=4225n"
+  },
+  {
+   "name": "s_nmos_ny_n_39",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_39 FIND v(out_nmos_ny_n) AT=4325n"
+  },
+  {
+   "name": "s_nmos_ny_n_40",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_40 FIND v(out_nmos_ny_n) AT=4425n"
+  },
+  {
+   "name": "s_nmos_ny_n_41",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_41 FIND v(out_nmos_ny_n) AT=4525n"
+  },
+  {
+   "name": "s_nmos_ny_n_42",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_42 FIND v(out_nmos_ny_n) AT=4625n"
+  },
+  {
+   "name": "s_nmos_ny_n_43",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_43 FIND v(out_nmos_ny_n) AT=4725n"
+  },
+  {
+   "name": "s_nmos_ny_n_44",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_44 FIND v(out_nmos_ny_n) AT=4825n"
+  },
+  {
+   "name": "s_nmos_ny_n_45",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_45 FIND v(out_nmos_ny_n) AT=4925n"
+  },
+  {
+   "name": "s_nmos_ny_n_46",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_46 FIND v(out_nmos_ny_n) AT=5025n"
+  },
+  {
+   "name": "s_nmos_ny_n_47",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_47 FIND v(out_nmos_ny_n) AT=5125n"
+  },
+  {
+   "name": "s_nmos_ny_n_48",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_48 FIND v(out_nmos_ny_n) AT=5225n"
+  },
+  {
+   "name": "s_nmos_ny_n_49",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_49 FIND v(out_nmos_ny_n) AT=5325n"
+  },
+  {
+   "name": "s_nmos_ny_n_50",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_50 FIND v(out_nmos_ny_n) AT=5425n"
+  },
+  {
+   "name": "s_nmos_ny_n_51",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_51 FIND v(out_nmos_ny_n) AT=5525n"
+  },
+  {
+   "name": "s_nmos_ny_n_52",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_52 FIND v(out_nmos_ny_n) AT=5625n"
+  },
+  {
+   "name": "s_nmos_ny_n_53",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_53 FIND v(out_nmos_ny_n) AT=5725n"
+  },
+  {
+   "name": "s_nmos_ny_n_54",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_54 FIND v(out_nmos_ny_n) AT=5825n"
+  },
+  {
+   "name": "s_nmos_ny_n_55",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_55 FIND v(out_nmos_ny_n) AT=5925n"
+  },
+  {
+   "name": "s_nmos_ny_n_56",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_56 FIND v(out_nmos_ny_n) AT=6025n"
+  },
+  {
+   "name": "s_nmos_ny_n_57",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_57 FIND v(out_nmos_ny_n) AT=6125n"
+  },
+  {
+   "name": "s_nmos_ny_n_58",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_58 FIND v(out_nmos_ny_n) AT=6225n"
+  },
+  {
+   "name": "s_nmos_ny_n_59",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_59 FIND v(out_nmos_ny_n) AT=6325n"
+  },
+  {
+   "name": "s_nmos_ny_n_60",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_60 FIND v(out_nmos_ny_n) AT=6425n"
+  },
+  {
+   "name": "s_nmos_ny_n_61",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_61 FIND v(out_nmos_ny_n) AT=6525n"
+  },
+  {
+   "name": "s_nmos_ny_n_62",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_62 FIND v(out_nmos_ny_n) AT=6625n"
+  },
+  {
+   "name": "s_nmos_ny_n_63",
+   "unit": "V",
+   "spice": ".meas tran s_nmos_ny_n_63 FIND v(out_nmos_ny_n) AT=6725n"
+  },
+  {
+   "name": "v000_max",
+   "unit": "V",
+   "spice": ".meas tran v000_max MAX v(d_v000)"
+  },
+  {
+   "name": "v000_min",
+   "unit": "V",
+   "spice": ".meas tran v000_min MIN v(d_v000)"
+  },
+  {
+   "name": "v001_max",
+   "unit": "V",
+   "spice": ".meas tran v001_max MAX v(d_v001)"
+  },
+  {
+   "name": "v001_min",
+   "unit": "V",
+   "spice": ".meas tran v001_min MIN v(d_v001)"
+  },
+  {
+   "name": "v002_max",
+   "unit": "V",
+   "spice": ".meas tran v002_max MAX v(d_v002)"
+  },
+  {
+   "name": "v002_min",
+   "unit": "V",
+   "spice": ".meas tran v002_min MIN v(d_v002)"
+  },
+  {
+   "name": "v003_max",
+   "unit": "V",
+   "spice": ".meas tran v003_max MAX v(xboot_lo_p.g)"
+  },
+  {
+   "name": "v003_min",
+   "unit": "V",
+   "spice": ".meas tran v003_min MIN v(xboot_lo_p.g)"
+  },
+  {
+   "name": "v004_max",
+   "unit": "V",
+   "spice": ".meas tran v004_max MAX v(out_boot_lo_p)"
+  },
+  {
+   "name": "v004_min",
+   "unit": "V",
+   "spice": ".meas tran v004_min MIN v(out_boot_lo_p)"
+  },
+  {
+   "name": "v005_max",
+   "unit": "V",
+   "spice": ".meas tran v005_max MAX v(in_boot_lo_p)"
+  },
+  {
+   "name": "v005_min",
+   "unit": "V",
+   "spice": ".meas tran v005_min MIN v(in_boot_lo_p)"
+  },
+  {
+   "name": "v006_max",
+   "unit": "V",
+   "spice": ".meas tran v006_max MAX v(clkb)"
+  },
+  {
+   "name": "v006_min",
+   "unit": "V",
+   "spice": ".meas tran v006_min MIN v(clkb)"
+  },
+  {
+   "name": "v007_max",
+   "unit": "V",
+   "spice": ".meas tran v007_max MAX v(d_v007)"
+  },
+  {
+   "name": "v007_min",
+   "unit": "V",
+   "spice": ".meas tran v007_min MIN v(d_v007)"
+  },
+  {
+   "name": "v008_max",
+   "unit": "V",
+   "spice": ".meas tran v008_max MAX v(xboot_lo_p.b)"
+  },
+  {
+   "name": "v008_min",
+   "unit": "V",
+   "spice": ".meas tran v008_min MIN v(xboot_lo_p.b)"
+  },
+  {
+   "name": "v009_max",
+   "unit": "V",
+   "spice": ".meas tran v009_max MAX v(d_v009)"
+  },
+  {
+   "name": "v009_min",
+   "unit": "V",
+   "spice": ".meas tran v009_min MIN v(d_v009)"
+  },
+  {
+   "name": "v010_max",
+   "unit": "V",
+   "spice": ".meas tran v010_max MAX v(d_v010)"
+  },
+  {
+   "name": "v010_min",
+   "unit": "V",
+   "spice": ".meas tran v010_min MIN v(d_v010)"
+  },
+  {
+   "name": "v011_max",
+   "unit": "V",
+   "spice": ".meas tran v011_max MAX v(d_v011)"
+  },
+  {
+   "name": "v011_min",
+   "unit": "V",
+   "spice": ".meas tran v011_min MIN v(d_v011)"
+  },
+  {
+   "name": "v012_max",
+   "unit": "V",
+   "spice": ".meas tran v012_max MAX v(d_v012)"
+  },
+  {
+   "name": "v012_min",
+   "unit": "V",
+   "spice": ".meas tran v012_min MIN v(d_v012)"
+  },
+  {
+   "name": "v013_max",
+   "unit": "V",
+   "spice": ".meas tran v013_max MAX v(d_v013)"
+  },
+  {
+   "name": "v013_min",
+   "unit": "V",
+   "spice": ".meas tran v013_min MIN v(d_v013)"
+  },
+  {
+   "name": "v014_max",
+   "unit": "V",
+   "spice": ".meas tran v014_max MAX v(d_v014)"
+  },
+  {
+   "name": "v014_min",
+   "unit": "V",
+   "spice": ".meas tran v014_min MIN v(d_v014)"
+  },
+  {
+   "name": "v015_max",
+   "unit": "V",
+   "spice": ".meas tran v015_max MAX v(d_v015)"
+  },
+  {
+   "name": "v015_min",
+   "unit": "V",
+   "spice": ".meas tran v015_min MIN v(d_v015)"
+  },
+  {
+   "name": "v016_max",
+   "unit": "V",
+   "spice": ".meas tran v016_max MAX v(d_v016)"
+  },
+  {
+   "name": "v016_min",
+   "unit": "V",
+   "spice": ".meas tran v016_min MIN v(d_v016)"
+  },
+  {
+   "name": "v017_max",
+   "unit": "V",
+   "spice": ".meas tran v017_max MAX v(d_v017)"
+  },
+  {
+   "name": "v017_min",
+   "unit": "V",
+   "spice": ".meas tran v017_min MIN v(d_v017)"
+  },
+  {
+   "name": "v018_max",
+   "unit": "V",
+   "spice": ".meas tran v018_max MAX v(vdd)"
+  },
+  {
+   "name": "v018_min",
+   "unit": "V",
+   "spice": ".meas tran v018_min MIN v(vdd)"
+  },
+  {
+   "name": "v019_max",
+   "unit": "V",
+   "spice": ".meas tran v019_max MAX v(xboot_lo_p.x)"
+  },
+  {
+   "name": "v019_min",
+   "unit": "V",
+   "spice": ".meas tran v019_min MIN v(xboot_lo_p.x)"
+  },
+  {
+   "name": "v020_max",
+   "unit": "V",
+   "spice": ".meas tran v020_max MAX v(d_v020)"
+  },
+  {
+   "name": "v020_min",
+   "unit": "V",
+   "spice": ".meas tran v020_min MIN v(d_v020)"
+  },
+  {
+   "name": "v021_max",
+   "unit": "V",
+   "spice": ".meas tran v021_max MAX v(d_v021)"
+  },
+  {
+   "name": "v021_min",
+   "unit": "V",
+   "spice": ".meas tran v021_min MIN v(d_v021)"
+  },
+  {
+   "name": "v022_max",
+   "unit": "V",
+   "spice": ".meas tran v022_max MAX v(d_v022)"
+  },
+  {
+   "name": "v022_min",
+   "unit": "V",
+   "spice": ".meas tran v022_min MIN v(d_v022)"
+  },
+  {
+   "name": "v023_max",
+   "unit": "V",
+   "spice": ".meas tran v023_max MAX v(d_v023)"
+  },
+  {
+   "name": "v023_min",
+   "unit": "V",
+   "spice": ".meas tran v023_min MIN v(d_v023)"
+  },
+  {
+   "name": "v024_max",
+   "unit": "V",
+   "spice": ".meas tran v024_max MAX v(d_v024)"
+  },
+  {
+   "name": "v024_min",
+   "unit": "V",
+   "spice": ".meas tran v024_min MIN v(d_v024)"
+  },
+  {
+   "name": "v025_max",
+   "unit": "V",
+   "spice": ".meas tran v025_max MAX v(d_v025)"
+  },
+  {
+   "name": "v025_min",
+   "unit": "V",
+   "spice": ".meas tran v025_min MIN v(d_v025)"
+  },
+  {
+   "name": "v026_max",
+   "unit": "V",
+   "spice": ".meas tran v026_max MAX v(clk)"
+  },
+  {
+   "name": "v026_min",
+   "unit": "V",
+   "spice": ".meas tran v026_min MIN v(clk)"
+  },
+  {
+   "name": "v027_max",
+   "unit": "V",
+   "spice": ".meas tran v027_max MAX v(xboot_lo_p.e)"
+  },
+  {
+   "name": "v027_min",
+   "unit": "V",
+   "spice": ".meas tran v027_min MIN v(xboot_lo_p.e)"
+  },
+  {
+   "name": "v028_max",
+   "unit": "V",
+   "spice": ".meas tran v028_max MAX v(d_v028)"
+  },
+  {
+   "name": "v028_min",
+   "unit": "V",
+   "spice": ".meas tran v028_min MIN v(d_v028)"
+  },
+  {
+   "name": "v029_max",
+   "unit": "V",
+   "spice": ".meas tran v029_max MAX v(d_v029)"
+  },
+  {
+   "name": "v029_min",
+   "unit": "V",
+   "spice": ".meas tran v029_min MIN v(d_v029)"
+  },
+  {
+   "name": "v030_max",
+   "unit": "V",
+   "spice": ".meas tran v030_max MAX v(d_v030)"
+  },
+  {
+   "name": "v030_min",
+   "unit": "V",
+   "spice": ".meas tran v030_min MIN v(d_v030)"
+  },
+  {
+   "name": "v031_max",
+   "unit": "V",
+   "spice": ".meas tran v031_max MAX v(xboot_lo_n.g)"
+  },
+  {
+   "name": "v031_min",
+   "unit": "V",
+   "spice": ".meas tran v031_min MIN v(xboot_lo_n.g)"
+  },
+  {
+   "name": "v032_max",
+   "unit": "V",
+   "spice": ".meas tran v032_max MAX v(out_boot_lo_n)"
+  },
+  {
+   "name": "v032_min",
+   "unit": "V",
+   "spice": ".meas tran v032_min MIN v(out_boot_lo_n)"
+  },
+  {
+   "name": "v033_max",
+   "unit": "V",
+   "spice": ".meas tran v033_max MAX v(in_boot_lo_n)"
+  },
+  {
+   "name": "v033_min",
+   "unit": "V",
+   "spice": ".meas tran v033_min MIN v(in_boot_lo_n)"
+  },
+  {
+   "name": "v034_max",
+   "unit": "V",
+   "spice": ".meas tran v034_max MAX v(d_v034)"
+  },
+  {
+   "name": "v034_min",
+   "unit": "V",
+   "spice": ".meas tran v034_min MIN v(d_v034)"
+  },
+  {
+   "name": "v035_max",
+   "unit": "V",
+   "spice": ".meas tran v035_max MAX v(xboot_lo_n.b)"
+  },
+  {
+   "name": "v035_min",
+   "unit": "V",
+   "spice": ".meas tran v035_min MIN v(xboot_lo_n.b)"
+  },
+  {
+   "name": "v036_max",
+   "unit": "V",
+   "spice": ".meas tran v036_max MAX v(d_v036)"
+  },
+  {
+   "name": "v036_min",
+   "unit": "V",
+   "spice": ".meas tran v036_min MIN v(d_v036)"
+  },
+  {
+   "name": "v037_max",
+   "unit": "V",
+   "spice": ".meas tran v037_max MAX v(d_v037)"
+  },
+  {
+   "name": "v037_min",
+   "unit": "V",
+   "spice": ".meas tran v037_min MIN v(d_v037)"
+  },
+  {
+   "name": "v038_max",
+   "unit": "V",
+   "spice": ".meas tran v038_max MAX v(d_v038)"
+  },
+  {
+   "name": "v038_min",
+   "unit": "V",
+   "spice": ".meas tran v038_min MIN v(d_v038)"
+  },
+  {
+   "name": "v039_max",
+   "unit": "V",
+   "spice": ".meas tran v039_max MAX v(d_v039)"
+  },
+  {
+   "name": "v039_min",
+   "unit": "V",
+   "spice": ".meas tran v039_min MIN v(d_v039)"
+  },
+  {
+   "name": "v040_max",
+   "unit": "V",
+   "spice": ".meas tran v040_max MAX v(d_v040)"
+  },
+  {
+   "name": "v040_min",
+   "unit": "V",
+   "spice": ".meas tran v040_min MIN v(d_v040)"
+  },
+  {
+   "name": "v041_max",
+   "unit": "V",
+   "spice": ".meas tran v041_max MAX v(d_v041)"
+  },
+  {
+   "name": "v041_min",
+   "unit": "V",
+   "spice": ".meas tran v041_min MIN v(d_v041)"
+  },
+  {
+   "name": "v042_max",
+   "unit": "V",
+   "spice": ".meas tran v042_max MAX v(d_v042)"
+  },
+  {
+   "name": "v042_min",
+   "unit": "V",
+   "spice": ".meas tran v042_min MIN v(d_v042)"
+  },
+  {
+   "name": "v043_max",
+   "unit": "V",
+   "spice": ".meas tran v043_max MAX v(d_v043)"
+  },
+  {
+   "name": "v043_min",
+   "unit": "V",
+   "spice": ".meas tran v043_min MIN v(d_v043)"
+  },
+  {
+   "name": "v044_max",
+   "unit": "V",
+   "spice": ".meas tran v044_max MAX v(d_v044)"
+  },
+  {
+   "name": "v044_min",
+   "unit": "V",
+   "spice": ".meas tran v044_min MIN v(d_v044)"
+  },
+  {
+   "name": "v045_max",
+   "unit": "V",
+   "spice": ".meas tran v045_max MAX v(xboot_lo_n.x)"
+  },
+  {
+   "name": "v045_min",
+   "unit": "V",
+   "spice": ".meas tran v045_min MIN v(xboot_lo_n.x)"
+  },
+  {
+   "name": "v046_max",
+   "unit": "V",
+   "spice": ".meas tran v046_max MAX v(d_v046)"
+  },
+  {
+   "name": "v046_min",
+   "unit": "V",
+   "spice": ".meas tran v046_min MIN v(d_v046)"
+  },
+  {
+   "name": "v047_max",
+   "unit": "V",
+   "spice": ".meas tran v047_max MAX v(d_v047)"
+  },
+  {
+   "name": "v047_min",
+   "unit": "V",
+   "spice": ".meas tran v047_min MIN v(d_v047)"
+  },
+  {
+   "name": "v048_max",
+   "unit": "V",
+   "spice": ".meas tran v048_max MAX v(d_v048)"
+  },
+  {
+   "name": "v048_min",
+   "unit": "V",
+   "spice": ".meas tran v048_min MIN v(d_v048)"
+  },
+  {
+   "name": "v049_max",
+   "unit": "V",
+   "spice": ".meas tran v049_max MAX v(d_v049)"
+  },
+  {
+   "name": "v049_min",
+   "unit": "V",
+   "spice": ".meas tran v049_min MIN v(d_v049)"
+  },
+  {
+   "name": "v050_max",
+   "unit": "V",
+   "spice": ".meas tran v050_max MAX v(d_v050)"
+  },
+  {
+   "name": "v050_min",
+   "unit": "V",
+   "spice": ".meas tran v050_min MIN v(d_v050)"
+  },
+  {
+   "name": "v051_max",
+   "unit": "V",
+   "spice": ".meas tran v051_max MAX v(xboot_lo_n.e)"
+  },
+  {
+   "name": "v051_min",
+   "unit": "V",
+   "spice": ".meas tran v051_min MIN v(xboot_lo_n.e)"
+  },
+  {
+   "name": "v052_max",
+   "unit": "V",
+   "spice": ".meas tran v052_max MAX v(d_v052)"
+  },
+  {
+   "name": "v052_min",
+   "unit": "V",
+   "spice": ".meas tran v052_min MIN v(d_v052)"
+  },
+  {
+   "name": "v053_max",
+   "unit": "V",
+   "spice": ".meas tran v053_max MAX v(d_v053)"
+  },
+  {
+   "name": "v053_min",
+   "unit": "V",
+   "spice": ".meas tran v053_min MIN v(d_v053)"
+  },
+  {
+   "name": "v054_max",
+   "unit": "V",
+   "spice": ".meas tran v054_max MAX v(d_v054)"
+  },
+  {
+   "name": "v054_min",
+   "unit": "V",
+   "spice": ".meas tran v054_min MIN v(d_v054)"
+  },
+  {
+   "name": "v055_max",
+   "unit": "V",
+   "spice": ".meas tran v055_max MAX v(xboot_ny_p.g)"
+  },
+  {
+   "name": "v055_min",
+   "unit": "V",
+   "spice": ".meas tran v055_min MIN v(xboot_ny_p.g)"
+  },
+  {
+   "name": "v056_max",
+   "unit": "V",
+   "spice": ".meas tran v056_max MAX v(out_boot_ny_p)"
+  },
+  {
+   "name": "v056_min",
+   "unit": "V",
+   "spice": ".meas tran v056_min MIN v(out_boot_ny_p)"
+  },
+  {
+   "name": "v057_max",
+   "unit": "V",
+   "spice": ".meas tran v057_max MAX v(in_boot_ny_p)"
+  },
+  {
+   "name": "v057_min",
+   "unit": "V",
+   "spice": ".meas tran v057_min MIN v(in_boot_ny_p)"
+  },
+  {
+   "name": "v058_max",
+   "unit": "V",
+   "spice": ".meas tran v058_max MAX v(d_v058)"
+  },
+  {
+   "name": "v058_min",
+   "unit": "V",
+   "spice": ".meas tran v058_min MIN v(d_v058)"
+  },
+  {
+   "name": "v059_max",
+   "unit": "V",
+   "spice": ".meas tran v059_max MAX v(xboot_ny_p.b)"
+  },
+  {
+   "name": "v059_min",
+   "unit": "V",
+   "spice": ".meas tran v059_min MIN v(xboot_ny_p.b)"
+  },
+  {
+   "name": "v060_max",
+   "unit": "V",
+   "spice": ".meas tran v060_max MAX v(d_v060)"
+  },
+  {
+   "name": "v060_min",
+   "unit": "V",
+   "spice": ".meas tran v060_min MIN v(d_v060)"
+  },
+  {
+   "name": "v061_max",
+   "unit": "V",
+   "spice": ".meas tran v061_max MAX v(d_v061)"
+  },
+  {
+   "name": "v061_min",
+   "unit": "V",
+   "spice": ".meas tran v061_min MIN v(d_v061)"
+  },
+  {
+   "name": "v062_max",
+   "unit": "V",
+   "spice": ".meas tran v062_max MAX v(d_v062)"
+  },
+  {
+   "name": "v062_min",
+   "unit": "V",
+   "spice": ".meas tran v062_min MIN v(d_v062)"
+  },
+  {
+   "name": "v063_max",
+   "unit": "V",
+   "spice": ".meas tran v063_max MAX v(d_v063)"
+  },
+  {
+   "name": "v063_min",
+   "unit": "V",
+   "spice": ".meas tran v063_min MIN v(d_v063)"
+  },
+  {
+   "name": "v064_max",
+   "unit": "V",
+   "spice": ".meas tran v064_max MAX v(d_v064)"
+  },
+  {
+   "name": "v064_min",
+   "unit": "V",
+   "spice": ".meas tran v064_min MIN v(d_v064)"
+  },
+  {
+   "name": "v065_max",
+   "unit": "V",
+   "spice": ".meas tran v065_max MAX v(d_v065)"
+  },
+  {
+   "name": "v065_min",
+   "unit": "V",
+   "spice": ".meas tran v065_min MIN v(d_v065)"
+  },
+  {
+   "name": "v066_max",
+   "unit": "V",
+   "spice": ".meas tran v066_max MAX v(d_v066)"
+  },
+  {
+   "name": "v066_min",
+   "unit": "V",
+   "spice": ".meas tran v066_min MIN v(d_v066)"
+  },
+  {
+   "name": "v067_max",
+   "unit": "V",
+   "spice": ".meas tran v067_max MAX v(d_v067)"
+  },
+  {
+   "name": "v067_min",
+   "unit": "V",
+   "spice": ".meas tran v067_min MIN v(d_v067)"
+  },
+  {
+   "name": "v068_max",
+   "unit": "V",
+   "spice": ".meas tran v068_max MAX v(d_v068)"
+  },
+  {
+   "name": "v068_min",
+   "unit": "V",
+   "spice": ".meas tran v068_min MIN v(d_v068)"
+  },
+  {
+   "name": "v069_max",
+   "unit": "V",
+   "spice": ".meas tran v069_max MAX v(xboot_ny_p.x)"
+  },
+  {
+   "name": "v069_min",
+   "unit": "V",
+   "spice": ".meas tran v069_min MIN v(xboot_ny_p.x)"
+  },
+  {
+   "name": "v070_max",
+   "unit": "V",
+   "spice": ".meas tran v070_max MAX v(d_v070)"
+  },
+  {
+   "name": "v070_min",
+   "unit": "V",
+   "spice": ".meas tran v070_min MIN v(d_v070)"
+  },
+  {
+   "name": "v071_max",
+   "unit": "V",
+   "spice": ".meas tran v071_max MAX v(d_v071)"
+  },
+  {
+   "name": "v071_min",
+   "unit": "V",
+   "spice": ".meas tran v071_min MIN v(d_v071)"
+  },
+  {
+   "name": "v072_max",
+   "unit": "V",
+   "spice": ".meas tran v072_max MAX v(d_v072)"
+  },
+  {
+   "name": "v072_min",
+   "unit": "V",
+   "spice": ".meas tran v072_min MIN v(d_v072)"
+  },
+  {
+   "name": "v073_max",
+   "unit": "V",
+   "spice": ".meas tran v073_max MAX v(d_v073)"
+  },
+  {
+   "name": "v073_min",
+   "unit": "V",
+   "spice": ".meas tran v073_min MIN v(d_v073)"
+  },
+  {
+   "name": "v074_max",
+   "unit": "V",
+   "spice": ".meas tran v074_max MAX v(d_v074)"
+  },
+  {
+   "name": "v074_min",
+   "unit": "V",
+   "spice": ".meas tran v074_min MIN v(d_v074)"
+  },
+  {
+   "name": "v075_max",
+   "unit": "V",
+   "spice": ".meas tran v075_max MAX v(xboot_ny_p.e)"
+  },
+  {
+   "name": "v075_min",
+   "unit": "V",
+   "spice": ".meas tran v075_min MIN v(xboot_ny_p.e)"
+  },
+  {
+   "name": "v076_max",
+   "unit": "V",
+   "spice": ".meas tran v076_max MAX v(d_v076)"
+  },
+  {
+   "name": "v076_min",
+   "unit": "V",
+   "spice": ".meas tran v076_min MIN v(d_v076)"
+  },
+  {
+   "name": "v077_max",
+   "unit": "V",
+   "spice": ".meas tran v077_max MAX v(d_v077)"
+  },
+  {
+   "name": "v077_min",
+   "unit": "V",
+   "spice": ".meas tran v077_min MIN v(d_v077)"
+  },
+  {
+   "name": "v078_max",
+   "unit": "V",
+   "spice": ".meas tran v078_max MAX v(d_v078)"
+  },
+  {
+   "name": "v078_min",
+   "unit": "V",
+   "spice": ".meas tran v078_min MIN v(d_v078)"
+  },
+  {
+   "name": "v079_max",
+   "unit": "V",
+   "spice": ".meas tran v079_max MAX v(xboot_ny_n.g)"
+  },
+  {
+   "name": "v079_min",
+   "unit": "V",
+   "spice": ".meas tran v079_min MIN v(xboot_ny_n.g)"
+  },
+  {
+   "name": "v080_max",
+   "unit": "V",
+   "spice": ".meas tran v080_max MAX v(out_boot_ny_n)"
+  },
+  {
+   "name": "v080_min",
+   "unit": "V",
+   "spice": ".meas tran v080_min MIN v(out_boot_ny_n)"
+  },
+  {
+   "name": "v081_max",
+   "unit": "V",
+   "spice": ".meas tran v081_max MAX v(in_boot_ny_n)"
+  },
+  {
+   "name": "v081_min",
+   "unit": "V",
+   "spice": ".meas tran v081_min MIN v(in_boot_ny_n)"
+  },
+  {
+   "name": "v082_max",
+   "unit": "V",
+   "spice": ".meas tran v082_max MAX v(d_v082)"
+  },
+  {
+   "name": "v082_min",
+   "unit": "V",
+   "spice": ".meas tran v082_min MIN v(d_v082)"
+  },
+  {
+   "name": "v083_max",
+   "unit": "V",
+   "spice": ".meas tran v083_max MAX v(xboot_ny_n.b)"
+  },
+  {
+   "name": "v083_min",
+   "unit": "V",
+   "spice": ".meas tran v083_min MIN v(xboot_ny_n.b)"
+  },
+  {
+   "name": "v084_max",
+   "unit": "V",
+   "spice": ".meas tran v084_max MAX v(d_v084)"
+  },
+  {
+   "name": "v084_min",
+   "unit": "V",
+   "spice": ".meas tran v084_min MIN v(d_v084)"
+  },
+  {
+   "name": "v085_max",
+   "unit": "V",
+   "spice": ".meas tran v085_max MAX v(d_v085)"
+  },
+  {
+   "name": "v085_min",
+   "unit": "V",
+   "spice": ".meas tran v085_min MIN v(d_v085)"
+  },
+  {
+   "name": "v086_max",
+   "unit": "V",
+   "spice": ".meas tran v086_max MAX v(d_v086)"
+  },
+  {
+   "name": "v086_min",
+   "unit": "V",
+   "spice": ".meas tran v086_min MIN v(d_v086)"
+  },
+  {
+   "name": "v087_max",
+   "unit": "V",
+   "spice": ".meas tran v087_max MAX v(d_v087)"
+  },
+  {
+   "name": "v087_min",
+   "unit": "V",
+   "spice": ".meas tran v087_min MIN v(d_v087)"
+  },
+  {
+   "name": "v088_max",
+   "unit": "V",
+   "spice": ".meas tran v088_max MAX v(d_v088)"
+  },
+  {
+   "name": "v088_min",
+   "unit": "V",
+   "spice": ".meas tran v088_min MIN v(d_v088)"
+  },
+  {
+   "name": "v089_max",
+   "unit": "V",
+   "spice": ".meas tran v089_max MAX v(d_v089)"
+  },
+  {
+   "name": "v089_min",
+   "unit": "V",
+   "spice": ".meas tran v089_min MIN v(d_v089)"
+  },
+  {
+   "name": "v090_max",
+   "unit": "V",
+   "spice": ".meas tran v090_max MAX v(d_v090)"
+  },
+  {
+   "name": "v090_min",
+   "unit": "V",
+   "spice": ".meas tran v090_min MIN v(d_v090)"
+  },
+  {
+   "name": "v091_max",
+   "unit": "V",
+   "spice": ".meas tran v091_max MAX v(d_v091)"
+  },
+  {
+   "name": "v091_min",
+   "unit": "V",
+   "spice": ".meas tran v091_min MIN v(d_v091)"
+  },
+  {
+   "name": "v092_max",
+   "unit": "V",
+   "spice": ".meas tran v092_max MAX v(d_v092)"
+  },
+  {
+   "name": "v092_min",
+   "unit": "V",
+   "spice": ".meas tran v092_min MIN v(d_v092)"
+  },
+  {
+   "name": "v093_max",
+   "unit": "V",
+   "spice": ".meas tran v093_max MAX v(xboot_ny_n.x)"
+  },
+  {
+   "name": "v093_min",
+   "unit": "V",
+   "spice": ".meas tran v093_min MIN v(xboot_ny_n.x)"
+  },
+  {
+   "name": "v094_max",
+   "unit": "V",
+   "spice": ".meas tran v094_max MAX v(d_v094)"
+  },
+  {
+   "name": "v094_min",
+   "unit": "V",
+   "spice": ".meas tran v094_min MIN v(d_v094)"
+  },
+  {
+   "name": "v095_max",
+   "unit": "V",
+   "spice": ".meas tran v095_max MAX v(d_v095)"
+  },
+  {
+   "name": "v095_min",
+   "unit": "V",
+   "spice": ".meas tran v095_min MIN v(d_v095)"
+  },
+  {
+   "name": "v096_max",
+   "unit": "V",
+   "spice": ".meas tran v096_max MAX v(d_v096)"
+  },
+  {
+   "name": "v096_min",
+   "unit": "V",
+   "spice": ".meas tran v096_min MIN v(d_v096)"
+  },
+  {
+   "name": "v097_max",
+   "unit": "V",
+   "spice": ".meas tran v097_max MAX v(d_v097)"
+  },
+  {
+   "name": "v097_min",
+   "unit": "V",
+   "spice": ".meas tran v097_min MIN v(d_v097)"
+  },
+  {
+   "name": "v098_max",
+   "unit": "V",
+   "spice": ".meas tran v098_max MAX v(d_v098)"
+  },
+  {
+   "name": "v098_min",
+   "unit": "V",
+   "spice": ".meas tran v098_min MIN v(d_v098)"
+  },
+  {
+   "name": "v099_max",
+   "unit": "V",
+   "spice": ".meas tran v099_max MAX v(xboot_ny_n.e)"
+  },
+  {
+   "name": "v099_min",
+   "unit": "V",
+   "spice": ".meas tran v099_min MIN v(xboot_ny_n.e)"
+  }
+ ],
+ "options": {
+  "osdi_preload": [
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/psp103.osdi"
+   }
+  ],
+  "ngspice_init": [
+   "set measureprec=12",
+   "set numdgt=12"
+  ],
+  "timeout_s": 1800
+ }
+}

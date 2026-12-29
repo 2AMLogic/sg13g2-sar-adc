@@ -1,0 +1,689 @@
+{
+ "spec_commit": "7e3a20e",
+ "corners": [
+  {
+   "corner_id": "mos_tt/1.200V/27C",
+   "vdd": 1.2,
+   "dynamic": {
+    "boot_lo": {
+     "sfdr_db": 123.08911526812749,
+     "thd_db": -123.08484879001097,
+     "sndr_db": 121.02702726400057,
+     "amplitude_dbfs": -1.0170114633650518,
+     "spur_bin": 9,
+     "se_sfdr_db": 90.82122940002134,
+     "se_thd_db": -90.81861651972717
+    },
+    "boot_ny": {
+     "sfdr_db": 102.78479482996823,
+     "thd_db": -102.78110618250099,
+     "sndr_db": 100.86179355683308,
+     "amplitude_dbfs": -1.0199781125980332,
+     "spur_bin": 29,
+     "se_sfdr_db": 70.69958610616342,
+     "se_thd_db": -70.69686252247793
+    },
+    "ideal_lo": {
+     "sfdr_db": 188.71791156872587,
+     "thd_db": -229.22471227544253,
+     "sndr_db": 188.7085557006692,
+     "amplitude_dbfs": -1.0170246458948082,
+     "spur_bin": 32,
+     "se_sfdr_db": 188.71677102483775,
+     "se_thd_db": -229.2998006535868
+    },
+    "ideal_ny": {
+     "sfdr_db": 187.56626883629923,
+     "thd_db": -200.84690498482166,
+     "sndr_db": 186.85721836558739,
+     "amplitude_dbfs": -1.0216158215045876,
+     "spur_bin": 32,
+     "se_sfdr_db": 187.56637052521498,
+     "se_thd_db": -200.84971075723763
+    },
+    "nmos_lo": {
+     "sfdr_db": 11.392192393633628,
+     "thd_db": -17.123593939948197,
+     "sndr_db": 10.057278338821575,
+     "amplitude_dbfs": -1.470688412535972,
+     "spur_bin": 32,
+     "se_sfdr_db": 11.403300609354892,
+     "se_thd_db": -13.818609889704824
+    },
+    "nmos_ny": {
+     "sfdr_db": 12.08826855629862,
+     "thd_db": -20.126592601985074,
+     "sndr_db": 10.8064049405519,
+     "amplitude_dbfs": -1.7016784268785345,
+     "spur_bin": 32,
+     "se_sfdr_db": 11.588960232060504,
+     "se_thd_db": -13.836794478642968
+    }
+   },
+   "peaks": {
+    "MS": {
+     "vgs": 1.204672809974,
+     "vgd": 1.271582950736,
+     "vds": 1.189598046412,
+     "vgb": 2.276233670277,
+     "vdb": 1.203673832402,
+     "vsb": 1.18500720622
+    },
+    "M1": {
+     "vgs": 1.2,
+     "vgd": 1.216875898134,
+     "vds": 1.183282251118,
+     "vgb": 1.2,
+     "vdb": 1.183282251118,
+     "vsb": 0.0
+    },
+    "M2": {
+     "vgs": 1.30585872974,
+     "vgd": 1.271722432823,
+     "vds": 1.07824081352,
+     "vgb": 1.30585872974,
+     "vdb": 1.07824081352,
+     "vsb": 0.0
+    },
+    "M3": {
+     "vgs": 1.161229314231,
+     "vgd": 1.244635705346,
+     "vds": 1.30585872974,
+     "vgb": 1.161229314231,
+     "vdb": 1.30585872974,
+     "vsb": 0.0
+    },
+    "M4": {
+     "vgs": 1.204672809974,
+     "vgd": 1.129061238046,
+     "vds": 1.411388770843,
+     "vgb": 2.276233670277,
+     "vdb": 1.183282251118,
+     "vsb": 1.18500720622
+    },
+    "M7": {
+     "vgs": 1.27322799572,
+     "vgd": 1.271722432823,
+     "vds": 1.727751226324,
+     "vgb": 1.2,
+     "vdb": 2.276233670277,
+     "vsb": 1.105180318252
+    },
+    "M8": {
+     "vgs": 1.2,
+     "vgd": 1.201303118306,
+     "vds": 1.105180318252,
+     "vgb": 1.2,
+     "vdb": 1.105180318252,
+     "vsb": 0.0
+    },
+    "MIP": {
+     "vgs": 1.2,
+     "vgd": 1.424042987893,
+     "vds": 1.424042987893,
+     "vgb": 1.2,
+     "vdb": 1.424042987893,
+     "vsb": 0.0
+    },
+    "MIN": {
+     "vgs": 1.49778883625,
+     "vgd": 1.424042987893,
+     "vds": 1.239637025957,
+     "vgb": 1.2,
+     "vdb": 1.232680347579,
+     "vsb": 1.183282251118
+    },
+    "M9": {
+     "vgs": 1.129061238046,
+     "vgd": 1.244635705346,
+     "vds": 1.239637025957,
+     "vgb": 2.276233670277,
+     "vdb": 1.232680347579,
+     "vsb": 1.183282251118
+    }
+   }
+  }
+ ],
+ "stress": [
+  {
+   "device": "MS",
+   "pair": "vgs",
+   "peak_v": 1.204672809974,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "MS",
+   "pair": "vgd",
+   "peak_v": 1.271582950736,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "MS",
+   "pair": "vds",
+   "peak_v": 1.189598046412,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.5,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "MS",
+   "pair": "vgb",
+   "peak_v": 2.276233670277,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": true,
+   "corners_over": 1
+  },
+  {
+   "device": "MS",
+   "pair": "vdb",
+   "peak_v": 1.203673832402,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "MS",
+   "pair": "vsb",
+   "peak_v": 1.18500720622,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M1",
+   "pair": "vgs",
+   "peak_v": 1.2,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M1",
+   "pair": "vgd",
+   "peak_v": 1.216875898134,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M1",
+   "pair": "vds",
+   "peak_v": 1.183282251118,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.5,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M1",
+   "pair": "vgb",
+   "peak_v": 1.2,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M1",
+   "pair": "vdb",
+   "peak_v": 1.183282251118,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M1",
+   "pair": "vsb",
+   "peak_v": 0.0,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M2",
+   "pair": "vgs",
+   "peak_v": 1.30585872974,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M2",
+   "pair": "vgd",
+   "peak_v": 1.271722432823,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M2",
+   "pair": "vds",
+   "peak_v": 1.07824081352,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.5,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M2",
+   "pair": "vgb",
+   "peak_v": 1.30585872974,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M2",
+   "pair": "vdb",
+   "peak_v": 1.07824081352,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M2",
+   "pair": "vsb",
+   "peak_v": 0.0,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M3",
+   "pair": "vgs",
+   "peak_v": 1.161229314231,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M3",
+   "pair": "vgd",
+   "peak_v": 1.244635705346,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M3",
+   "pair": "vds",
+   "peak_v": 1.30585872974,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.5,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M3",
+   "pair": "vgb",
+   "peak_v": 1.161229314231,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M3",
+   "pair": "vdb",
+   "peak_v": 1.30585872974,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M3",
+   "pair": "vsb",
+   "peak_v": 0.0,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M4",
+   "pair": "vgs",
+   "peak_v": 1.204672809974,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M4",
+   "pair": "vgd",
+   "peak_v": 1.129061238046,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M4",
+   "pair": "vds",
+   "peak_v": 1.411388770843,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.5,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M4",
+   "pair": "vgb",
+   "peak_v": 2.276233670277,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": true,
+   "corners_over": 1
+  },
+  {
+   "device": "M4",
+   "pair": "vdb",
+   "peak_v": 1.183282251118,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M4",
+   "pair": "vsb",
+   "peak_v": 1.18500720622,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M7",
+   "pair": "vgs",
+   "peak_v": 1.27322799572,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M7",
+   "pair": "vgd",
+   "peak_v": 1.271722432823,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M7",
+   "pair": "vds",
+   "peak_v": 1.727751226324,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.5,
+   "over": true,
+   "corners_over": 1
+  },
+  {
+   "device": "M7",
+   "pair": "vgb",
+   "peak_v": 1.2,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M7",
+   "pair": "vdb",
+   "peak_v": 2.276233670277,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": true,
+   "corners_over": 1
+  },
+  {
+   "device": "M7",
+   "pair": "vsb",
+   "peak_v": 1.105180318252,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M8",
+   "pair": "vgs",
+   "peak_v": 1.2,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M8",
+   "pair": "vgd",
+   "peak_v": 1.201303118306,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M8",
+   "pair": "vds",
+   "peak_v": 1.105180318252,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.5,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M8",
+   "pair": "vgb",
+   "peak_v": 1.2,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M8",
+   "pair": "vdb",
+   "peak_v": 1.105180318252,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M8",
+   "pair": "vsb",
+   "peak_v": 0.0,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "MIP",
+   "pair": "vgs",
+   "peak_v": 1.2,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "MIP",
+   "pair": "vgd",
+   "peak_v": 1.424042987893,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "MIP",
+   "pair": "vds",
+   "peak_v": 1.424042987893,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.5,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "MIP",
+   "pair": "vgb",
+   "peak_v": 1.2,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "MIP",
+   "pair": "vdb",
+   "peak_v": 1.424042987893,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "MIP",
+   "pair": "vsb",
+   "peak_v": 0.0,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "MIN",
+   "pair": "vgs",
+   "peak_v": 1.49778883625,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "MIN",
+   "pair": "vgd",
+   "peak_v": 1.424042987893,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "MIN",
+   "pair": "vds",
+   "peak_v": 1.239637025957,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.5,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "MIN",
+   "pair": "vgb",
+   "peak_v": 1.2,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "MIN",
+   "pair": "vdb",
+   "peak_v": 1.232680347579,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "MIN",
+   "pair": "vsb",
+   "peak_v": 1.183282251118,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M9",
+   "pair": "vgs",
+   "peak_v": 1.129061238046,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M9",
+   "pair": "vgd",
+   "peak_v": 1.244635705346,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M9",
+   "pair": "vds",
+   "peak_v": 1.239637025957,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.5,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M9",
+   "pair": "vgb",
+   "peak_v": 2.276233670277,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": true,
+   "corners_over": 1
+  },
+  {
+   "device": "M9",
+   "pair": "vdb",
+   "peak_v": 1.232680347579,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  },
+  {
+   "device": "M9",
+   "pair": "vsb",
+   "peak_v": 1.183282251118,
+   "corner": "mos_tt/1.200V/27C",
+   "limit_v": 1.6,
+   "over": false,
+   "corners_over": 0
+  }
+ ]
+}
