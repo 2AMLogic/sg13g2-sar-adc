@@ -7,7 +7,7 @@ before ratification rests on the `proceed` decision recorded on issue #42
 (auto-selected, not an operator ruling).
 
 Design under test: [`design/bootsw/bootsw.spice`](../../design/bootsw/bootsw.spice).
-Results are under [`records/`](records/).
+Results are under [`records/`](records/); the first record covers 38 of the 45 grid points.
 
 ## Method
 
