@@ -41,6 +41,7 @@ SWITCHES = ("boot", "ideal", "nmos")
 SIDES = ("p", "n")
 R_IDEAL = 50             # ohm, constant: the ideal switch
 N_BITS = 10              # only sets the code scale handed to the FFT grader
+SE_CODE_FILL = 0.9       # one-side code swing / half scale; sets only its dBFS level
 
 # Named limits. VMAX: *_MAX in the PSP model cards of sg13g2_moslv_parm.lib.
 # VDS also has the 1.5 V maximum drain-source voltage of that file's header.
@@ -204,7 +205,7 @@ def spectrum_metrics(vp: list[float], vn: list[float], vdd: float, fk: str) -> d
     r = dynamic.analyze(codes, FREQS[fk], N_BITS)
     out = {k: r[k] for k in ("sfdr_db", "thd_db", "sndr_db", "amplitude_dbfs", "spur_bin")}
     # one side alone: what remains of even harmonics if the sides do not match
-    se = dynamic.analyze([half + (2 * p / vdd - 1) * 0.9 * half for p in vp],
+    se = dynamic.analyze([half + (2 * p / vdd - 1) * SE_CODE_FILL * half for p in vp],
                          FREQS[fk], N_BITS)
     out["se_sfdr_db"], out["se_thd_db"] = se["sfdr_db"], se["thd_db"]
     return out
