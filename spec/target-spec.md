@@ -32,10 +32,10 @@ PDK's own models) and the reproducible arithmetic in
 | `VCM` | `VREF/2` (`0.6 V` nominal): the common mode of both inputs and of the comparator. |
 | `LSB` | Differential `2·VREF / 2^10` = `2.34375 mV` at `VREF = 1.2 V` (`2.109375 mV` at `1.08 V`, `2.578125 mV` at `1.32 V`). |
 | `SNDR`, `SFDR`, `ENOB` | IEEE Std 1241-2010 definitions; `ENOB = (SNDR − 1.76) / 6.02`. |
-| `DNL_k`, `INL_k` | From the 1023 transition levels `T_1 … T_1023`: `DNL_k = (T_{k+1} − T_k)/Q − 1` and `INL_k = T_k − L(T_k)`, where `L` is the least-squares best-fit line through the measured levels and `Q` its slope. No missing codes ⇔ `DNL_k > −1 LSB` for every `k`. |
+| `DNL_k`, `INL_k` | From the 1023 transition levels `T_1 … T_1023`: `DNL_k = (T_{k+1} − T_k)/Q − 1` (`k = 1 … 1022`) and `INL_k = (T_k − (a + kQ))/Q` in LSB, where `a + kQ` is the least-squares best-fit line through the measured levels. No missing codes ⇔ `DNL_k > −1 LSB` for every `k` **and** both rail codes have positive width inside the differential input range: `T_1 > −VREF` (code 0) and `T_1023 < +VREF` (code 1023). |
 | `3σ` (statistical rows) | Yield of 99.73 %: the 99.73rd percentile of the per-draw maximum over all codes lies inside the bound. |
 | `FoM_W` | Walden figure of merit `P / (2^ENOB · f_S)` in fJ per conversion step. |
-| Power `P` | `VDD` times the average `VDD` supply current with the clock running and a full-scale input; the external reference and clock sources are not part of `P`. |
+| Power `P` | `VDD` times the average `VDD` supply current with the clock running and the dynamic-row stimulus (a −1 dBFS sine, see *Dynamic rows*); the external reference and clock sources are not part of `P`. |
 | Area | Bounding-box area of the committed top-level block, pad and seal ring excluded (`klt economy` → `bbox_area_mm2`). |
 
 ## Target table
@@ -134,8 +134,10 @@ points.
   polarity is graded.
 
 **Static linearity rows (`DNL`, `INL`).** The 1023 transition levels are
-found by bisection on the input at each analog PVT point, without noise,
-trim or calibration, on the schematic netlist and again post-layout. The
+found by bisection on the differential input over `−VREF` to `+VREF` at each
+analog PVT point, without noise, trim or calibration, on the schematic netlist
+and again post-layout. A transition with no crossing strictly inside that range
+leaves a code unreachable and counts as a missing code. The
 deterministic sweep is repeated at the capacitor process corners `cap_bcs`
 and `cap_wcs` at each row's binding point.
 
@@ -145,12 +147,16 @@ per-instance mismatch models (`capacitors_mod_mismatch.lib` through
 `mos_<corner>_mismatch`), at every analog PVT point: ≥ 2000 draws per point
 on a CDAC error model calibrated against the transistor-level netlist, and
 ≥ 200 transistor-level draws per point at the nine major-carry transitions
-(`reduced-code-set-major-carry`). Seeds are recorded; the negative control
+(`reduced-code-set-major-carry`) and at the rail transitions `T_1` and
+`T_1023`. Each draw's transition levels, in the model too, include its offset
+and gain error, which decide whether the rail codes are reachable. Seeds are recorded; the negative control
 is the same seeds with mismatch disabled (`mm_ok=0`, non-mismatch model
-sections), which must show zero spread. A row passes at a point when the
-99.73rd percentile of the per-draw `max|DNL|` (resp. `max|INL|`) is inside
-the bound. Report the percentile of each all-code maximum, the number of
-draws inside its bound and the total draw count at each point.
+sections), which must show zero spread. The `INL` row passes at a point when
+the 99.73rd percentile of the per-draw `max|INL|` is inside its bound. The
+`DNL` row passes when at least 99.73 % of draws have both `max|DNL|` inside
+its bound and no missing code, rail codes included. Report the percentile of
+each all-code maximum, the number of draws passing each row (and, for `DNL`,
+the number with a missing code) and the total draw count at each point.
 
 **Schedule condition.** The controller is instantiated with
 `SAMPLE_CYCLES = 4`; with `start` and `ready` held high a conversion then takes
@@ -241,9 +247,9 @@ point for `DNL` / `INL`.
   three gates that make the PDN evidence, in order: `power.pdn: true` in the
   P&R response; `status: match` **and** `power_connectivity.status: match`
   from `klt lvs` against a `gate-level-verilog` reference; and a `klt erc`
-  supply-spec run declaring `VDD` (`kind: supply`) and `VSS` (`kind:
-  ground`) over Metal1, TopMetal1 and TopMetal2, reporting one island per
-  supply and zero `missing_tie`. The straps keep the MIM clearance
+  supply-spec run declaring both `VDD` and `VSS` as `kind: supply` over
+  Metal1, TopMetal1 and TopMetal2, reporting one island per supply and zero
+  `missing_tie`. The straps keep the MIM clearance
   (`MIM.e`, 0.60 µm) from the CDAC: the digital partition's PDN stays inside
   the digital region. Wells and substrate in the analog partition are tied
   by drawn geometry declared in the same ERC spec's `ties[]`.
@@ -335,7 +341,9 @@ Offset error, gain error, comparator offset and kickback, absolute maximum
 ratings, ESD and latch-up, on-die supply and reference decoupling, and a
 serial interface are **not** rows of this specification. Each needs its own
 decision record before it is claimed; none may be inferred from the rows
-above. The rail-to-rail input range and the bootstrapped switches are therefore a
+above. The no-missing-codes condition of the `DNL` row does constrain offset
+and gain error at the two ends of the range (each rail transition must stay
+inside `±VREF`), without specifying either as a row. The rail-to-rail input range and the bootstrapped switches are therefore a
 design target: ratifying them needs the terminal-pair voltage extrema against
 applicable limits and acquisition settling across input and PVT. The
 bootstrapped input switch puts `VIN + VDD` (up to `2.64 V` at

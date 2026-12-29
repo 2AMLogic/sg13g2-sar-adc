@@ -103,6 +103,31 @@ class TestIdealConverter(unittest.TestCase):
                          [0, 0, 1, 1, 14, 15, 15])
 
 
+class TestRailCodes(unittest.TestCase):
+    """Transitions carry no width for codes 0 and M-1; the input range does."""
+
+    FULL = (0.0, float(CODES))  # ideal transitions sit at k = 1 .. M-1 LSB
+
+    def check(self, shift, expected):
+        levels = [t + shift for t in st.ideal_ramp(N_BITS)]
+        result = st.analyze_ramp(levels, N_BITS, "best_fit", input_range=self.FULL)
+        self.assertAlmostEqual(result["dnl_abs_max"], 0.0, places=9)
+        self.assertAlmostEqual(result["inl_abs_max"], 0.0, places=9)
+        self.assertEqual(result["missing_codes"], expected)
+        self.assertEqual(result["missing_code_count"], len(expected))
+
+    def test_ideal_reaches_both_rails(self):
+        self.check(0.0, [])
+
+    def test_shift_of_one_lsb_loses_a_rail_code(self):
+        self.check(-1.0, [0])
+        self.check(1.0, [CODES - 1])
+
+    def test_bad_input_range_is_refused(self):
+        with self.assertRaises(ValueError):
+            st.analyze_ramp(st.ideal_ramp(N_BITS), N_BITS, input_range=(1.0, 1.0))
+
+
 class TestPlantedDefects(unittest.TestCase):
     def _levels(self):
         return st.ideal_ramp(N_BITS)

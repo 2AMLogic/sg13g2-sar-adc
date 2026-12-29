@@ -352,7 +352,11 @@ ratified`.
 
 - Offset and gain error, comparator offset and kickback, absolute maximum
   ratings, ESD and latch-up, on-die decoupling, a serial interface: each is
-  a later decision record (named in the spec's "Deferred rows").
+  a later decision record (named in the spec's "Deferred rows"). The `DNL`
+  row's no-missing-codes condition includes both rail codes, so offset and
+  gain error must already leave each rail transition inside `±VREF`; with no
+  trim or calibration in this record, that is unproven and may prove the
+  tighter constraint on the comparator.
 - The bootstrap stress question, above.
 - The final comparator design against the 0.50 mV rms and 1.7 ns design
   targets. The noise target is 3.5 × below the sibling's worst measured point

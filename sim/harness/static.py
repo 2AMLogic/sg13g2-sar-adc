@@ -30,7 +30,8 @@ which the output code crosses from ``k-1`` to ``k``. An ideal ADC has
   for the endpoint line).
 
 INPUT FORMS. :func:`analyze_ramp` takes measured transition levels directly
-(a ramp or servo test); :func:`analyze_histogram` takes a code-density
+(a ramp or servo test; pass ``input_range`` to check the rail codes);
+:func:`analyze_histogram` takes a code-density
 histogram (a linear ramp or servo sweep over the full scale, where
 ``T[k]`` is the cumulative count up to code ``k-1`` divided by the total,
 expressed as a fraction of full scale). Both share :func:`linearity`.
@@ -176,7 +177,7 @@ def _fit_line(levels: list[float]) -> tuple[float, float]:
     return mean_t - slope * mean_k, slope
 
 
-def linearity(transitions, n_bits: int, line: str = "endpoint") -> dict:
+def linearity(transitions, n_bits: int, line: str = "endpoint", input_range=None) -> dict:
     """DNL and INL of a converter with the given transition levels.
 
     ``transitions`` holds ``T[1] .. T[M-1]`` in any consistent input unit
@@ -184,6 +185,11 @@ def linearity(transitions, n_bits: int, line: str = "endpoint") -> dict:
     ``line`` selects the INL reference line (:data:`LINES`). Raises
     ValueError for a malformed characteristic -- a non-positive actual LSB
     makes every LSB-referred figure meaningless -- rather than reporting one.
+
+    Transitions alone give no width for codes 0 and M-1. With ``input_range``
+    ``(low, high)``, in the unit of ``transitions``, a rail code with no
+    positive width inside that range (``T[1] <= low``, ``T[M-1] >= high``) is
+    reported missing; without it the rail codes are not checked.
     """
     levels = _check_transitions(transitions, n_bits)
     _check_line(line)
@@ -211,6 +217,14 @@ def linearity(transitions, n_bits: int, line: str = "endpoint") -> dict:
         if width <= 0:
             missing.append(k)
             non_monotonic = non_monotonic or width < 0
+    if input_range is not None:
+        low, high = input_range
+        if not (finite_real(low) and finite_real(high) and low < high):
+            raise ValueError(f"input_range {input_range!r} is not a finite (low, high) pair")
+        if levels[0] <= low:
+            missing.insert(0, 0)
+        if levels[-1] >= high:
+            missing.append(count - 1)
     for k in range(1, count):
         inl[k] = (levels[k - 1] - (base + lsb * k)) / lsb
     defined_dnl = [v for v in dnl if v is not None]
@@ -233,9 +247,9 @@ def linearity(transitions, n_bits: int, line: str = "endpoint") -> dict:
     }
 
 
-def analyze_ramp(transitions, n_bits: int, line: str = "endpoint") -> dict:
+def analyze_ramp(transitions, n_bits: int, line: str = "endpoint", input_range=None) -> dict:
     """:func:`linearity` on measured transition levels (a ramp / servo test)."""
-    return linearity(transitions, n_bits, line)
+    return linearity(transitions, n_bits, line, input_range)
 
 
 def analyze_histogram(counts, n_bits: int, line: str = "endpoint") -> dict:
