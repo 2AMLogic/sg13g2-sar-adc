@@ -5,9 +5,12 @@
 column of the target table says which rows are which.
 
 - **`ratified`** — scope and derived rows: binding. Design, simulation and
-  layout may lock to them.
-- **`design target`** — performance and area rows with no `sim/` record behind
-  them: proposed, not ratified. Design works toward the stated value, under
+  layout may lock to them. The status covers the `Target` column only: no
+  `Stretch` entry is ratified, and no feasible timing budget for the 25 MS/s
+  stretch exists yet (see *Timing* below).
+- **`design target`** — rows whose bound has no evidence behind it yet
+  (performance, area, reference drive, input range and switches, digital
+  timing): proposed, not ratified. Design works toward the stated value, under
   the test conditions below, and may not loosen it to make a result pass. A
   later decision record ratifies such a row once a `sim/` record backs it.
 
@@ -24,7 +27,7 @@ PDK's own models) and the reproducible arithmetic in
 
 | Term | Definition |
 |---|---|
-| `VREF` | `VREFP − VREFN`. Nominal `VREF = VDD = 1.2 V`, ratiometric: every LSB-referred row scales with `VREF`. |
+| `VREF` | `VREFP − VREFN`, with `VREFN = 0 V`, so `VREF = VREFP`. Nominal `VREF = VDD = 1.2 V`, ratiometric: every LSB-referred row scales with `VREF`. Rows are graded at `VREF = VDD`; the noise budget holds for `1.08 V ≤ VREF ≤ VDD`. |
 | `VCM` | `VREF/2` (`0.6 V` nominal): the common mode of both inputs and of the comparator. |
 | `LSB` | Differential `2·VREF / 2^10` = `2.34375 mV` at `VREF = 1.2 V` (`2.109375 mV` at `1.08 V`, `2.578125 mV` at `1.32 V`). |
 | `SNDR`, `SFDR`, `ENOB` | IEEE Std 1241-2010 definitions; `ENOB = (SNDR − 1.76) / 6.02`. |
@@ -39,22 +42,25 @@ PDK's own models) and the reproducible arithmetic in
 | Parameter | Target | Stretch | Status |
 |---|---|---|---|
 | Supply (`VDD`, `sg13_lv` CMOS) | 1.2 V ± 10% (1.08 / 1.20 / 1.32 V) across `-40 °C` to `125 °C` | — | ratified |
-| Resolution & input topology | 10-bit fully differential rail-to-rail (`±VREF`) about `VCM = VREF/2` | — | ratified |
-| Reference (`VREFP`, `VREFN`, `VCM`) | `VREF = VDD` nominal, ratiometric, `VREFP ≤ VDD`; effective source impedance ≤ 50 Ω (`VREFP`, `VREFN`) and ≤ 100 Ω (`VCM`), each pin bypassed with ≥ 10 nF | — | ratified |
+| Resolution & input topology | 10-bit fully differential about `VCM = VREF/2` | — | ratified |
+| Input range & sampling switches | Rail-to-rail (`±VREF`, each input from `VREFN` to `VREFP`) through bootstrapped input switches | — | design target |
+| Reference levels (`VREFP`, `VREFN`, `VCM`) | `VREFN = 0 V`; `VREF = VREFP` = `VDD` nominal, ratiometric, `1.08 V ≤ VREF ≤ VDD`; `VCM = VREF/2` | — | ratified |
+| Reference drive | effective source impedance ≤ 50 Ω (`VREFP`, `VREFN`) and ≤ 100 Ω (`VCM`), each pin bypassed with ≥ 10 nF | — | design target |
 | Sampling rate (`f_S`) | ≥ 10 MS/s across all PVT corners | ≥ 25 MS/s at `tt`, 27 °C, 1.2 V | design target |
-| Clock (`CLK`) | External, synchronous, 16 × `f_S` (160 MHz at 10 MS/s); aperture jitter ≤ 20 ps rms | 400 MHz at 25 MS/s; jitter ≤ 5 ps rms | ratified |
+| Clock (`CLK`) | External, synchronous, 16 × `f_S` (160 MHz at 10 MS/s); rms sampling-edge time error ≤ 20 ps | 400 MHz at 25 MS/s; time error ≤ 5 ps rms | ratified |
 | Dynamic performance (`ENOB` near Nyquist) | ≥ 9.0 bits (`SNDR ≥ 56.0 dB`) post-layout | ≥ 9.4 bits (`SNDR ≥ 58.35 dB`) | design target |
-| Spurious-free dynamic range (`SFDR`) | ≥ 66 dB | ≥ 72 dB | design target |
-| Static linearity (`DNL` / `INL`, 3σ mismatch) | `\|DNL\| < 0.75 LSB` (no missing codes), `\|INL\| < 1.0 LSB` | `\|DNL\| < 0.5 LSB` | design target |
+| Spurious-free dynamic range (`SFDR`) | ≥ 66 dBc | ≥ 72 dBc | design target |
+| Static linearity (`DNL` / `INL`, 3σ mismatch) | `\|DNL\| < 0.75 LSB` (no missing codes), `\|INL\| < 1.0 LSB`, all at 99.73 % mismatch yield | `\|DNL\| < 0.5 LSB` | design target |
 | Active power (`tt`, 10 MS/s, 1.2 V) | ≤ 1.2 mW | ≤ 0.6 mW | design target |
 | Walden FoM (`FoM_W`) | ≤ 250 fJ/conv-step across all PVT corners | — | design target |
 | Area | ≤ 0.08 mm² | ≤ 0.045 mm² | design target |
 | Area efficiency (`AREA-EFF`) | Block: `bbox_tightness` = 1.0, dead margin ≤ 5 µm on every edge, largest empty region ≤ 10% of the block, `utilization` ≥ 0.40; digital partition `utilization` ≥ 0.70; `economy-review` verdict `pass` | — | design target |
-| CDAC architecture & unit capacitor | MIM `cap_cmim`, 512 units per side, `C_u = 13.98 fF` nominal (3.0 µm square plate, 9.0 µm²), VCM-based merged-capacitor switching, bottom-plate sampling, bootstrapped input switches | — | ratified |
+| CDAC architecture & unit capacitor | MIM `cap_cmim`, 512 units per side, `C_u = 13.98 fF` nominal (3.0 µm square plate, 9.0 µm²), VCM-based merged-capacitor switching, bottom-plate sampling | — | ratified |
 | Comparator topology | Dynamic latched (StrongARM class) | — | ratified |
 | Comparator noise & decision time | Input-referred noise ≤ 0.50 mV rms and decision ≤ 1.7 ns at 0.1 mV overdrive, both at every PVT point | ≤ 0.30 mV rms | design target |
-| Digital controller & PDN | `sg13g2_stdcell` RTL flow (`klt synthesize`, `klt place-and-route`); every P&R request carries `power: {preset: sg13g2}` with the library declared tapless (`tapcell: null`); setup and hold slack ≥ 0 at 160 MHz on all three library corners | 400 MHz | ratified |
-| PVT corner set | Analog: 5 process × 3 temperature (`-40` / `27` / `125 °C`) × 3 supply = 45 points; digital STA: the three `sg13g2_stdcell` library corners; statistical rows: mismatch Monte Carlo at every analog point | — | ratified |
+| Digital controller & PDN | `sg13g2_stdcell` RTL flow (`klt synthesize`, `klt place-and-route`); every P&R request carries `power: {preset: sg13g2}` with the library declared tapless (`tapcell: null`) | — | ratified |
+| Digital timing | setup and hold slack ≥ 0 at 160 MHz on all three library corners | 400 MHz | design target |
+| PVT corner set | Analog: 5 MOS process × 3 temperature (`-40` / `27` / `125 °C`) × 3 supply = 45 points at `cap_typ`; digital STA: the three `sg13g2_stdcell` library corners; statistical rows: mismatch Monte Carlo at every analog point with `cap_typ_mismatch` | — | ratified |
 
 ## Test conditions and external models
 
@@ -62,11 +68,12 @@ Every row is graded with the block driven exactly as described here; a bench
 that departs from one of these conditions is a characterization record, not
 evidence for the row.
 
-**Reference and supply network (external).** Each of `VREFP`, `VREFN` and
-`VCM` is driven by a Thevenin source whose impedance in the switching band
-(100 kHz to 320 MHz) is at most the Reference row's bound, with ≥ 10 nF at
-the pin. `0 V ≤ VREFN < VCM < VREFP ≤ VDD` and `VCM = (VREFP + VREFN)/2`
-within ± 50 mV. `VDD` comes from a source of ≤ 3 Ω in the switching band with
+**Reference and supply network (external).** The impedance and bypass numbers
+in this paragraph are proposed, not ratified: no charge or droop analysis of
+each rail derives them yet. Each of `VREFP`, `VREFN` and `VCM` is driven by a
+Thevenin source whose impedance in the switching band (100 kHz to 320 MHz) is
+at most the Reference drive row's bound, with ≥ 10 nF at
+the pin. `VREFN = 0 V`, `VREFP ≤ VDD` and `VCM = VREF/2` within ± 50 mV. `VDD` comes from a source of ≤ 3 Ω in the switching band with
 ≥ 40 nF at the pin; on-die decoupling is a later decision record.
 
 **Input drive (external).** Differential source, ≤ 100 Ω in series with each
@@ -75,8 +82,13 @@ of `VINP` and `VINN`, common mode `VCM` ± 50 mV, each input inside
 side in track mode (`512 · C_u`).
 
 **Clock (external).** Full-swing `VDD`/`VSS` CMOS clock, duty cycle 45–55 %,
-edges ≤ 2 ns, period jitter ≤ 20 ps rms (≤ 5 ps for the
-stretch values). The block's own evidence is taken with an ideal clock; the
+edges ≤ 2 ns. The jitter bound is on the
+time error of the sampling edge, not on period jitter: the rms deviation of
+the sampling instants from the best-fit uniform `f_S` grid, equivalently the
+clock's phase noise integrated from `f_S / 4096` (the reciprocal of the record
+length; 2.44 kHz at 10 MS/s, 6.10 kHz at 25 MS/s) to `f_CLK / 2` (80 MHz,
+200 MHz). It is ≤ 20 ps rms (≤ 5 ps for the stretch values), and is a
+requirement on the external clock source. The block's own evidence is taken with an ideal clock; the
 jitter term is the integrator's share of the noise budget (below) and is not
 measured by the block, so an `ENOB` quoted from this block's evidence is an
 ideal-clock figure and is stated as one.
@@ -131,6 +143,10 @@ sections), which must show zero spread. A row passes at a point when the
 99.73rd percentile of the per-draw `max|DNL|` (resp. `max|INL|`) is inside
 the bound.
 
+**Schedule condition.** The controller is instantiated with
+`SAMPLE_CYCLES = 4`; with `start` and `ready` held high a conversion then takes
+16 clocks (4 sample, 10 bit trials, 1 result, 1 idle).
+
 **Rate and clock rows.** `f_S = 10 MS/s` with the 16 × clock is met at a PVT
 point when the `ENOB`, `SFDR`, `DNL` and `INL` rows all pass at that point at
 that rate. The digital partition additionally closes timing (`klt sta`,
@@ -158,6 +174,7 @@ checked with `klt economy --area-eff-require-bbox-tightness
 | Supply | `1.08`, `1.20`, `1.32 V` | ± 10 % of the 1.2 V `sg13_lv` core; matches the library corners `1p08V`, `1p20V`, `1p32V` |
 | Capacitor process | `cap_typ`, `cap_bcs` (0.9 ×), `cap_wcs` (1.1 ×) | `cornerCAP.lib`; the ± 10 % corners at each row's binding point |
 | Mismatch | `mos_<corner>_mismatch` + `cap_typ_mismatch` | the statistical rows, at every analog point |
+| Harness selection | `spec_pvt` (45-point grid), `spec_mc` (statistical rows) | [`sim/harness/corners.py`](../sim/harness/corners.py); the generic `ff` / `ss` corners skew the capacitors too and are not these populations |
 | Digital STA | `nom_typ_1p20V_25C`, `nom_slow_1p08V_125C`, `nom_fast_1p32V_m40C` | `libs.tech/librelane/config.tcl` `STA_CORNERS` |
 
 The analog grid is 5 × 3 × 3 = 45 points. Its binding points are, per row:
@@ -173,12 +190,14 @@ point for `DNL` / `INL`.
   `9.0 µm²` without a new decision record. VCM-based merged-capacitor
   switching (bottom plates move between `VCM` and `VREFP` or `VREFN`, both
   sides every trial), so the comparator's common mode stays at `VCM`.
-  Bottom-plate sampling through bootstrapped input switches.
+  Bottom-plate sampling. Bootstrapped input switches are the design target of
+  the input range row, not ratified.
 - **Comparator.** A dynamic latched comparator of the StrongARM class,
   designed for this block (see the decision record for why the sibling
   comparator's netlist is not adopted as-is).
 - **Controller.** Synchronous, clocked by the external 16 × `CLK`: 4 clocks
-  sample, 10 bit trials, 2 clocks output and reset. RTL, synthesized with
+  sample, 10 bit trials, 2 clocks output and reset
+  ([`rtl/sar_ctrl.v`](../rtl/sar_ctrl.v) with `SAMPLE_CYCLES = 4`). RTL, synthesized with
   Yosys and placed and routed with OpenROAD through `klt`, in
   `sg13g2_stdcell`.
 - **Digital PDN plan (closes T1 item 11 for the digital partition).**
@@ -211,7 +230,7 @@ beyond quantization of `σ_total ≤ 0.422 LSB = 0.89 mV rms`. The array's
 differential `kT/C` noise takes `0.019 LSB` of it. An equal three-way split
 of the rest would give `0.244 LSB` each to the comparator, clock jitter, and
 reference noise plus distortion; the stated bounds are tighter than that
-on the first two (the comparator's is a design target, the jitter bound is
+on the first two (the comparator's is a design target, the time-error bound is
 ratified):
 
 | Term | Target | Stretch (58.35 dB, 25 MS/s) |
@@ -219,7 +238,7 @@ ratified):
 | Total allowed | 0.422 LSB | 0.263 LSB |
 | `kT/C` | 0.019 LSB | 0.019 LSB |
 | Comparator | 0.50 mV = 0.237 LSB | 0.30 mV = 0.142 LSB |
-| Clock jitter | 20 ps = 0.203 LSB | 5 ps = 0.127 LSB |
+| Clock time error | 20 ps = 0.203 LSB | 5 ps = 0.127 LSB |
 | Left for reference noise plus distortion | 0.284 LSB | 0.180 LSB |
 | of which one spur at the `SFDR` value | 0.162 LSB | 0.081 LSB |
 | leaving, for reference noise and other distortion | 0.233 LSB = 0.49 mV | 0.161 LSB = 0.34 mV |
@@ -256,9 +275,14 @@ additionally bounds the worst-corner power.
 3.58 pF MSB block; the comparator is allowed ≤ 1.7 ns at 0.1 mV overdrive (a
 design target; the comparator sibling measured 1.66 ns over 45 points on this
 PDK); the logic has the remaining ≥ 1.42 ns at 50 % duty. Acquisition in the 4-clock slot (25 ns) needs
-`(R_source + R_on) · 7.16 pF` to settle in 21.8 ns at `400 Ω`; with a 12 ×
-clock the slot is 6.25 ns and the input does not settle, which is why the
-clock is 16 ×.
+`(R_source + R_on) · 7.16 pF` to settle in 21.8 ns at `400 Ω`; a 12 ×
+clock (120 MHz) leaves one 8.33 ns cycle for acquisition and the input does
+not settle, which is why the clock is 16 ×. The 115 Ω figure bounds one settling path only; it does not
+derive the three pin limits or the bypass of the reference drive row.
+
+The 25 MS/s stretch does not close on this budget: at 400 MHz four clocks are
+10 ns against the 21.8 ns acquisition needs, and a 2.5 ns trial leaves
+−0.45 ns for logic after settling and a 1.7 ns decision. It is proposed only.
 
 ## Deferred rows — named, not specified
 
@@ -266,7 +290,10 @@ Offset error, gain error, comparator offset and kickback, absolute maximum
 ratings, ESD and latch-up, on-die supply and reference decoupling, and a
 serial interface are **not** rows of this specification. Each needs its own
 decision record before it is claimed; none may be inferred from the rows
-above. The bootstrapped input switch puts `VIN + VDD` (up to `2.64 V` at
+above. The rail-to-rail input range and the bootstrapped switches are therefore a
+design target: ratifying them needs the terminal-pair voltage extrema against
+applicable limits and acquisition settling across input and PVT. The
+bootstrapped input switch puts `VIN + VDD` (up to `2.64 V` at
 `VDD = 1.32 V`) on its gate node, so some of its 1.2 V LV devices see
 terminal voltages beyond the LV model's documented 1.5 V maximum
 drain-source voltage, and the PDK publishes no reliability limit for that

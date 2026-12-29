@@ -135,6 +135,12 @@ _BASE_CORNERS: dict[str, Corner] = {
     "cap_ss": _skew("cap_ss", {_CAP: "cap_wcs"}, "MIM caps high (worst case), rest typical"),
     "res_ff": _skew("res_ff", {_RES: "res_bcs"}, "resistors low (best case), rest typical"),
     "res_ss": _skew("res_ss", {_RES: "res_wcs"}, "resistors high (worst case), rest typical"),
+    # spec/target-spec.md holds the MIM caps at cap_typ across its MOS corners;
+    # "ff" / "ss" above skew the capacitors too.
+    "ff_captyp": Corner("ff_captyp", _bundle("mos_ff", "cap_typ", "res_bcs"),
+                        "fast MOS and low sheet, MIM caps typical"),
+    "ss_captyp": Corner("ss_captyp", _bundle("mos_ss", "cap_typ", "res_wcs"),
+                        "slow MOS and high sheet, MIM caps typical"),
 }
 
 #: Every mismatch-off corner, plus its ``_mismatch`` twin (same process
@@ -159,6 +165,15 @@ CORNER_SETS: dict[str, tuple[str, ...]] = {
     "mos_mismatch": ("tt_mismatch", "ff_mismatch", "ss_mismatch", "fs_mismatch", "sf_mismatch"),
     "cap_mismatch": ("cap_ff_mismatch", "cap_ss_mismatch"),
     "res_mismatch": ("res_ff_mismatch", "res_ss_mismatch"),
+    # spec/target-spec.md corner matrix: 45-point grid and statistical rows.
+    "spec_pvt": ("tt", "ff_captyp", "ss_captyp", "fs", "sf"),
+    "spec_mc": (
+        "tt_mismatch",
+        "ff_captyp_mismatch",
+        "ss_captyp_mismatch",
+        "fs_mismatch",
+        "sf_mismatch",
+    ),
 }
 DEFAULT_CORNER_SET = "mos"
 

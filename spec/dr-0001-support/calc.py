@@ -474,7 +474,7 @@ def main() -> None:
         )
         print(
             f"         acquisition: (R_source + R_on) C_in = {(r_in + r_on) * c_side * 1e9:.2f} ns -> {settle_tau * tau_acq * 1e9:.1f} ns to 0.5 LSB "
-            f"(needs <= {t_acq * 1e9:.1f} ns); with M = 12 the acquisition slot is {t_bit * 1e9:.1f} ns"
+            f"(needs <= {t_acq * 1e9:.1f} ns); with M = 12 the acquisition slot is {1e9 / (12 * fs):.2f} ns"
         )
         print(
             f"         logic allowance = T_bit - settle - comparator: {t_bit * 1e9 - 0.5 * t_bit * 1e9 - COMP_DECISION_BOUND_NS:.3f} ns "

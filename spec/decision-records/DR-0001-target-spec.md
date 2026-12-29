@@ -4,7 +4,10 @@
   table. Rows marked `design target` are proposed, not ratified.
 - **Date**: 2026-12-15; revised 2026-12-24, before merge, after the EE and
   market reviews of the first draft, and again after the EE review of that
-  revision (comparator noise and decision time moved to design target)
+  revision (comparator noise and decision time moved to design target), and after the EE
+  review of that head (reference drive, input range and switches, and digital
+  timing moved to design target; `VREFN` bound to 0 V; jitter redefined as
+  sampling-edge time error; statistical decks aligned; no value loosened)
 - **Decided by**: Builder agent, issue #1; ratified through the route in
   `CLAUDE.md` — an EE review and a market review by two reviewers who are
   distinct from each other and from the author, recorded against this head,
@@ -61,23 +64,28 @@ row for row in `README.md`) is the specification of this block, ratified in
 part.** This record fixes the four choices that produced it.
 
 - **Ratified** (scope and derived rows, with the test conditions, external
-  models and corner matrix): supply, resolution and input topology, reference,
-  clock, CDAC and unit capacitor, comparator topology, digital controller and
-  PDN, PVT corner set. Each follows from a scope choice, the PDK, or reproducible
+  models and corner matrix): supply, resolution and input topology, reference
+  levels, clock, CDAC and unit capacitor, comparator topology, digital
+  controller and PDN, PVT corner set. Stretch entries are not ratified. Each follows from a scope choice, the PDK, or reproducible
   arithmetic.
 - **Design targets** (not ratified): sampling rate, `ENOB`, `SFDR`,
   `DNL`/`INL`, active power, `FoM_W`, area, `AREA-EFF`, comparator noise and
-  decision time. No `sim/` record backs
+  decision time, reference drive, input range and sampling switches, digital
+  timing. No `sim/` record backs
   them: published parts show what others built, not what this design does,
   and `calc.py` covers capacitor mismatch only. Design works toward these
   values and may not loosen them; a later record ratifies each once a `sim/`
   record supports it. This follows the sky130 sibling, which ratified its
   derived rows only (its DR-003). The comparator bounds are here because the
-  same-PDK measurements do not show the pair is reachable (§4).
+  same-PDK measurements do not show the pair is reachable (§4). The reference
+  drive limits await a switched-charge and droop derivation for each rail (the
+  gf180 sibling's DR-0002 method); the input range and bootstrapped switches
+  await device-stress and settling evidence; digital timing awaits
+  three-corner STA.
 
 The derived bounds (clock jitter, comparator noise) are computed from the
 `ENOB` and `SFDR` design targets. The jitter bound is ratified and binds as
-written; the comparator noise bound is itself a design target. If `ENOB` or
+written (as sampling-edge time error); the comparator noise bound is itself a design target. If `ENOB` or
 `SFDR` changes, the record that changes it re-derives both.
 
 ### 1. The rows against the public record
@@ -93,7 +101,7 @@ written; the comparator noise bound is itself a design target. If `ENOB` or
 | TI ADC10040 datasheet [17] | — | 3 V | 10 b | 40 MS/s | 59.5 dB typ, 57.8 dB min over temperature | 80 dBc typ, excluding HD2 and HD3 | ±1.0 / ±0.9 LSB max | 55.5 mW, with reference | 1.8 pJ† | — |
 | TI ADC3910S025 datasheet [18] | — | 1.8 V | 10 b | 25 MS/s | 59.9 dBFS typ (SINAD) | 66 dBFS typ, with harmonics | ±1 LSB INL, no missing codes | 41 mW | — | — |
 | Firlej et al., TWEPP 2024 abstract [19] | 0.13 µm | — | 10 b | 40 MS/s (up to 50) | ENOB > 9.5 b | — | < 0.5 LSB | 0.68 mW | 23 fJ† | — |
-| **This block (target)** | SG13G2 | 1.2 V ± 10 % | 10 b | 10 MS/s | ≥ 56.0 dB | ≥ 66 dB | < 1.0 / < 0.75 LSB (3σ) | ≤ 1.2 mW | ≤ 250 fJ | ≤ 0.08 mm² |
+| **This block (target)** | SG13G2 | 1.2 V ± 10 % | 10 b | 10 MS/s | ≥ 56.0 dB | ≥ 66 dBc | < 1.0 / < 0.75 LSB (3σ) | ≤ 1.2 mW | ≤ 250 fJ | ≤ 0.08 mm² |
 
 † computed here from the datasheet's own headline figures with the
 `2^ENOB` form of `FoM_W`; those sources do not state a figure of merit.
@@ -106,7 +114,7 @@ What the comparison shows, row by row:
   supply published `SNDR = 57.0 dB` at five times this block's rate [1].
   The target `≥ 56.0 dB` (`ENOB ≥ 9.0`) is 1 dB below it and 1.8 dB below the
   ADC10040's over-temperature minimum [17]; it is graded with an ideal clock.
-  The stretch (`≥ 58.35 dB`) is 1.4 dB above [1]. `SFDR ≥ 66 dB` is the DRAFT
+  The stretch (`≥ 58.35 dB`) is 1.4 dB above [1]. `SFDR ≥ 66 dBc` is the DRAFT
   table's own value, kept: 10 dB above the required `SNDR`, where the
   siblings' "minority term" convention asks for 6 dB. It counts every spur,
   harmonics included, relative to the carrier (dBc); the ADC10040's 80 dBc
@@ -161,7 +169,8 @@ What the comparison shows, row by row:
   may be lowered only by a record with extracted-layout evidence. The cost is
   input capacitance, settling and area. An earlier draft of this record
   omitted the two-side average and overstated these figures by `√2`.
-- **Sampling: bottom-plate, through bootstrapped input switches.**
+- **Sampling: bottom-plate (ratified), through bootstrapped input switches
+  (design target).**
   Bottom-plate because the gf180 sibling measured a −4.5 LSB `INL` bow
   when the comparator and the sampling switch sat on the sampled node (its
   DR-0014, which moved sampling to the bottom plates and kept the rest of
@@ -181,7 +190,10 @@ What the comparison shows, row by row:
   DR-0008). 16 × rather than 12 × because acquisition needs it: with
   `C_in = 7.16 pF` per side and 400 Ω of source plus switch resistance the
   input settles to 0.5 LSB in 21.8 ns, which fits the 25 ns four-clock slot
-  and not the 6.25 ns a 12 × clock leaves.
+  and not the 8.33 ns one cycle of a 120 MHz 12 × clock leaves. The controller
+  implements the schedule with `SAMPLE_CYCLES = 4`. At 400 MHz neither
+  acquisition (10 ns) nor the logic slack (−0.45 ns) closes, so 25 MS/s stays
+  proposed.
 - **Comparator: a StrongARM-class dynamic latch designed in this block.**
   See "Sibling adopt-or-keep" below for why the sibling's netlist is a
   reference and not a part.
@@ -319,7 +331,7 @@ ratified`.
   50 Ω, and the sibling's worst-corner comparator decision (1.66 ns) does
   not fit a 2.5 ns trial.
 - The `VCM`-based scheme makes three reference pins, each with its own
-  source-impedance bound, an integration requirement of the block.
+  source-impedance bound (proposed), an integration requirement of the block.
 - The bootstrapped input switch's device stress is unresolved and the PDK
   publishes no limit; a later record must either accept it with evidence or
   narrow the input range, which changes `LSB`.
@@ -335,7 +347,7 @@ ratified`.
 - The final comparator design against the 0.50 mV rms and 1.7 ns design
   targets. The noise target is 3.5 × below the sibling's worst measured point
   (1.773 mV; see §4 and the sibling's DR-0034).
-- `sim/` records for the nine design-target rows, and the records that then
+- `sim/` records for the design-target rows, and the records that then
   ratify them.
 - An `economy-review` verdict and a placed digital block, without which the
   `AREA-EFF` utilization floors are the convention's defaults rather than
