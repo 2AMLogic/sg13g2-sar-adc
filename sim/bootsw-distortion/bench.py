@@ -195,7 +195,7 @@ def files() -> dict[str, str]:
     body = netlist()
     return {
         "tb_bootsw.spice": body,
-        "tb_bootsw_tight.spice": body.replace("reltol=1e-5", "reltol=1e-6"),
+        "tb_bootsw_tight.spice": body.replace("reltol=1e-5", "method=gear maxord=2 reltol=1e-6"),
         "request-pvt.json": json.dumps(full, indent=1) + "\n",
         "request-tight.json": json.dumps(tight, indent=1) + "\n",
     }

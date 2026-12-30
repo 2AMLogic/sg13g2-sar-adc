@@ -79,9 +79,10 @@ klt sim request-tight.json --backend local -o OUT2 --report-out OUT2/report.json
 python3 bench.py analyze OUT/report.json
 ```
 
-`request-tight.json` is the single nominal corner with a 25 ps maximum step and
-`reltol=1e-6` (the grid uses 100 ps and `1e-5`). `reltol=1e-7` aborts with
-`timestep too small`.
+`request-tight.json` runs the nominal corner with second-order Gear integration,
+a 25 ps maximum step and `reltol=1e-6`. The grid uses the default trapezoidal
+method, 100 ps and `1e-5`. With the isolated-well switch, ngspice 47 stopped
+at 2.3253 µs with the tighter settings and trapezoidal integration.
 
 `analyze` reads plain or gzip-compressed reports. The numbered voltage probes
 depend on the device order and connections in the simulated netlist. Keep a
