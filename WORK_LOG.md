@@ -11,6 +11,14 @@ _None yet._
 
 ## Entries
 
+### 2026-12-29
+
+- **PR #48**: Bootstrapped input switch and distortion bench (exploratory, 38/45 corners)
+- **PR #46**: Add CDAC array netlist generator and mismatch linearity estimate
+- **PR #44**: Synthesize the SAR controller and rerun its tests on the gates
+- **Issue #41** (closed): Build the capacitor DAC netlist and estimate its linearity from mismatch
+- **Issue #40** (closed): Synthesize the SAR controller and rerun its tests on the gates
+
 ### 2026-12-28
 
 - **PR #37**: sar_ctrl: make the sample-phase length a parameter (default 1 clock)
