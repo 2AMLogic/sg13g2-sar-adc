@@ -280,7 +280,9 @@ def excesses(results: list[dict]) -> list[dict]:
 
 
 def summary_markdown(results: list[dict]) -> str:
-    lines = [f"Corners: {len(results)}", "",
+    lines = [f"**Exploratory** results (draft conditions of PR #5 at {SPEC_COMMIT}); "
+             "no specification row is claimed.", "",
+             f"Corners: {len(results)}", "",
              "| switch / tone | worst SFDR (dB) | at | worst THD (dB) | at | best SFDR (dB) "
              "| one side: worst SFDR | one side: worst THD |",
              "|---|---|---|---|---|---|---|---|"]
