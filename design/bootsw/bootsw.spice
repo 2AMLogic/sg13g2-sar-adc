@@ -1,29 +1,23 @@
-* Bootstrapped input sampling switch, sg13_lv devices only (issue #42).
-* EXPLORATORY: sized against the draft operating conditions of PR #5.
-*
-* A circuit body for .include; it needs the cornerMOSlv.lib models.
-*   in    analog input
-*   out   sampled node (CDAC bottom plate)
-*   clk   high = track, low = hold
-*   clkb  complement of clk
-*   vdd   1.2 V core supply (substrate is node 0)
-*
-* Track: the capacitor Cboot (charged to vdd in hold) sits between the input
-* (node b) and the main gate (node g), so g = in + vdd less charge sharing.
-* Hold: g is discharged through XM7/XM8 and Cboot is recharged.
-* XM7, gate at vdd, is the series device that limits the stress on XM8.
-*
-* Cboot is an ideal capacitor here; a cap_cmim replaces it before layout.
+* Bootstrapped input sampling switch, SG13G2 LV. Exploratory (#42, #50).
+* in: analog input; out: sampled CDAC plate; clk: high during track;
+* clkb: complementary clock; vdd: 1.2 V core supply; 0: substrate.
+* Include cornerMOSlv and the diode library (isolbox has no statistics).
 .subckt bootsw in out clk clkb vdd
-XMS  out g    in  0   sg13_lv_nmos w=40u l=0.13u ng=8
+* M4 and MS form a series sampling path with a common source and p-well b.
+* Size each at twice the former 40u sampling width. The isolated p-well
+* follows the signal in track and M1 grounds it in hold. Keep M1 outside.
+XMS  out g    b   b   sg13_lv_nmos w=80u l=0.13u ng=16
+XM4  in  g    b   b   sg13_lv_nmos w=80u l=0.13u ng=16
+Xwell b vdd 0 isolbox l=20u w=20u
+* Hold: MIP raises e, M7 ties g to b, and M2 precharges Cboot to VDD.
+* Track: MIN lowers e, M3 connects t to g, and M9 keeps e near b.
+* M7 now discharges g to its local source b rather than to a ground stack.
 Cboot t  b    2p
 XM1  b   clkb 0   0   sg13_lv_nmos w=10u l=0.13u ng=2
 XM2  vdd g    t   t   sg13_lv_pmos w=10u l=0.13u ng=2
 XM3  g   e    t   t   sg13_lv_pmos w=20u l=0.13u ng=4
-XM4  b   g    in  0   sg13_lv_nmos w=20u l=0.13u ng=4
-XM7  g   vdd  x   0   sg13_lv_nmos w=10u l=0.13u ng=2
-XM8  x   clkb 0   0   sg13_lv_nmos w=10u l=0.13u ng=2
-XMIP e   clk  vdd vdd sg13_lv_pmos w=4u  l=0.13u ng=1
-XMIN e   clk  b   0   sg13_lv_nmos w=2u  l=0.13u ng=1
-XM9  e   g    b   0   sg13_lv_nmos w=4u  l=0.13u ng=1
+XM7  g   e    b   b   sg13_lv_nmos w=10u l=0.13u ng=2
+XMIP e   clk  vdd vdd sg13_lv_pmos w=8u  l=0.13u ng=2
+XMIN e   clk  b   b   sg13_lv_nmos w=2u  l=0.13u ng=1
+XM9  e   g    b   b   sg13_lv_nmos w=2u  l=0.13u ng=1
 .ends bootsw

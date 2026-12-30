@@ -9,6 +9,21 @@ before ratification rests on the `proceed` decision recorded on issue #42
 Design under test: [`design/bootsw/bootsw.spice`](../../design/bootsw/bootsw.spice).
 Results are under [`records/`](records/); the first record covers 38 of the 45 grid points.
 
+## Switch
+
+MS and M4 sample in series. They share a gate and an isolated p-well tied to
+their common source, `b`. During track, the 2 pF bootstrap capacitor lifts
+the gate with the signal while the well follows the source. During hold, M1
+grounds the well. M7 now discharges the gate directly to `b`, with its gate
+driven by `e`. The former M7/M8 stack placed a grounded-body drain on the
+boosted gate. MIP and M9 are sized to switch `e` between VDD and `b`.
+
+The PDK's `isolbox b vdd 0` models both junctions of the isolated well.
+The 20 µm square is an assumed geometry for this schematic. The physical
+implementation needs the enclosing nBuLay and NWell ring at VDD, the p-well
+contacts at `b`, and M1's body in the grounded substrate. See sections 6.5
+and 6.6 of the [SG13G2 layout rules at the simulated PDK release](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.doc/doc/SG13G2_os_layout_rules.pdf).
+
 ## Method
 
 | Item | Value |
@@ -23,9 +38,9 @@ Results are under [`records/`](records/); the first record covers 38 of the 45 g
 | Record | 64 samples after 4 discarded, coherent, no window |
 | Tone bins | 3 (469 kHz) and 31 (4.844 MHz, near Nyquist) |
 | Hold phase | From 40 to 90 ns the sampled node is driven to 0 or `VDD`, alternating between periods and opposite on the two sides, through a 100 ohm ideal switch |
-| Controls | `ideal`: a 50 ohm constant-resistance switch (numerical floor). `nmos`: the main device (40 um / 0.13 um) alone, gate driven 0 to `VDD` |
+| Controls | `ideal`: a 50 ohm constant-resistance switch (numerical floor). `nmos`: the baseline single NMOS (40 um / 0.13 um), gate driven 0 to `VDD` |
 | Grid | `mos_tt/ss/ff/sf/fs` x -40/27/125 C x 1.08/1.20/1.32 V = 45 points |
-| Devices | `sg13_lv` only |
+| Devices | `sg13_lv` MOS and a 20 µm × 20 µm PDK `isolbox` at `dio_tt` (the isolation model has no statistical parameters) |
 | FFT | `sim/harness/dynamic.py` (`analyze`, voltages scaled to a 10-bit code axis without rounding) |
 
 **Not included:** transient noise, device mismatch, layout parasitics, the
@@ -36,7 +51,7 @@ the differential result; the "one side" columns show what is there before
 cancellation.
 
 The terminal-voltage check takes the maximum and minimum of every
-terminal-pair voltage of every switch device over the whole transient (start-up,
+terminal-pair voltage of every switch MOS over the whole transient (start-up,
 track and hold), in both sides and both tones. `vdd`, `clk` and `clkb` are
 ideal, so overshoot from supply or clock wiring is not seen.
 
@@ -58,7 +73,7 @@ excesses is tracked in
 
 ```sh
 python3 bench.py generate      # tb_bootsw*.spice and request-*.json
-klt sim request-pvt.json --max-units-per-job 8 --wait-for-capacity 600 \
+klt sim request-pvt.json --backend batch --max-units-per-job 8 --max-concurrent-jobs 1 --wait-for-capacity 600 \
     -o OUT --report-out OUT/report.json
 klt sim request-tight.json --backend local -o OUT2 --report-out OUT2/report.json
 python3 bench.py analyze OUT/report.json
@@ -68,4 +83,8 @@ python3 bench.py analyze OUT/report.json
 `reltol=1e-6` (the grid uses 100 ps and `1e-5`). `reltol=1e-7` aborts with
 `timestep too small`.
 
-`analyze` also reads the `.json.gz` files under `records/`.
+`analyze` reads plain or gzip-compressed reports. The numbered voltage probes
+depend on the device order and connections in the simulated netlist. Keep a
+copy named `bootsw.spice` alongside each archived report. The analyzer uses
+that copy when present and otherwise uses the design under test. Pass
+`--design PATH` to analyze a report stored separately from its netlist.

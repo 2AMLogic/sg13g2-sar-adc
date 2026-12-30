@@ -6,11 +6,56 @@
  },
  "corners": {
   "process": [
-   "mos_tt",
-   "mos_ss",
-   "mos_ff",
-   "mos_sf",
-   "mos_fs"
+   {
+    "name": "mos_tt",
+    "sections": [
+     "mos_tt",
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "mos_ss",
+    "sections": [
+     "mos_ss",
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "mos_ff",
+    "sections": [
+     "mos_ff",
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "mos_sf",
+    "sections": [
+     "mos_sf",
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   },
+   {
+    "name": "mos_fs",
+    "sections": [
+     "mos_fs",
+     {
+      "lib": "libs.tech/ngspice/models/cornerDIO.lib",
+      "section": "dio_tt"
+     }
+    ]
+   }
   ],
   "temperature_c": [
    -40,
@@ -3903,62 +3948,62 @@
   {
    "name": "v003_max",
    "unit": "V",
-   "spice": ".meas tran v003_max MAX v(xboot_lo_p.g)"
+   "spice": ".meas tran v003_max MAX v(d_v003)"
   },
   {
    "name": "v003_min",
    "unit": "V",
-   "spice": ".meas tran v003_min MIN v(xboot_lo_p.g)"
+   "spice": ".meas tran v003_min MIN v(d_v003)"
   },
   {
    "name": "v004_max",
    "unit": "V",
-   "spice": ".meas tran v004_max MAX v(out_boot_lo_p)"
+   "spice": ".meas tran v004_max MAX v(d_v004)"
   },
   {
    "name": "v004_min",
    "unit": "V",
-   "spice": ".meas tran v004_min MIN v(out_boot_lo_p)"
+   "spice": ".meas tran v004_min MIN v(d_v004)"
   },
   {
    "name": "v005_max",
    "unit": "V",
-   "spice": ".meas tran v005_max MAX v(in_boot_lo_p)"
+   "spice": ".meas tran v005_max MAX v(clkb)"
   },
   {
    "name": "v005_min",
    "unit": "V",
-   "spice": ".meas tran v005_min MIN v(in_boot_lo_p)"
+   "spice": ".meas tran v005_min MIN v(clkb)"
   },
   {
    "name": "v006_max",
    "unit": "V",
-   "spice": ".meas tran v006_max MAX v(clkb)"
+   "spice": ".meas tran v006_max MAX v(d_v006)"
   },
   {
    "name": "v006_min",
    "unit": "V",
-   "spice": ".meas tran v006_min MIN v(clkb)"
+   "spice": ".meas tran v006_min MIN v(d_v006)"
   },
   {
    "name": "v007_max",
    "unit": "V",
-   "spice": ".meas tran v007_max MAX v(d_v007)"
+   "spice": ".meas tran v007_max MAX v(xboot_lo_p.b)"
   },
   {
    "name": "v007_min",
    "unit": "V",
-   "spice": ".meas tran v007_min MIN v(d_v007)"
+   "spice": ".meas tran v007_min MIN v(xboot_lo_p.b)"
   },
   {
    "name": "v008_max",
    "unit": "V",
-   "spice": ".meas tran v008_max MAX v(xboot_lo_p.b)"
+   "spice": ".meas tran v008_max MAX v(d_v008)"
   },
   {
    "name": "v008_min",
    "unit": "V",
-   "spice": ".meas tran v008_min MIN v(xboot_lo_p.b)"
+   "spice": ".meas tran v008_min MIN v(d_v008)"
   },
   {
    "name": "v009_max",
@@ -4053,22 +4098,22 @@
   {
    "name": "v018_max",
    "unit": "V",
-   "spice": ".meas tran v018_max MAX v(vdd)"
+   "spice": ".meas tran v018_max MAX v(d_v018)"
   },
   {
    "name": "v018_min",
    "unit": "V",
-   "spice": ".meas tran v018_min MIN v(vdd)"
+   "spice": ".meas tran v018_min MIN v(d_v018)"
   },
   {
    "name": "v019_max",
    "unit": "V",
-   "spice": ".meas tran v019_max MAX v(xboot_lo_p.x)"
+   "spice": ".meas tran v019_max MAX v(d_v019)"
   },
   {
    "name": "v019_min",
    "unit": "V",
-   "spice": ".meas tran v019_min MIN v(xboot_lo_p.x)"
+   "spice": ".meas tran v019_min MIN v(d_v019)"
   },
   {
    "name": "v020_max",
@@ -4113,12 +4158,12 @@
   {
    "name": "v024_max",
    "unit": "V",
-   "spice": ".meas tran v024_max MAX v(d_v024)"
+   "spice": ".meas tran v024_max MAX v(xboot_lo_n.b)"
   },
   {
    "name": "v024_min",
    "unit": "V",
-   "spice": ".meas tran v024_min MIN v(d_v024)"
+   "spice": ".meas tran v024_min MIN v(xboot_lo_n.b)"
   },
   {
    "name": "v025_max",
@@ -4133,22 +4178,22 @@
   {
    "name": "v026_max",
    "unit": "V",
-   "spice": ".meas tran v026_max MAX v(clk)"
+   "spice": ".meas tran v026_max MAX v(d_v026)"
   },
   {
    "name": "v026_min",
    "unit": "V",
-   "spice": ".meas tran v026_min MIN v(clk)"
+   "spice": ".meas tran v026_min MIN v(d_v026)"
   },
   {
    "name": "v027_max",
    "unit": "V",
-   "spice": ".meas tran v027_max MAX v(xboot_lo_p.e)"
+   "spice": ".meas tran v027_max MAX v(d_v027)"
   },
   {
    "name": "v027_min",
    "unit": "V",
-   "spice": ".meas tran v027_min MIN v(xboot_lo_p.e)"
+   "spice": ".meas tran v027_min MIN v(d_v027)"
   },
   {
    "name": "v028_max",
@@ -4183,32 +4228,32 @@
   {
    "name": "v031_max",
    "unit": "V",
-   "spice": ".meas tran v031_max MAX v(xboot_lo_n.g)"
+   "spice": ".meas tran v031_max MAX v(d_v031)"
   },
   {
    "name": "v031_min",
    "unit": "V",
-   "spice": ".meas tran v031_min MIN v(xboot_lo_n.g)"
+   "spice": ".meas tran v031_min MIN v(d_v031)"
   },
   {
    "name": "v032_max",
    "unit": "V",
-   "spice": ".meas tran v032_max MAX v(out_boot_lo_n)"
+   "spice": ".meas tran v032_max MAX v(d_v032)"
   },
   {
    "name": "v032_min",
    "unit": "V",
-   "spice": ".meas tran v032_min MIN v(out_boot_lo_n)"
+   "spice": ".meas tran v032_min MIN v(d_v032)"
   },
   {
    "name": "v033_max",
    "unit": "V",
-   "spice": ".meas tran v033_max MAX v(in_boot_lo_n)"
+   "spice": ".meas tran v033_max MAX v(d_v033)"
   },
   {
    "name": "v033_min",
    "unit": "V",
-   "spice": ".meas tran v033_min MIN v(in_boot_lo_n)"
+   "spice": ".meas tran v033_min MIN v(d_v033)"
   },
   {
    "name": "v034_max",
@@ -4223,12 +4268,12 @@
   {
    "name": "v035_max",
    "unit": "V",
-   "spice": ".meas tran v035_max MAX v(xboot_lo_n.b)"
+   "spice": ".meas tran v035_max MAX v(d_v035)"
   },
   {
    "name": "v035_min",
    "unit": "V",
-   "spice": ".meas tran v035_min MIN v(xboot_lo_n.b)"
+   "spice": ".meas tran v035_min MIN v(d_v035)"
   },
   {
    "name": "v036_max",
@@ -4273,12 +4318,12 @@
   {
    "name": "v040_max",
    "unit": "V",
-   "spice": ".meas tran v040_max MAX v(d_v040)"
+   "spice": ".meas tran v040_max MAX v(xboot_ny_p.b)"
   },
   {
    "name": "v040_min",
    "unit": "V",
-   "spice": ".meas tran v040_min MIN v(d_v040)"
+   "spice": ".meas tran v040_min MIN v(xboot_ny_p.b)"
   },
   {
    "name": "v041_max",
@@ -4323,12 +4368,12 @@
   {
    "name": "v045_max",
    "unit": "V",
-   "spice": ".meas tran v045_max MAX v(xboot_lo_n.x)"
+   "spice": ".meas tran v045_max MAX v(d_v045)"
   },
   {
    "name": "v045_min",
    "unit": "V",
-   "spice": ".meas tran v045_min MIN v(xboot_lo_n.x)"
+   "spice": ".meas tran v045_min MIN v(d_v045)"
   },
   {
    "name": "v046_max",
@@ -4383,12 +4428,12 @@
   {
    "name": "v051_max",
    "unit": "V",
-   "spice": ".meas tran v051_max MAX v(xboot_lo_n.e)"
+   "spice": ".meas tran v051_max MAX v(d_v051)"
   },
   {
    "name": "v051_min",
    "unit": "V",
-   "spice": ".meas tran v051_min MIN v(xboot_lo_n.e)"
+   "spice": ".meas tran v051_min MIN v(d_v051)"
   },
   {
    "name": "v052_max",
@@ -4423,32 +4468,32 @@
   {
    "name": "v055_max",
    "unit": "V",
-   "spice": ".meas tran v055_max MAX v(xboot_ny_p.g)"
+   "spice": ".meas tran v055_max MAX v(d_v055)"
   },
   {
    "name": "v055_min",
    "unit": "V",
-   "spice": ".meas tran v055_min MIN v(xboot_ny_p.g)"
+   "spice": ".meas tran v055_min MIN v(d_v055)"
   },
   {
    "name": "v056_max",
    "unit": "V",
-   "spice": ".meas tran v056_max MAX v(out_boot_ny_p)"
+   "spice": ".meas tran v056_max MAX v(xboot_ny_n.b)"
   },
   {
    "name": "v056_min",
    "unit": "V",
-   "spice": ".meas tran v056_min MIN v(out_boot_ny_p)"
+   "spice": ".meas tran v056_min MIN v(xboot_ny_n.b)"
   },
   {
    "name": "v057_max",
    "unit": "V",
-   "spice": ".meas tran v057_max MAX v(in_boot_ny_p)"
+   "spice": ".meas tran v057_max MAX v(d_v057)"
   },
   {
    "name": "v057_min",
    "unit": "V",
-   "spice": ".meas tran v057_min MIN v(in_boot_ny_p)"
+   "spice": ".meas tran v057_min MIN v(d_v057)"
   },
   {
    "name": "v058_max",
@@ -4463,12 +4508,12 @@
   {
    "name": "v059_max",
    "unit": "V",
-   "spice": ".meas tran v059_max MAX v(xboot_ny_p.b)"
+   "spice": ".meas tran v059_max MAX v(d_v059)"
   },
   {
    "name": "v059_min",
    "unit": "V",
-   "spice": ".meas tran v059_min MIN v(xboot_ny_p.b)"
+   "spice": ".meas tran v059_min MIN v(d_v059)"
   },
   {
    "name": "v060_max",
@@ -4529,352 +4574,15 @@
    "name": "v065_min",
    "unit": "V",
    "spice": ".meas tran v065_min MIN v(d_v065)"
-  },
-  {
-   "name": "v066_max",
-   "unit": "V",
-   "spice": ".meas tran v066_max MAX v(d_v066)"
-  },
-  {
-   "name": "v066_min",
-   "unit": "V",
-   "spice": ".meas tran v066_min MIN v(d_v066)"
-  },
-  {
-   "name": "v067_max",
-   "unit": "V",
-   "spice": ".meas tran v067_max MAX v(d_v067)"
-  },
-  {
-   "name": "v067_min",
-   "unit": "V",
-   "spice": ".meas tran v067_min MIN v(d_v067)"
-  },
-  {
-   "name": "v068_max",
-   "unit": "V",
-   "spice": ".meas tran v068_max MAX v(d_v068)"
-  },
-  {
-   "name": "v068_min",
-   "unit": "V",
-   "spice": ".meas tran v068_min MIN v(d_v068)"
-  },
-  {
-   "name": "v069_max",
-   "unit": "V",
-   "spice": ".meas tran v069_max MAX v(xboot_ny_p.x)"
-  },
-  {
-   "name": "v069_min",
-   "unit": "V",
-   "spice": ".meas tran v069_min MIN v(xboot_ny_p.x)"
-  },
-  {
-   "name": "v070_max",
-   "unit": "V",
-   "spice": ".meas tran v070_max MAX v(d_v070)"
-  },
-  {
-   "name": "v070_min",
-   "unit": "V",
-   "spice": ".meas tran v070_min MIN v(d_v070)"
-  },
-  {
-   "name": "v071_max",
-   "unit": "V",
-   "spice": ".meas tran v071_max MAX v(d_v071)"
-  },
-  {
-   "name": "v071_min",
-   "unit": "V",
-   "spice": ".meas tran v071_min MIN v(d_v071)"
-  },
-  {
-   "name": "v072_max",
-   "unit": "V",
-   "spice": ".meas tran v072_max MAX v(d_v072)"
-  },
-  {
-   "name": "v072_min",
-   "unit": "V",
-   "spice": ".meas tran v072_min MIN v(d_v072)"
-  },
-  {
-   "name": "v073_max",
-   "unit": "V",
-   "spice": ".meas tran v073_max MAX v(d_v073)"
-  },
-  {
-   "name": "v073_min",
-   "unit": "V",
-   "spice": ".meas tran v073_min MIN v(d_v073)"
-  },
-  {
-   "name": "v074_max",
-   "unit": "V",
-   "spice": ".meas tran v074_max MAX v(d_v074)"
-  },
-  {
-   "name": "v074_min",
-   "unit": "V",
-   "spice": ".meas tran v074_min MIN v(d_v074)"
-  },
-  {
-   "name": "v075_max",
-   "unit": "V",
-   "spice": ".meas tran v075_max MAX v(xboot_ny_p.e)"
-  },
-  {
-   "name": "v075_min",
-   "unit": "V",
-   "spice": ".meas tran v075_min MIN v(xboot_ny_p.e)"
-  },
-  {
-   "name": "v076_max",
-   "unit": "V",
-   "spice": ".meas tran v076_max MAX v(d_v076)"
-  },
-  {
-   "name": "v076_min",
-   "unit": "V",
-   "spice": ".meas tran v076_min MIN v(d_v076)"
-  },
-  {
-   "name": "v077_max",
-   "unit": "V",
-   "spice": ".meas tran v077_max MAX v(d_v077)"
-  },
-  {
-   "name": "v077_min",
-   "unit": "V",
-   "spice": ".meas tran v077_min MIN v(d_v077)"
-  },
-  {
-   "name": "v078_max",
-   "unit": "V",
-   "spice": ".meas tran v078_max MAX v(d_v078)"
-  },
-  {
-   "name": "v078_min",
-   "unit": "V",
-   "spice": ".meas tran v078_min MIN v(d_v078)"
-  },
-  {
-   "name": "v079_max",
-   "unit": "V",
-   "spice": ".meas tran v079_max MAX v(xboot_ny_n.g)"
-  },
-  {
-   "name": "v079_min",
-   "unit": "V",
-   "spice": ".meas tran v079_min MIN v(xboot_ny_n.g)"
-  },
-  {
-   "name": "v080_max",
-   "unit": "V",
-   "spice": ".meas tran v080_max MAX v(out_boot_ny_n)"
-  },
-  {
-   "name": "v080_min",
-   "unit": "V",
-   "spice": ".meas tran v080_min MIN v(out_boot_ny_n)"
-  },
-  {
-   "name": "v081_max",
-   "unit": "V",
-   "spice": ".meas tran v081_max MAX v(in_boot_ny_n)"
-  },
-  {
-   "name": "v081_min",
-   "unit": "V",
-   "spice": ".meas tran v081_min MIN v(in_boot_ny_n)"
-  },
-  {
-   "name": "v082_max",
-   "unit": "V",
-   "spice": ".meas tran v082_max MAX v(d_v082)"
-  },
-  {
-   "name": "v082_min",
-   "unit": "V",
-   "spice": ".meas tran v082_min MIN v(d_v082)"
-  },
-  {
-   "name": "v083_max",
-   "unit": "V",
-   "spice": ".meas tran v083_max MAX v(xboot_ny_n.b)"
-  },
-  {
-   "name": "v083_min",
-   "unit": "V",
-   "spice": ".meas tran v083_min MIN v(xboot_ny_n.b)"
-  },
-  {
-   "name": "v084_max",
-   "unit": "V",
-   "spice": ".meas tran v084_max MAX v(d_v084)"
-  },
-  {
-   "name": "v084_min",
-   "unit": "V",
-   "spice": ".meas tran v084_min MIN v(d_v084)"
-  },
-  {
-   "name": "v085_max",
-   "unit": "V",
-   "spice": ".meas tran v085_max MAX v(d_v085)"
-  },
-  {
-   "name": "v085_min",
-   "unit": "V",
-   "spice": ".meas tran v085_min MIN v(d_v085)"
-  },
-  {
-   "name": "v086_max",
-   "unit": "V",
-   "spice": ".meas tran v086_max MAX v(d_v086)"
-  },
-  {
-   "name": "v086_min",
-   "unit": "V",
-   "spice": ".meas tran v086_min MIN v(d_v086)"
-  },
-  {
-   "name": "v087_max",
-   "unit": "V",
-   "spice": ".meas tran v087_max MAX v(d_v087)"
-  },
-  {
-   "name": "v087_min",
-   "unit": "V",
-   "spice": ".meas tran v087_min MIN v(d_v087)"
-  },
-  {
-   "name": "v088_max",
-   "unit": "V",
-   "spice": ".meas tran v088_max MAX v(d_v088)"
-  },
-  {
-   "name": "v088_min",
-   "unit": "V",
-   "spice": ".meas tran v088_min MIN v(d_v088)"
-  },
-  {
-   "name": "v089_max",
-   "unit": "V",
-   "spice": ".meas tran v089_max MAX v(d_v089)"
-  },
-  {
-   "name": "v089_min",
-   "unit": "V",
-   "spice": ".meas tran v089_min MIN v(d_v089)"
-  },
-  {
-   "name": "v090_max",
-   "unit": "V",
-   "spice": ".meas tran v090_max MAX v(d_v090)"
-  },
-  {
-   "name": "v090_min",
-   "unit": "V",
-   "spice": ".meas tran v090_min MIN v(d_v090)"
-  },
-  {
-   "name": "v091_max",
-   "unit": "V",
-   "spice": ".meas tran v091_max MAX v(d_v091)"
-  },
-  {
-   "name": "v091_min",
-   "unit": "V",
-   "spice": ".meas tran v091_min MIN v(d_v091)"
-  },
-  {
-   "name": "v092_max",
-   "unit": "V",
-   "spice": ".meas tran v092_max MAX v(d_v092)"
-  },
-  {
-   "name": "v092_min",
-   "unit": "V",
-   "spice": ".meas tran v092_min MIN v(d_v092)"
-  },
-  {
-   "name": "v093_max",
-   "unit": "V",
-   "spice": ".meas tran v093_max MAX v(xboot_ny_n.x)"
-  },
-  {
-   "name": "v093_min",
-   "unit": "V",
-   "spice": ".meas tran v093_min MIN v(xboot_ny_n.x)"
-  },
-  {
-   "name": "v094_max",
-   "unit": "V",
-   "spice": ".meas tran v094_max MAX v(d_v094)"
-  },
-  {
-   "name": "v094_min",
-   "unit": "V",
-   "spice": ".meas tran v094_min MIN v(d_v094)"
-  },
-  {
-   "name": "v095_max",
-   "unit": "V",
-   "spice": ".meas tran v095_max MAX v(d_v095)"
-  },
-  {
-   "name": "v095_min",
-   "unit": "V",
-   "spice": ".meas tran v095_min MIN v(d_v095)"
-  },
-  {
-   "name": "v096_max",
-   "unit": "V",
-   "spice": ".meas tran v096_max MAX v(d_v096)"
-  },
-  {
-   "name": "v096_min",
-   "unit": "V",
-   "spice": ".meas tran v096_min MIN v(d_v096)"
-  },
-  {
-   "name": "v097_max",
-   "unit": "V",
-   "spice": ".meas tran v097_max MAX v(d_v097)"
-  },
-  {
-   "name": "v097_min",
-   "unit": "V",
-   "spice": ".meas tran v097_min MIN v(d_v097)"
-  },
-  {
-   "name": "v098_max",
-   "unit": "V",
-   "spice": ".meas tran v098_max MAX v(d_v098)"
-  },
-  {
-   "name": "v098_min",
-   "unit": "V",
-   "spice": ".meas tran v098_min MIN v(d_v098)"
-  },
-  {
-   "name": "v099_max",
-   "unit": "V",
-   "spice": ".meas tran v099_max MAX v(xboot_ny_n.e)"
-  },
-  {
-   "name": "v099_min",
-   "unit": "V",
-   "spice": ".meas tran v099_min MIN v(xboot_ny_n.e)"
   }
  ],
  "options": {
   "osdi_preload": [
    {
     "pdk_relative": "libs.tech/ngspice/osdi/psp103.osdi"
+   },
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/psp103_nqs.osdi"
    }
   ],
   "ngspice_init": [

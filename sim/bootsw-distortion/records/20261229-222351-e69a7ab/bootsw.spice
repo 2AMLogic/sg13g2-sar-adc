@@ -1,0 +1,29 @@
+* Bootstrapped input sampling switch, sg13_lv devices only (issue #42).
+* EXPLORATORY: sized against the draft operating conditions of PR #5.
+*
+* A circuit body for .include; it needs the cornerMOSlv.lib models.
+*   in    analog input
+*   out   sampled node (CDAC bottom plate)
+*   clk   high = track, low = hold
+*   clkb  complement of clk
+*   vdd   1.2 V core supply (substrate is node 0)
+*
+* Track: the capacitor Cboot (charged to vdd in hold) sits between the input
+* (node b) and the main gate (node g), so g = in + vdd less charge sharing.
+* Hold: g is discharged through XM7/XM8 and Cboot is recharged.
+* XM7, gate at vdd, is the series device that limits the stress on XM8.
+*
+* Cboot is an ideal capacitor here; a cap_cmim replaces it before layout.
+.subckt bootsw in out clk clkb vdd
+XMS  out g    in  0   sg13_lv_nmos w=40u l=0.13u ng=8
+Cboot t  b    2p
+XM1  b   clkb 0   0   sg13_lv_nmos w=10u l=0.13u ng=2
+XM2  vdd g    t   t   sg13_lv_pmos w=10u l=0.13u ng=2
+XM3  g   e    t   t   sg13_lv_pmos w=20u l=0.13u ng=4
+XM4  b   g    in  0   sg13_lv_nmos w=20u l=0.13u ng=4
+XM7  g   vdd  x   0   sg13_lv_nmos w=10u l=0.13u ng=2
+XM8  x   clkb 0   0   sg13_lv_nmos w=10u l=0.13u ng=2
+XMIP e   clk  vdd vdd sg13_lv_pmos w=4u  l=0.13u ng=1
+XMIN e   clk  b   0   sg13_lv_nmos w=2u  l=0.13u ng=1
+XM9  e   g    b   0   sg13_lv_nmos w=4u  l=0.13u ng=1
+.ends bootsw

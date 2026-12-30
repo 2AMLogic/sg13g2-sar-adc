@@ -50,10 +50,10 @@ LIMIT_VDS_HEADER_V = 1.5
 TERMINAL_PAIRS = ("vgs", "vgd", "vds", "vgb", "vdb", "vsb")
 
 
-def devices() -> list[tuple[str, dict[str, str]]]:
+def devices(design: Path = DESIGN) -> list[tuple[str, dict[str, str]]]:
     """(name, {d,g,s,b: node}) for every MOS in the switch subcircuit."""
     out = []
-    for line in DESIGN.read_text().splitlines():
+    for line in design.read_text().splitlines():
         f = line.split()
         if f and f[0].upper().startswith("XM"):
             out.append((f[0][1:], dict(zip("dgsb", f[1:5]))))
@@ -126,13 +126,13 @@ def sample_name(sw: str, fk: str, side: str, k: int) -> str:
     return f"s_{sw}_{fk}_{side}_{k:02d}"
 
 
-def stress_specs() -> dict[str, tuple[str, str]]:
+def stress_specs(design: Path = DESIGN) -> dict[str, tuple[str, str]]:
     """Unique node pairs to probe: {measure stem: (node_a, node_b)}."""
     pairs: dict[tuple[str, str], str] = {}
     for inst, sw, _fk, side in instances():
         if sw != "boot":
             continue
-        for _dev, t in devices():
+        for _dev, t in devices(design):
             for pair in TERMINAL_PAIRS:
                 a, b = (node_of(t[x], inst, side) for x in pair[1:])
                 if a != b:
@@ -141,7 +141,7 @@ def stress_specs() -> dict[str, tuple[str, str]]:
     return {stem: key for key, stem in pairs.items()}
 
 
-def measurements() -> list[dict]:
+def measurements(design: Path = DESIGN) -> list[dict]:
     out = []
     for sw in SWITCHES:
         for fk in FREQS:
@@ -152,7 +152,7 @@ def measurements() -> list[dict]:
                     at = (N_SKIP + k) * PERIOD_NS + TRACK_NS
                     out.append({"name": name, "unit": "V",
                                 "spice": f".meas tran {name} FIND v(out_{inst}) AT={at}n"})
-    for stem, (a, b) in stress_specs().items():
+    for stem, (a, b) in stress_specs(design).items():
         vec = f"v({a})" if b == "0" else f"v(d_{stem})"
         for kind in ("max", "min"):
             name = f"{stem}_{kind}"
@@ -165,16 +165,19 @@ def request(*, process, temps, vdds, tight=False, max_step="100p",
             timeout_s=430) -> dict:
     t_total = (N_SKIP + N_RECORD) * PERIOD_NS
     body = "tb_bootsw_tight.spice" if tight else "tb_bootsw.spice"
+    diode_corner = {"lib": "libs.tech/ngspice/models/cornerDIO.lib", "section": "dio_tt"}
+    mos_corners = [{"name": p, "sections": [p, diode_corner]} for p in process]
     return {
         "netlist": body,
         "models": {"pdk": "ihp-sg13g2",
                    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"},
-        "corners": {"process": process, "temperature_c": temps,
+        "corners": {"process": mos_corners, "temperature_c": temps,
                     "supply_v": {"vdd": vdds}},
         "analysis": {"kind": "tran", "args": f"{max_step} {t_total}n 0 {max_step}"},
         "measurements": measurements(),
         "options": {
-            "osdi_preload": [{"pdk_relative": "libs.tech/ngspice/osdi/psp103.osdi"}],
+            "osdi_preload": [{"pdk_relative": f"libs.tech/ngspice/osdi/{model}.osdi"}
+                             for model in ("psp103", "psp103_nqs")],
             "ngspice_init": ["set measureprec=12", "set numdgt=12"],
             "timeout_s": timeout_s,
         },
@@ -211,14 +214,14 @@ def spectrum_metrics(vp: list[float], vn: list[float], vdd: float, fk: str) -> d
     return out
 
 
-def device_peaks(values: dict[str, float]) -> dict[str, dict[str, float]]:
+def device_peaks(values: dict[str, float], design: Path = DESIGN) -> dict[str, dict[str, float]]:
     """Peak |voltage| per device and terminal pair over the boot instances."""
-    by_nodes = {nodes: stem for stem, nodes in stress_specs().items()}
+    by_nodes = {nodes: stem for stem, nodes in stress_specs(design).items()}
     peaks: dict[str, dict[str, float]] = {}
     for inst, sw, _fk, side in instances():
         if sw != "boot":
             continue
-        for dev, t in devices():
+        for dev, t in devices(design):
             row = peaks.setdefault(dev, {p: 0.0 for p in TERMINAL_PAIRS})
             for pair in TERMINAL_PAIRS:
                 a, b = (node_of(t[x], inst, side) for x in pair[1:])
@@ -230,12 +233,14 @@ def device_peaks(values: dict[str, float]) -> dict[str, dict[str, float]]:
     return peaks
 
 
-def corner_result(corner: dict, vdd: float) -> dict:
+def corner_result(corner: dict, vdd: float, design: Path = DESIGN) -> dict:
     values = {m["name"]: m["value"] for m in corner["measurements"]}
-    missing = [n for n, v in values.items() if v is None]
-    if missing or len(values) != len(measurements()):
-        raise ValueError(f"{corner['corner_id']}: incomplete measurements "
-                         f"({len(missing)} null of {len(values)})")
+    expected = {m["name"] for m in measurements(design)}
+    if values.keys() != expected or len(values) != len(corner["measurements"]):
+        raise ValueError(f"{corner['corner_id']}: measurement names do not match the switch netlist")
+    for name, value in values.items():
+        if value is None or not math.isfinite(value):
+            raise ValueError(f"{corner['corner_id']}: missing or nonfinite measurement {name}")
     dyn = {}
     for sw in SWITCHES:
         for fk in FREQS:
@@ -243,7 +248,7 @@ def corner_result(corner: dict, vdd: float) -> dict:
                       for s in SIDES)
             dyn[f"{sw}_{fk}"] = spectrum_metrics(vp, vn, vdd, fk)
     return {"corner_id": corner["corner_id"], "vdd": vdd,
-            "dynamic": dyn, "peaks": device_peaks(values)}
+            "dynamic": dyn, "peaks": device_peaks(values, design)}
 
 
 def load_report(path: Path) -> dict:
@@ -252,13 +257,13 @@ def load_report(path: Path) -> dict:
         return json.load(fh)
 
 
-def analyze_report(report: dict) -> list[dict]:
+def analyze_report(report: dict, design: Path = DESIGN) -> list[dict]:
     out = []
     if report.get("status") != "pass":
         raise ValueError(f"klt sim report status is {report.get('status')!r}")
     for corner in report["corners"]:
         vdd = corner["supply_v"]["vdd"]
-        out.append(corner_result(corner, vdd))
+        out.append(corner_result(corner, vdd, design))
     return out
 
 
@@ -303,7 +308,7 @@ def summary_markdown(results: list[dict]) -> str:
               "| device | " + " | ".join(TERMINAL_PAIRS) + " |",
               "|---|" + "---|" * len(TERMINAL_PAIRS)]
     ex = {(e["device"], e["pair"]): e for e in excesses(results)}
-    for dev, _t in devices():
+    for dev in results[0]["peaks"]:
         cells = []
         for p in TERMINAL_PAIRS:
             e = ex[(dev, p)]
@@ -326,13 +331,17 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("generate")
     a = sub.add_parser("analyze")
     a.add_argument("report", type=Path)
+    a.add_argument("--design", type=Path, help="switch netlist used to generate the probes")
     a.add_argument("--out", type=Path, help="write results JSON here")
     args = ap.parse_args(argv)
     if args.cmd == "generate":
         for name, text in files().items():
             (HERE / name).write_text(text)
         return 0
-    results = analyze_report(load_report(args.report))
+    # Probe numbers depend on the terminal map and device order in the netlist.
+    archived = args.report.parent / "bootsw.spice"
+    design = args.design or (archived if archived.is_file() else DESIGN)
+    results = analyze_report(load_report(args.report), design)
     if args.out:
         args.out.write_text(json.dumps(
             {"spec_commit": SPEC_COMMIT, "corners": results,

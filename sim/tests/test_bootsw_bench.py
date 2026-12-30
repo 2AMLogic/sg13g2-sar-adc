@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import math
 import unittest
 from pathlib import Path
@@ -35,20 +36,30 @@ class GeneratedFiles(unittest.TestCase):
             self.assertEqual((BENCH.parent / name).read_text(), text, name)
 
     def test_grid_is_the_45_point_one(self):
-        import json
         corners = json.loads(bench.files()["request-pvt.json"])["corners"]
         self.assertEqual(
             len(corners["process"]) * len(corners["temperature_c"])
             * len(corners["supply_v"]["vdd"]), 45)
 
     def test_every_terminal_pair_is_probed(self):
-        self.assertEqual(len(bench.devices()), 10)
+        self.assertEqual({dev for dev, _ in bench.devices()},
+                         {"MS", "M4", "M1", "M2", "M3", "M7", "MIP", "MIN", "M9"})
         names = {m["name"] for m in bench.measurements()}
         for stem in bench.stress_specs():
             self.assertLessEqual({f"{stem}_max", f"{stem}_min"}, names)
 
 
 class Analysis(unittest.TestCase):
+    def test_archived_terminal_map_reproduces_baseline_excesses(self):
+        archive = BENCH.parent / "records" / "20261229-222351-e69a7ab"
+        report = bench.load_report(archive / "tolerance.json.gz")
+        results = bench.analyze_report(report, archive / "bootsw.spice")
+        saved = json.loads((archive / "tolerance-results.json").read_text())
+        self.assertEqual(results[0]["peaks"], saved["corners"][0]["peaks"])
+        self.assertEqual(bench.excesses(results), saved["stress"])
+        with self.assertRaises(ValueError):
+            bench.analyze_report(report)
+
     def test_planted_distortion_is_measured(self):
         clean = bench.corner_result(fake_corner(), VDD)["dynamic"]["boot_lo"]
         bent = bench.corner_result(fake_corner(0.01), VDD)["dynamic"]["boot_lo"]
