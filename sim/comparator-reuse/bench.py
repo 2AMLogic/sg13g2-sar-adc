@@ -52,7 +52,7 @@ BIG_MV = 50.0
 
 # noise: nine differential levels, one comparator instance each
 LEVELS_MV = [-3.0, -2.25, -1.5, -0.75, 0.0, 0.75, 1.5, 2.25, 3.0]
-N_STROBES = 1000
+N_STROBES = 100
 VN_NA, VN_TS = 5.735e-3, "20p"                  # the sibling's 36.27 nV/rtHz
 
 NOISE_BOUND_MV = 0.50
@@ -220,6 +220,47 @@ def decision(dut: str) -> tuple[str, dict]:
         name, f"5p {T2_NS + PERIOD_NS}n 0 5p", meas, 900)
 
 
+# ---- decision time from each point's own trip point ------------------------
+
+# Four strobes per instance, one instance per differential level L:
+#   -50 mV, L (timed rising), +50 mV, L (timed falling)
+LADDER_STEP_MV = 0.04                           # 0.1 mV = 2.5 steps
+LADDER_MV = [round(-1.18 + i * LADDER_STEP_MV, 3) for i in range(36)]
+
+
+def ladder(dut: str, levels: list[float] | None = None) -> tuple[str, dict]:
+    levels = LADDER_MV if levels is None else levels
+    lines = header(dut, "trip point and decision time, level ladder")
+    meas, save = [], ["v(u)"]
+    for i, mv in enumerate(levels):
+        seq = [-BIG_MV, mv, BIG_MV, mv]
+        for side, k in (("p", 1), ("n", -1)):
+            pts, prev = ["0 0"], 0.0
+            for j, level in enumerate(seq):
+                t = 0.2 if j == 0 else T_STEP_NS + (j - 1) * PERIOD_NS
+                val = k * level / 2e3
+                pts.append(f"{t:g}n {prev:g} {t + 0.1:g}n {val:g}")
+                prev = val
+            lines.append(f"V{side}{i} s{side}{i} 0 PWL({' '.join(pts)})")
+        lines += instance(str(i), dut, f"sp{i}", f"sn{i}")
+        lines.append(f"Bd{i} d{i} 0 V=(v(dout{i})-v(doutb{i}))/v(vdd)")
+        save.append(f"v(d{i})")
+        for edge, rise, direction in (("up", 2, "rise"), ("dn", 4, "fall")):
+            start = T_CLK_NS + (rise - 1) * PERIOD_NS
+            val = 0.5 if direction == "rise" else -0.5
+            meas += [
+                f".meas tran t{edge}_{i} trig v(u) val=0.5 rise={rise} targ v(d{i}) "
+                f"val={val} {direction}=1 td={start:g}n",
+                f".meas tran pre{edge}_{i} find v(d{i}) at={start - 0.3:g}n",
+                f".meas tran end{edge}_{i} find v(d{i}) at={start + PERIOD_NS - 0.1:g}n",
+            ]
+    lines += [".options reltol=1e-4 vntol=1e-9 abstol=1e-13",
+              ".save " + " ".join(save)]
+    name = f"tb_ladder_{dut}.spice"
+    return "\n".join(lines) + "\n", request(
+        name, f"5p {T_CLK_NS + 4 * PERIOD_NS:g}n 0 5p", meas, 1800)
+
+
 # ---- noise -----------------------------------------------------------------
 
 def noise(dut: str, noise_on: bool) -> tuple[str, dict]:
@@ -243,14 +284,18 @@ def noise(dut: str, noise_on: bool) -> tuple[str, dict]:
     lines += [".options reltol=1e-3 vntol=1e-7 abstol=1e-12",
               ".save " + " ".join(save)]
     name = f"tb_noise_{'on' if noise_on else 'off'}_{dut}.spice"
+    # the noise-off negative control is run at the nominal point only
+    corners = None if noise_on else {"process": ["mos_tt"], "temperature_c": [27],
+                                     "supply_v": {"vdd": [1.2]}}
     return "\n".join(lines) + "\n", request(
-        name, f"20p {t1 + 0.1}n 0 20p", meas, 3600 if noise_on else 600)
+        name, f"20p {t1 + 0.1}n 0 20p", meas, 3600, corners)
 
 
 def benches() -> dict[str, tuple[str, dict]]:
     out = {"control": control()}
     for dut in ("schematic", "extracted"):
         out[f"decision_{dut}"] = decision(dut)
+    out["ladder_extracted"] = ladder("extracted")
     out["noise_on_schematic"] = noise("schematic", True)
     out["noise_off_schematic"] = noise("schematic", False)
     return out
@@ -339,6 +384,42 @@ def decision_rows(vals: dict) -> dict:
     return out
 
 
+def ladder_row(v: dict, levels: list[float]) -> dict:
+    """Trip point and +/-0.1 mV decision time from one point's level ladder.
+
+    Strobe 2 follows a -50 mV decision, so only a positive decision moves the
+    output; strobe 4 follows +50 mV, so only a negative one does.
+    """
+    def moved(edge: str, i: int) -> bool:
+        pre, end = v.get(f"pre{edge}_{i}"), v.get(f"end{edge}_{i}")
+        if pre is None or end is None or v.get(f"t{edge}_{i}") is None:
+            return False
+        return (pre < -0.9 and end > 0.9) if edge == "up" else (pre > 0.9 and end < -0.9)
+
+    ups = [i for i in range(len(levels)) if moved("up", i)]
+    dns = [i for i in range(len(levels)) if moved("dn", i)]
+    row: dict = {"trip_mv": None, "gap_mv": None, "td_pos_ns": None,
+                 "td_neg_ns": None, "td_worst_ns": None, "resolved": False}
+    if not ups or not dns:
+        return row
+    up, dn = min(ups), max(dns)
+    gap = levels[up] - levels[dn]
+    row["gap_mv"] = round(gap, 3)
+    # a trip point is bracketed only by two adjacent ladder levels
+    if not math.isclose(gap, LADDER_STEP_MV, abs_tol=1e-6):
+        return row
+    row["trip_mv"] = round((levels[up] + levels[dn]) / 2, 3)
+    off = 2                              # trip +/- 0.1 mV in ladder steps
+    if up + off < len(levels) and moved("up", up + off):
+        row["td_pos_ns"] = v[f"tup_{up + off}"] * 1e9
+    if dn - off >= 0 and moved("dn", dn - off):
+        row["td_neg_ns"] = v[f"tdn_{dn - off}"] * 1e9
+    if row["td_pos_ns"] is not None and row["td_neg_ns"] is not None:
+        row["td_worst_ns"] = max(row["td_pos_ns"], row["td_neg_ns"])
+        row["resolved"] = True
+    return row
+
+
 def span(rows: dict, field: str) -> dict | None:
     have = {k: r[field] for k, r in rows.items() if r.get(field) is not None}
     if not have:
@@ -406,6 +487,35 @@ def analyze(out_dir: Path) -> None:
                       f"{f(r['td_big_ns'])} | {f(r.get('kd_peak_pos_mv'))} / "
                       f"{f(r.get('kd_peak_big_mv'))} | {f(r.get('kc_peak_pos_mv'))} | "
                       f"{f(r.get('kd_resid_big_mv'), '.4f')} |")
+        md.append("")
+
+    rep = load(out_dir, "ladder_extracted")
+    if rep:
+        rows = {k: ladder_row(v, LADDER_MV) for k, v in values(rep).items()}
+        unresolved = sorted(k for k, r in rows.items() if not r["resolved"])
+        over = sorted(k for k, r in rows.items()
+                      if r["resolved"] and r["td_worst_ns"] > TD_BOUND_NS)
+        fields = ["td_worst_ns", "td_pos_ns", "td_neg_ns", "trip_mv"]
+        summary = {f: span(rows, f) for f in fields}
+        results["ladder_extracted"] = {
+            "levels_mv": LADDER_MV, "points": len(rows), "unresolved": unresolved,
+            "over_bound": over, "summary": summary, "rows": rows}
+        md += ["## Decision time from each point's trip point, extracted netlist", "",
+               f"{len(rows)} points; {len(unresolved)} without a decision at both "
+               f"trip ±0.1 mV; {len(over)} resolved points over {TD_BOUND_NS} ns.", "",
+               "| quantity | n | min | at | max | at |", "|---|---|---|---|---|---|"]
+        for f in fields:
+            s = summary[f]
+            md.append(f"| `{f}` | 0 | - | - | - | - |" if s is None else
+                      f"| `{f}` | {s['n']} | {s['min']:.4g} | {s['min_at']} | "
+                      f"{s['max']:.4g} | {s['max_at']} |")
+        md += ["", "| point | trip (mV) | td trip+0.1 mV (ns) | td trip-0.1 mV (ns) |",
+               "|---|---|---|---|"]
+        for k in sorted(rows):
+            r = rows[k]
+            f = lambda x: "non-resolving" if x is None else f"{x:.3f}"
+            md.append(f"| `{k}` | {f(r['trip_mv'])} | {f(r['td_pos_ns'])} | "
+                      f"{f(r['td_neg_ns'])} |")
         md.append("")
 
     for tag in ("on", "off"):

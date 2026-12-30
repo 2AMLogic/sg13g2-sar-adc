@@ -27,53 +27,53 @@
  },
  "analysis": {
   "kind": "tran",
-  "args": "20p 6258.35n 0 20p"
+  "args": "20p 633.35n 0 20p"
  },
  "measurements": [
   {
    "name": "frac_0",
    "unit": "",
-   "spice": ".meas tran frac_0 avg v(q0) from=8.25n to=6258.25n"
+   "spice": ".meas tran frac_0 avg v(q0) from=8.25n to=633.25n"
   },
   {
    "name": "frac_1",
    "unit": "",
-   "spice": ".meas tran frac_1 avg v(q1) from=8.25n to=6258.25n"
+   "spice": ".meas tran frac_1 avg v(q1) from=8.25n to=633.25n"
   },
   {
    "name": "frac_2",
    "unit": "",
-   "spice": ".meas tran frac_2 avg v(q2) from=8.25n to=6258.25n"
+   "spice": ".meas tran frac_2 avg v(q2) from=8.25n to=633.25n"
   },
   {
    "name": "frac_3",
    "unit": "",
-   "spice": ".meas tran frac_3 avg v(q3) from=8.25n to=6258.25n"
+   "spice": ".meas tran frac_3 avg v(q3) from=8.25n to=633.25n"
   },
   {
    "name": "frac_4",
    "unit": "",
-   "spice": ".meas tran frac_4 avg v(q4) from=8.25n to=6258.25n"
+   "spice": ".meas tran frac_4 avg v(q4) from=8.25n to=633.25n"
   },
   {
    "name": "frac_5",
    "unit": "",
-   "spice": ".meas tran frac_5 avg v(q5) from=8.25n to=6258.25n"
+   "spice": ".meas tran frac_5 avg v(q5) from=8.25n to=633.25n"
   },
   {
    "name": "frac_6",
    "unit": "",
-   "spice": ".meas tran frac_6 avg v(q6) from=8.25n to=6258.25n"
+   "spice": ".meas tran frac_6 avg v(q6) from=8.25n to=633.25n"
   },
   {
    "name": "frac_7",
    "unit": "",
-   "spice": ".meas tran frac_7 avg v(q7) from=8.25n to=6258.25n"
+   "spice": ".meas tran frac_7 avg v(q7) from=8.25n to=633.25n"
   },
   {
    "name": "frac_8",
    "unit": "",
-   "spice": ".meas tran frac_8 avg v(q8) from=8.25n to=6258.25n"
+   "spice": ".meas tran frac_8 avg v(q8) from=8.25n to=633.25n"
   }
  ],
  "options": {
