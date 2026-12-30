@@ -1,0 +1,226 @@
+{
+ "netlist": "tb_decision_schematic.spice",
+ "models": {
+  "pdk": "ihp-sg13g2",
+  "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+ },
+ "corners": {
+  "process": [
+   "mos_tt",
+   "mos_ss",
+   "mos_ff",
+   "mos_sf",
+   "mos_fs"
+  ],
+  "temperature_c": [
+   -40,
+   27,
+   125
+  ],
+  "supply_v": {
+   "vdd": [
+    1.08,
+    1.2,
+    1.32
+   ]
+  }
+ },
+ "analysis": {
+  "kind": "tran",
+  "args": "5p 14.5n 0 5p"
+ },
+ "measurements": [
+  {
+   "name": "td_a",
+   "unit": "",
+   "spice": ".meas tran td_a trig v(u) val=0.5 rise=2 targ v(da) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "tdse_a",
+   "unit": "",
+   "spice": ".meas tran tdse_a trig v(u) val=0.5 rise=2 targ v(s1a) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "dpre_a",
+   "unit": "",
+   "spice": ".meas tran dpre_a find v(da) at=7.95n"
+  },
+  {
+   "name": "dend_a",
+   "unit": "",
+   "spice": ".meas tran dend_a find v(da) at=14.4n"
+  },
+  {
+   "name": "kdpre_a",
+   "unit": "",
+   "spice": ".meas tran kdpre_a find v(kda) at=7.95n"
+  },
+  {
+   "name": "kdmax_a",
+   "unit": "",
+   "spice": ".meas tran kdmax_a max v(kda) from=7.95n to=14.4n"
+  },
+  {
+   "name": "kdmin_a",
+   "unit": "",
+   "spice": ".meas tran kdmin_a min v(kda) from=7.95n to=14.4n"
+  },
+  {
+   "name": "kdend_a",
+   "unit": "",
+   "spice": ".meas tran kdend_a find v(kda) at=14.4n"
+  },
+  {
+   "name": "kcpre_a",
+   "unit": "",
+   "spice": ".meas tran kcpre_a find v(kca) at=7.95n"
+  },
+  {
+   "name": "kcmax_a",
+   "unit": "",
+   "spice": ".meas tran kcmax_a max v(kca) from=7.95n to=14.4n"
+  },
+  {
+   "name": "kcmin_a",
+   "unit": "",
+   "spice": ".meas tran kcmin_a min v(kca) from=7.95n to=14.4n"
+  },
+  {
+   "name": "kcend_a",
+   "unit": "",
+   "spice": ".meas tran kcend_a find v(kca) at=14.4n"
+  },
+  {
+   "name": "td_b",
+   "unit": "",
+   "spice": ".meas tran td_b trig v(u) val=0.5 rise=2 targ v(db) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "tdse_b",
+   "unit": "",
+   "spice": ".meas tran tdse_b trig v(u) val=0.5 rise=2 targ v(s1b) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "dpre_b",
+   "unit": "",
+   "spice": ".meas tran dpre_b find v(db) at=7.95n"
+  },
+  {
+   "name": "dend_b",
+   "unit": "",
+   "spice": ".meas tran dend_b find v(db) at=14.4n"
+  },
+  {
+   "name": "kdpre_b",
+   "unit": "",
+   "spice": ".meas tran kdpre_b find v(kdb) at=7.95n"
+  },
+  {
+   "name": "kdmax_b",
+   "unit": "",
+   "spice": ".meas tran kdmax_b max v(kdb) from=7.95n to=14.4n"
+  },
+  {
+   "name": "kdmin_b",
+   "unit": "",
+   "spice": ".meas tran kdmin_b min v(kdb) from=7.95n to=14.4n"
+  },
+  {
+   "name": "kdend_b",
+   "unit": "",
+   "spice": ".meas tran kdend_b find v(kdb) at=14.4n"
+  },
+  {
+   "name": "kcpre_b",
+   "unit": "",
+   "spice": ".meas tran kcpre_b find v(kcb) at=7.95n"
+  },
+  {
+   "name": "kcmax_b",
+   "unit": "",
+   "spice": ".meas tran kcmax_b max v(kcb) from=7.95n to=14.4n"
+  },
+  {
+   "name": "kcmin_b",
+   "unit": "",
+   "spice": ".meas tran kcmin_b min v(kcb) from=7.95n to=14.4n"
+  },
+  {
+   "name": "kcend_b",
+   "unit": "",
+   "spice": ".meas tran kcend_b find v(kcb) at=14.4n"
+  },
+  {
+   "name": "td_c",
+   "unit": "",
+   "spice": ".meas tran td_c trig v(u) val=0.5 rise=2 targ v(dc) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "tdse_c",
+   "unit": "",
+   "spice": ".meas tran tdse_c trig v(u) val=0.5 rise=2 targ v(s1c) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "dpre_c",
+   "unit": "",
+   "spice": ".meas tran dpre_c find v(dc) at=7.95n"
+  },
+  {
+   "name": "dend_c",
+   "unit": "",
+   "spice": ".meas tran dend_c find v(dc) at=14.4n"
+  },
+  {
+   "name": "kdpre_c",
+   "unit": "",
+   "spice": ".meas tran kdpre_c find v(kdc) at=7.95n"
+  },
+  {
+   "name": "kdmax_c",
+   "unit": "",
+   "spice": ".meas tran kdmax_c max v(kdc) from=7.95n to=14.4n"
+  },
+  {
+   "name": "kdmin_c",
+   "unit": "",
+   "spice": ".meas tran kdmin_c min v(kdc) from=7.95n to=14.4n"
+  },
+  {
+   "name": "kdend_c",
+   "unit": "",
+   "spice": ".meas tran kdend_c find v(kdc) at=14.4n"
+  },
+  {
+   "name": "kcpre_c",
+   "unit": "",
+   "spice": ".meas tran kcpre_c find v(kcc) at=7.95n"
+  },
+  {
+   "name": "kcmax_c",
+   "unit": "",
+   "spice": ".meas tran kcmax_c max v(kcc) from=7.95n to=14.4n"
+  },
+  {
+   "name": "kcmin_c",
+   "unit": "",
+   "spice": ".meas tran kcmin_c min v(kcc) from=7.95n to=14.4n"
+  },
+  {
+   "name": "kcend_c",
+   "unit": "",
+   "spice": ".meas tran kcend_c find v(kcc) at=14.4n"
+  }
+ ],
+ "options": {
+  "osdi_preload": [
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/psp103.osdi"
+   }
+  ],
+  "ngspice_init": [
+   "set measureprec=12",
+   "set numdgt=12"
+  ],
+  "timeout_s": 900
+ }
+}

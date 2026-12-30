@@ -1,0 +1,48 @@
+{
+ "netlist": "tb_control.spice",
+ "models": {
+  "pdk": "ihp-sg13g2",
+  "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+ },
+ "corners": {
+  "process": [
+   "mos_ss"
+  ],
+  "temperature_c": [
+   125
+  ]
+ },
+ "analysis": {
+  "kind": "tran",
+  "args": "5p 60n"
+ },
+ "measurements": [
+  {
+   "name": "td_a",
+   "unit": "",
+   "spice": ".meas tran td_a trig v(clkn) val=0.5 rise=2 targ v(dan) val=0.5 rise=1 td=35n"
+  },
+  {
+   "name": "td_b",
+   "unit": "",
+   "spice": ".meas tran td_b trig v(clkn) val=0.5 rise=2 targ v(dbn) val=0.5 rise=1 td=35n"
+  },
+  {
+   "name": "td_c",
+   "unit": "",
+   "spice": ".meas tran td_c trig v(clkn) val=0.5 rise=2 targ v(dcn) val=0.5 rise=1 td=35n"
+  }
+ ],
+ "options": {
+  "osdi_preload": [
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/psp103.osdi"
+   }
+  ],
+  "ngspice_init": [
+   "set measureprec=12",
+   "set numdgt=12"
+  ],
+  "timeout_s": 600
+ }
+}

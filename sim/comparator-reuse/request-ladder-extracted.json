@@ -1,0 +1,1126 @@
+{
+ "netlist": "tb_ladder_extracted.spice",
+ "models": {
+  "pdk": "ihp-sg13g2",
+  "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+ },
+ "corners": {
+  "process": [
+   "mos_tt",
+   "mos_ss",
+   "mos_ff",
+   "mos_sf",
+   "mos_fs"
+  ],
+  "temperature_c": [
+   -40,
+   27,
+   125
+  ],
+  "supply_v": {
+   "vdd": [
+    1.08,
+    1.2,
+    1.32
+   ]
+  }
+ },
+ "analysis": {
+  "kind": "tran",
+  "args": "5p 27n 0 5p"
+ },
+ "measurements": [
+  {
+   "name": "tup_0",
+   "unit": "",
+   "spice": ".meas tran tup_0 trig v(u) val=0.5 rise=2 targ v(d0) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_0",
+   "unit": "",
+   "spice": ".meas tran preup_0 find v(d0) at=7.95n"
+  },
+  {
+   "name": "endup_0",
+   "unit": "",
+   "spice": ".meas tran endup_0 find v(d0) at=14.4n"
+  },
+  {
+   "name": "tdn_0",
+   "unit": "",
+   "spice": ".meas tran tdn_0 trig v(u) val=0.5 rise=4 targ v(d0) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_0",
+   "unit": "",
+   "spice": ".meas tran predn_0 find v(d0) at=20.45n"
+  },
+  {
+   "name": "enddn_0",
+   "unit": "",
+   "spice": ".meas tran enddn_0 find v(d0) at=26.9n"
+  },
+  {
+   "name": "tup_1",
+   "unit": "",
+   "spice": ".meas tran tup_1 trig v(u) val=0.5 rise=2 targ v(d1) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_1",
+   "unit": "",
+   "spice": ".meas tran preup_1 find v(d1) at=7.95n"
+  },
+  {
+   "name": "endup_1",
+   "unit": "",
+   "spice": ".meas tran endup_1 find v(d1) at=14.4n"
+  },
+  {
+   "name": "tdn_1",
+   "unit": "",
+   "spice": ".meas tran tdn_1 trig v(u) val=0.5 rise=4 targ v(d1) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_1",
+   "unit": "",
+   "spice": ".meas tran predn_1 find v(d1) at=20.45n"
+  },
+  {
+   "name": "enddn_1",
+   "unit": "",
+   "spice": ".meas tran enddn_1 find v(d1) at=26.9n"
+  },
+  {
+   "name": "tup_2",
+   "unit": "",
+   "spice": ".meas tran tup_2 trig v(u) val=0.5 rise=2 targ v(d2) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_2",
+   "unit": "",
+   "spice": ".meas tran preup_2 find v(d2) at=7.95n"
+  },
+  {
+   "name": "endup_2",
+   "unit": "",
+   "spice": ".meas tran endup_2 find v(d2) at=14.4n"
+  },
+  {
+   "name": "tdn_2",
+   "unit": "",
+   "spice": ".meas tran tdn_2 trig v(u) val=0.5 rise=4 targ v(d2) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_2",
+   "unit": "",
+   "spice": ".meas tran predn_2 find v(d2) at=20.45n"
+  },
+  {
+   "name": "enddn_2",
+   "unit": "",
+   "spice": ".meas tran enddn_2 find v(d2) at=26.9n"
+  },
+  {
+   "name": "tup_3",
+   "unit": "",
+   "spice": ".meas tran tup_3 trig v(u) val=0.5 rise=2 targ v(d3) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_3",
+   "unit": "",
+   "spice": ".meas tran preup_3 find v(d3) at=7.95n"
+  },
+  {
+   "name": "endup_3",
+   "unit": "",
+   "spice": ".meas tran endup_3 find v(d3) at=14.4n"
+  },
+  {
+   "name": "tdn_3",
+   "unit": "",
+   "spice": ".meas tran tdn_3 trig v(u) val=0.5 rise=4 targ v(d3) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_3",
+   "unit": "",
+   "spice": ".meas tran predn_3 find v(d3) at=20.45n"
+  },
+  {
+   "name": "enddn_3",
+   "unit": "",
+   "spice": ".meas tran enddn_3 find v(d3) at=26.9n"
+  },
+  {
+   "name": "tup_4",
+   "unit": "",
+   "spice": ".meas tran tup_4 trig v(u) val=0.5 rise=2 targ v(d4) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_4",
+   "unit": "",
+   "spice": ".meas tran preup_4 find v(d4) at=7.95n"
+  },
+  {
+   "name": "endup_4",
+   "unit": "",
+   "spice": ".meas tran endup_4 find v(d4) at=14.4n"
+  },
+  {
+   "name": "tdn_4",
+   "unit": "",
+   "spice": ".meas tran tdn_4 trig v(u) val=0.5 rise=4 targ v(d4) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_4",
+   "unit": "",
+   "spice": ".meas tran predn_4 find v(d4) at=20.45n"
+  },
+  {
+   "name": "enddn_4",
+   "unit": "",
+   "spice": ".meas tran enddn_4 find v(d4) at=26.9n"
+  },
+  {
+   "name": "tup_5",
+   "unit": "",
+   "spice": ".meas tran tup_5 trig v(u) val=0.5 rise=2 targ v(d5) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_5",
+   "unit": "",
+   "spice": ".meas tran preup_5 find v(d5) at=7.95n"
+  },
+  {
+   "name": "endup_5",
+   "unit": "",
+   "spice": ".meas tran endup_5 find v(d5) at=14.4n"
+  },
+  {
+   "name": "tdn_5",
+   "unit": "",
+   "spice": ".meas tran tdn_5 trig v(u) val=0.5 rise=4 targ v(d5) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_5",
+   "unit": "",
+   "spice": ".meas tran predn_5 find v(d5) at=20.45n"
+  },
+  {
+   "name": "enddn_5",
+   "unit": "",
+   "spice": ".meas tran enddn_5 find v(d5) at=26.9n"
+  },
+  {
+   "name": "tup_6",
+   "unit": "",
+   "spice": ".meas tran tup_6 trig v(u) val=0.5 rise=2 targ v(d6) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_6",
+   "unit": "",
+   "spice": ".meas tran preup_6 find v(d6) at=7.95n"
+  },
+  {
+   "name": "endup_6",
+   "unit": "",
+   "spice": ".meas tran endup_6 find v(d6) at=14.4n"
+  },
+  {
+   "name": "tdn_6",
+   "unit": "",
+   "spice": ".meas tran tdn_6 trig v(u) val=0.5 rise=4 targ v(d6) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_6",
+   "unit": "",
+   "spice": ".meas tran predn_6 find v(d6) at=20.45n"
+  },
+  {
+   "name": "enddn_6",
+   "unit": "",
+   "spice": ".meas tran enddn_6 find v(d6) at=26.9n"
+  },
+  {
+   "name": "tup_7",
+   "unit": "",
+   "spice": ".meas tran tup_7 trig v(u) val=0.5 rise=2 targ v(d7) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_7",
+   "unit": "",
+   "spice": ".meas tran preup_7 find v(d7) at=7.95n"
+  },
+  {
+   "name": "endup_7",
+   "unit": "",
+   "spice": ".meas tran endup_7 find v(d7) at=14.4n"
+  },
+  {
+   "name": "tdn_7",
+   "unit": "",
+   "spice": ".meas tran tdn_7 trig v(u) val=0.5 rise=4 targ v(d7) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_7",
+   "unit": "",
+   "spice": ".meas tran predn_7 find v(d7) at=20.45n"
+  },
+  {
+   "name": "enddn_7",
+   "unit": "",
+   "spice": ".meas tran enddn_7 find v(d7) at=26.9n"
+  },
+  {
+   "name": "tup_8",
+   "unit": "",
+   "spice": ".meas tran tup_8 trig v(u) val=0.5 rise=2 targ v(d8) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_8",
+   "unit": "",
+   "spice": ".meas tran preup_8 find v(d8) at=7.95n"
+  },
+  {
+   "name": "endup_8",
+   "unit": "",
+   "spice": ".meas tran endup_8 find v(d8) at=14.4n"
+  },
+  {
+   "name": "tdn_8",
+   "unit": "",
+   "spice": ".meas tran tdn_8 trig v(u) val=0.5 rise=4 targ v(d8) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_8",
+   "unit": "",
+   "spice": ".meas tran predn_8 find v(d8) at=20.45n"
+  },
+  {
+   "name": "enddn_8",
+   "unit": "",
+   "spice": ".meas tran enddn_8 find v(d8) at=26.9n"
+  },
+  {
+   "name": "tup_9",
+   "unit": "",
+   "spice": ".meas tran tup_9 trig v(u) val=0.5 rise=2 targ v(d9) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_9",
+   "unit": "",
+   "spice": ".meas tran preup_9 find v(d9) at=7.95n"
+  },
+  {
+   "name": "endup_9",
+   "unit": "",
+   "spice": ".meas tran endup_9 find v(d9) at=14.4n"
+  },
+  {
+   "name": "tdn_9",
+   "unit": "",
+   "spice": ".meas tran tdn_9 trig v(u) val=0.5 rise=4 targ v(d9) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_9",
+   "unit": "",
+   "spice": ".meas tran predn_9 find v(d9) at=20.45n"
+  },
+  {
+   "name": "enddn_9",
+   "unit": "",
+   "spice": ".meas tran enddn_9 find v(d9) at=26.9n"
+  },
+  {
+   "name": "tup_10",
+   "unit": "",
+   "spice": ".meas tran tup_10 trig v(u) val=0.5 rise=2 targ v(d10) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_10",
+   "unit": "",
+   "spice": ".meas tran preup_10 find v(d10) at=7.95n"
+  },
+  {
+   "name": "endup_10",
+   "unit": "",
+   "spice": ".meas tran endup_10 find v(d10) at=14.4n"
+  },
+  {
+   "name": "tdn_10",
+   "unit": "",
+   "spice": ".meas tran tdn_10 trig v(u) val=0.5 rise=4 targ v(d10) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_10",
+   "unit": "",
+   "spice": ".meas tran predn_10 find v(d10) at=20.45n"
+  },
+  {
+   "name": "enddn_10",
+   "unit": "",
+   "spice": ".meas tran enddn_10 find v(d10) at=26.9n"
+  },
+  {
+   "name": "tup_11",
+   "unit": "",
+   "spice": ".meas tran tup_11 trig v(u) val=0.5 rise=2 targ v(d11) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_11",
+   "unit": "",
+   "spice": ".meas tran preup_11 find v(d11) at=7.95n"
+  },
+  {
+   "name": "endup_11",
+   "unit": "",
+   "spice": ".meas tran endup_11 find v(d11) at=14.4n"
+  },
+  {
+   "name": "tdn_11",
+   "unit": "",
+   "spice": ".meas tran tdn_11 trig v(u) val=0.5 rise=4 targ v(d11) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_11",
+   "unit": "",
+   "spice": ".meas tran predn_11 find v(d11) at=20.45n"
+  },
+  {
+   "name": "enddn_11",
+   "unit": "",
+   "spice": ".meas tran enddn_11 find v(d11) at=26.9n"
+  },
+  {
+   "name": "tup_12",
+   "unit": "",
+   "spice": ".meas tran tup_12 trig v(u) val=0.5 rise=2 targ v(d12) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_12",
+   "unit": "",
+   "spice": ".meas tran preup_12 find v(d12) at=7.95n"
+  },
+  {
+   "name": "endup_12",
+   "unit": "",
+   "spice": ".meas tran endup_12 find v(d12) at=14.4n"
+  },
+  {
+   "name": "tdn_12",
+   "unit": "",
+   "spice": ".meas tran tdn_12 trig v(u) val=0.5 rise=4 targ v(d12) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_12",
+   "unit": "",
+   "spice": ".meas tran predn_12 find v(d12) at=20.45n"
+  },
+  {
+   "name": "enddn_12",
+   "unit": "",
+   "spice": ".meas tran enddn_12 find v(d12) at=26.9n"
+  },
+  {
+   "name": "tup_13",
+   "unit": "",
+   "spice": ".meas tran tup_13 trig v(u) val=0.5 rise=2 targ v(d13) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_13",
+   "unit": "",
+   "spice": ".meas tran preup_13 find v(d13) at=7.95n"
+  },
+  {
+   "name": "endup_13",
+   "unit": "",
+   "spice": ".meas tran endup_13 find v(d13) at=14.4n"
+  },
+  {
+   "name": "tdn_13",
+   "unit": "",
+   "spice": ".meas tran tdn_13 trig v(u) val=0.5 rise=4 targ v(d13) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_13",
+   "unit": "",
+   "spice": ".meas tran predn_13 find v(d13) at=20.45n"
+  },
+  {
+   "name": "enddn_13",
+   "unit": "",
+   "spice": ".meas tran enddn_13 find v(d13) at=26.9n"
+  },
+  {
+   "name": "tup_14",
+   "unit": "",
+   "spice": ".meas tran tup_14 trig v(u) val=0.5 rise=2 targ v(d14) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_14",
+   "unit": "",
+   "spice": ".meas tran preup_14 find v(d14) at=7.95n"
+  },
+  {
+   "name": "endup_14",
+   "unit": "",
+   "spice": ".meas tran endup_14 find v(d14) at=14.4n"
+  },
+  {
+   "name": "tdn_14",
+   "unit": "",
+   "spice": ".meas tran tdn_14 trig v(u) val=0.5 rise=4 targ v(d14) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_14",
+   "unit": "",
+   "spice": ".meas tran predn_14 find v(d14) at=20.45n"
+  },
+  {
+   "name": "enddn_14",
+   "unit": "",
+   "spice": ".meas tran enddn_14 find v(d14) at=26.9n"
+  },
+  {
+   "name": "tup_15",
+   "unit": "",
+   "spice": ".meas tran tup_15 trig v(u) val=0.5 rise=2 targ v(d15) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_15",
+   "unit": "",
+   "spice": ".meas tran preup_15 find v(d15) at=7.95n"
+  },
+  {
+   "name": "endup_15",
+   "unit": "",
+   "spice": ".meas tran endup_15 find v(d15) at=14.4n"
+  },
+  {
+   "name": "tdn_15",
+   "unit": "",
+   "spice": ".meas tran tdn_15 trig v(u) val=0.5 rise=4 targ v(d15) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_15",
+   "unit": "",
+   "spice": ".meas tran predn_15 find v(d15) at=20.45n"
+  },
+  {
+   "name": "enddn_15",
+   "unit": "",
+   "spice": ".meas tran enddn_15 find v(d15) at=26.9n"
+  },
+  {
+   "name": "tup_16",
+   "unit": "",
+   "spice": ".meas tran tup_16 trig v(u) val=0.5 rise=2 targ v(d16) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_16",
+   "unit": "",
+   "spice": ".meas tran preup_16 find v(d16) at=7.95n"
+  },
+  {
+   "name": "endup_16",
+   "unit": "",
+   "spice": ".meas tran endup_16 find v(d16) at=14.4n"
+  },
+  {
+   "name": "tdn_16",
+   "unit": "",
+   "spice": ".meas tran tdn_16 trig v(u) val=0.5 rise=4 targ v(d16) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_16",
+   "unit": "",
+   "spice": ".meas tran predn_16 find v(d16) at=20.45n"
+  },
+  {
+   "name": "enddn_16",
+   "unit": "",
+   "spice": ".meas tran enddn_16 find v(d16) at=26.9n"
+  },
+  {
+   "name": "tup_17",
+   "unit": "",
+   "spice": ".meas tran tup_17 trig v(u) val=0.5 rise=2 targ v(d17) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_17",
+   "unit": "",
+   "spice": ".meas tran preup_17 find v(d17) at=7.95n"
+  },
+  {
+   "name": "endup_17",
+   "unit": "",
+   "spice": ".meas tran endup_17 find v(d17) at=14.4n"
+  },
+  {
+   "name": "tdn_17",
+   "unit": "",
+   "spice": ".meas tran tdn_17 trig v(u) val=0.5 rise=4 targ v(d17) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_17",
+   "unit": "",
+   "spice": ".meas tran predn_17 find v(d17) at=20.45n"
+  },
+  {
+   "name": "enddn_17",
+   "unit": "",
+   "spice": ".meas tran enddn_17 find v(d17) at=26.9n"
+  },
+  {
+   "name": "tup_18",
+   "unit": "",
+   "spice": ".meas tran tup_18 trig v(u) val=0.5 rise=2 targ v(d18) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_18",
+   "unit": "",
+   "spice": ".meas tran preup_18 find v(d18) at=7.95n"
+  },
+  {
+   "name": "endup_18",
+   "unit": "",
+   "spice": ".meas tran endup_18 find v(d18) at=14.4n"
+  },
+  {
+   "name": "tdn_18",
+   "unit": "",
+   "spice": ".meas tran tdn_18 trig v(u) val=0.5 rise=4 targ v(d18) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_18",
+   "unit": "",
+   "spice": ".meas tran predn_18 find v(d18) at=20.45n"
+  },
+  {
+   "name": "enddn_18",
+   "unit": "",
+   "spice": ".meas tran enddn_18 find v(d18) at=26.9n"
+  },
+  {
+   "name": "tup_19",
+   "unit": "",
+   "spice": ".meas tran tup_19 trig v(u) val=0.5 rise=2 targ v(d19) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_19",
+   "unit": "",
+   "spice": ".meas tran preup_19 find v(d19) at=7.95n"
+  },
+  {
+   "name": "endup_19",
+   "unit": "",
+   "spice": ".meas tran endup_19 find v(d19) at=14.4n"
+  },
+  {
+   "name": "tdn_19",
+   "unit": "",
+   "spice": ".meas tran tdn_19 trig v(u) val=0.5 rise=4 targ v(d19) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_19",
+   "unit": "",
+   "spice": ".meas tran predn_19 find v(d19) at=20.45n"
+  },
+  {
+   "name": "enddn_19",
+   "unit": "",
+   "spice": ".meas tran enddn_19 find v(d19) at=26.9n"
+  },
+  {
+   "name": "tup_20",
+   "unit": "",
+   "spice": ".meas tran tup_20 trig v(u) val=0.5 rise=2 targ v(d20) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_20",
+   "unit": "",
+   "spice": ".meas tran preup_20 find v(d20) at=7.95n"
+  },
+  {
+   "name": "endup_20",
+   "unit": "",
+   "spice": ".meas tran endup_20 find v(d20) at=14.4n"
+  },
+  {
+   "name": "tdn_20",
+   "unit": "",
+   "spice": ".meas tran tdn_20 trig v(u) val=0.5 rise=4 targ v(d20) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_20",
+   "unit": "",
+   "spice": ".meas tran predn_20 find v(d20) at=20.45n"
+  },
+  {
+   "name": "enddn_20",
+   "unit": "",
+   "spice": ".meas tran enddn_20 find v(d20) at=26.9n"
+  },
+  {
+   "name": "tup_21",
+   "unit": "",
+   "spice": ".meas tran tup_21 trig v(u) val=0.5 rise=2 targ v(d21) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_21",
+   "unit": "",
+   "spice": ".meas tran preup_21 find v(d21) at=7.95n"
+  },
+  {
+   "name": "endup_21",
+   "unit": "",
+   "spice": ".meas tran endup_21 find v(d21) at=14.4n"
+  },
+  {
+   "name": "tdn_21",
+   "unit": "",
+   "spice": ".meas tran tdn_21 trig v(u) val=0.5 rise=4 targ v(d21) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_21",
+   "unit": "",
+   "spice": ".meas tran predn_21 find v(d21) at=20.45n"
+  },
+  {
+   "name": "enddn_21",
+   "unit": "",
+   "spice": ".meas tran enddn_21 find v(d21) at=26.9n"
+  },
+  {
+   "name": "tup_22",
+   "unit": "",
+   "spice": ".meas tran tup_22 trig v(u) val=0.5 rise=2 targ v(d22) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_22",
+   "unit": "",
+   "spice": ".meas tran preup_22 find v(d22) at=7.95n"
+  },
+  {
+   "name": "endup_22",
+   "unit": "",
+   "spice": ".meas tran endup_22 find v(d22) at=14.4n"
+  },
+  {
+   "name": "tdn_22",
+   "unit": "",
+   "spice": ".meas tran tdn_22 trig v(u) val=0.5 rise=4 targ v(d22) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_22",
+   "unit": "",
+   "spice": ".meas tran predn_22 find v(d22) at=20.45n"
+  },
+  {
+   "name": "enddn_22",
+   "unit": "",
+   "spice": ".meas tran enddn_22 find v(d22) at=26.9n"
+  },
+  {
+   "name": "tup_23",
+   "unit": "",
+   "spice": ".meas tran tup_23 trig v(u) val=0.5 rise=2 targ v(d23) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_23",
+   "unit": "",
+   "spice": ".meas tran preup_23 find v(d23) at=7.95n"
+  },
+  {
+   "name": "endup_23",
+   "unit": "",
+   "spice": ".meas tran endup_23 find v(d23) at=14.4n"
+  },
+  {
+   "name": "tdn_23",
+   "unit": "",
+   "spice": ".meas tran tdn_23 trig v(u) val=0.5 rise=4 targ v(d23) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_23",
+   "unit": "",
+   "spice": ".meas tran predn_23 find v(d23) at=20.45n"
+  },
+  {
+   "name": "enddn_23",
+   "unit": "",
+   "spice": ".meas tran enddn_23 find v(d23) at=26.9n"
+  },
+  {
+   "name": "tup_24",
+   "unit": "",
+   "spice": ".meas tran tup_24 trig v(u) val=0.5 rise=2 targ v(d24) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_24",
+   "unit": "",
+   "spice": ".meas tran preup_24 find v(d24) at=7.95n"
+  },
+  {
+   "name": "endup_24",
+   "unit": "",
+   "spice": ".meas tran endup_24 find v(d24) at=14.4n"
+  },
+  {
+   "name": "tdn_24",
+   "unit": "",
+   "spice": ".meas tran tdn_24 trig v(u) val=0.5 rise=4 targ v(d24) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_24",
+   "unit": "",
+   "spice": ".meas tran predn_24 find v(d24) at=20.45n"
+  },
+  {
+   "name": "enddn_24",
+   "unit": "",
+   "spice": ".meas tran enddn_24 find v(d24) at=26.9n"
+  },
+  {
+   "name": "tup_25",
+   "unit": "",
+   "spice": ".meas tran tup_25 trig v(u) val=0.5 rise=2 targ v(d25) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_25",
+   "unit": "",
+   "spice": ".meas tran preup_25 find v(d25) at=7.95n"
+  },
+  {
+   "name": "endup_25",
+   "unit": "",
+   "spice": ".meas tran endup_25 find v(d25) at=14.4n"
+  },
+  {
+   "name": "tdn_25",
+   "unit": "",
+   "spice": ".meas tran tdn_25 trig v(u) val=0.5 rise=4 targ v(d25) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_25",
+   "unit": "",
+   "spice": ".meas tran predn_25 find v(d25) at=20.45n"
+  },
+  {
+   "name": "enddn_25",
+   "unit": "",
+   "spice": ".meas tran enddn_25 find v(d25) at=26.9n"
+  },
+  {
+   "name": "tup_26",
+   "unit": "",
+   "spice": ".meas tran tup_26 trig v(u) val=0.5 rise=2 targ v(d26) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_26",
+   "unit": "",
+   "spice": ".meas tran preup_26 find v(d26) at=7.95n"
+  },
+  {
+   "name": "endup_26",
+   "unit": "",
+   "spice": ".meas tran endup_26 find v(d26) at=14.4n"
+  },
+  {
+   "name": "tdn_26",
+   "unit": "",
+   "spice": ".meas tran tdn_26 trig v(u) val=0.5 rise=4 targ v(d26) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_26",
+   "unit": "",
+   "spice": ".meas tran predn_26 find v(d26) at=20.45n"
+  },
+  {
+   "name": "enddn_26",
+   "unit": "",
+   "spice": ".meas tran enddn_26 find v(d26) at=26.9n"
+  },
+  {
+   "name": "tup_27",
+   "unit": "",
+   "spice": ".meas tran tup_27 trig v(u) val=0.5 rise=2 targ v(d27) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_27",
+   "unit": "",
+   "spice": ".meas tran preup_27 find v(d27) at=7.95n"
+  },
+  {
+   "name": "endup_27",
+   "unit": "",
+   "spice": ".meas tran endup_27 find v(d27) at=14.4n"
+  },
+  {
+   "name": "tdn_27",
+   "unit": "",
+   "spice": ".meas tran tdn_27 trig v(u) val=0.5 rise=4 targ v(d27) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_27",
+   "unit": "",
+   "spice": ".meas tran predn_27 find v(d27) at=20.45n"
+  },
+  {
+   "name": "enddn_27",
+   "unit": "",
+   "spice": ".meas tran enddn_27 find v(d27) at=26.9n"
+  },
+  {
+   "name": "tup_28",
+   "unit": "",
+   "spice": ".meas tran tup_28 trig v(u) val=0.5 rise=2 targ v(d28) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_28",
+   "unit": "",
+   "spice": ".meas tran preup_28 find v(d28) at=7.95n"
+  },
+  {
+   "name": "endup_28",
+   "unit": "",
+   "spice": ".meas tran endup_28 find v(d28) at=14.4n"
+  },
+  {
+   "name": "tdn_28",
+   "unit": "",
+   "spice": ".meas tran tdn_28 trig v(u) val=0.5 rise=4 targ v(d28) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_28",
+   "unit": "",
+   "spice": ".meas tran predn_28 find v(d28) at=20.45n"
+  },
+  {
+   "name": "enddn_28",
+   "unit": "",
+   "spice": ".meas tran enddn_28 find v(d28) at=26.9n"
+  },
+  {
+   "name": "tup_29",
+   "unit": "",
+   "spice": ".meas tran tup_29 trig v(u) val=0.5 rise=2 targ v(d29) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_29",
+   "unit": "",
+   "spice": ".meas tran preup_29 find v(d29) at=7.95n"
+  },
+  {
+   "name": "endup_29",
+   "unit": "",
+   "spice": ".meas tran endup_29 find v(d29) at=14.4n"
+  },
+  {
+   "name": "tdn_29",
+   "unit": "",
+   "spice": ".meas tran tdn_29 trig v(u) val=0.5 rise=4 targ v(d29) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_29",
+   "unit": "",
+   "spice": ".meas tran predn_29 find v(d29) at=20.45n"
+  },
+  {
+   "name": "enddn_29",
+   "unit": "",
+   "spice": ".meas tran enddn_29 find v(d29) at=26.9n"
+  },
+  {
+   "name": "tup_30",
+   "unit": "",
+   "spice": ".meas tran tup_30 trig v(u) val=0.5 rise=2 targ v(d30) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_30",
+   "unit": "",
+   "spice": ".meas tran preup_30 find v(d30) at=7.95n"
+  },
+  {
+   "name": "endup_30",
+   "unit": "",
+   "spice": ".meas tran endup_30 find v(d30) at=14.4n"
+  },
+  {
+   "name": "tdn_30",
+   "unit": "",
+   "spice": ".meas tran tdn_30 trig v(u) val=0.5 rise=4 targ v(d30) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_30",
+   "unit": "",
+   "spice": ".meas tran predn_30 find v(d30) at=20.45n"
+  },
+  {
+   "name": "enddn_30",
+   "unit": "",
+   "spice": ".meas tran enddn_30 find v(d30) at=26.9n"
+  },
+  {
+   "name": "tup_31",
+   "unit": "",
+   "spice": ".meas tran tup_31 trig v(u) val=0.5 rise=2 targ v(d31) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_31",
+   "unit": "",
+   "spice": ".meas tran preup_31 find v(d31) at=7.95n"
+  },
+  {
+   "name": "endup_31",
+   "unit": "",
+   "spice": ".meas tran endup_31 find v(d31) at=14.4n"
+  },
+  {
+   "name": "tdn_31",
+   "unit": "",
+   "spice": ".meas tran tdn_31 trig v(u) val=0.5 rise=4 targ v(d31) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_31",
+   "unit": "",
+   "spice": ".meas tran predn_31 find v(d31) at=20.45n"
+  },
+  {
+   "name": "enddn_31",
+   "unit": "",
+   "spice": ".meas tran enddn_31 find v(d31) at=26.9n"
+  },
+  {
+   "name": "tup_32",
+   "unit": "",
+   "spice": ".meas tran tup_32 trig v(u) val=0.5 rise=2 targ v(d32) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_32",
+   "unit": "",
+   "spice": ".meas tran preup_32 find v(d32) at=7.95n"
+  },
+  {
+   "name": "endup_32",
+   "unit": "",
+   "spice": ".meas tran endup_32 find v(d32) at=14.4n"
+  },
+  {
+   "name": "tdn_32",
+   "unit": "",
+   "spice": ".meas tran tdn_32 trig v(u) val=0.5 rise=4 targ v(d32) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_32",
+   "unit": "",
+   "spice": ".meas tran predn_32 find v(d32) at=20.45n"
+  },
+  {
+   "name": "enddn_32",
+   "unit": "",
+   "spice": ".meas tran enddn_32 find v(d32) at=26.9n"
+  },
+  {
+   "name": "tup_33",
+   "unit": "",
+   "spice": ".meas tran tup_33 trig v(u) val=0.5 rise=2 targ v(d33) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_33",
+   "unit": "",
+   "spice": ".meas tran preup_33 find v(d33) at=7.95n"
+  },
+  {
+   "name": "endup_33",
+   "unit": "",
+   "spice": ".meas tran endup_33 find v(d33) at=14.4n"
+  },
+  {
+   "name": "tdn_33",
+   "unit": "",
+   "spice": ".meas tran tdn_33 trig v(u) val=0.5 rise=4 targ v(d33) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_33",
+   "unit": "",
+   "spice": ".meas tran predn_33 find v(d33) at=20.45n"
+  },
+  {
+   "name": "enddn_33",
+   "unit": "",
+   "spice": ".meas tran enddn_33 find v(d33) at=26.9n"
+  },
+  {
+   "name": "tup_34",
+   "unit": "",
+   "spice": ".meas tran tup_34 trig v(u) val=0.5 rise=2 targ v(d34) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_34",
+   "unit": "",
+   "spice": ".meas tran preup_34 find v(d34) at=7.95n"
+  },
+  {
+   "name": "endup_34",
+   "unit": "",
+   "spice": ".meas tran endup_34 find v(d34) at=14.4n"
+  },
+  {
+   "name": "tdn_34",
+   "unit": "",
+   "spice": ".meas tran tdn_34 trig v(u) val=0.5 rise=4 targ v(d34) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_34",
+   "unit": "",
+   "spice": ".meas tran predn_34 find v(d34) at=20.45n"
+  },
+  {
+   "name": "enddn_34",
+   "unit": "",
+   "spice": ".meas tran enddn_34 find v(d34) at=26.9n"
+  },
+  {
+   "name": "tup_35",
+   "unit": "",
+   "spice": ".meas tran tup_35 trig v(u) val=0.5 rise=2 targ v(d35) val=0.5 rise=1 td=8.25n"
+  },
+  {
+   "name": "preup_35",
+   "unit": "",
+   "spice": ".meas tran preup_35 find v(d35) at=7.95n"
+  },
+  {
+   "name": "endup_35",
+   "unit": "",
+   "spice": ".meas tran endup_35 find v(d35) at=14.4n"
+  },
+  {
+   "name": "tdn_35",
+   "unit": "",
+   "spice": ".meas tran tdn_35 trig v(u) val=0.5 rise=4 targ v(d35) val=-0.5 fall=1 td=20.75n"
+  },
+  {
+   "name": "predn_35",
+   "unit": "",
+   "spice": ".meas tran predn_35 find v(d35) at=20.45n"
+  },
+  {
+   "name": "enddn_35",
+   "unit": "",
+   "spice": ".meas tran enddn_35 find v(d35) at=26.9n"
+  }
+ ],
+ "options": {
+  "osdi_preload": [
+   {
+    "pdk_relative": "libs.tech/ngspice/osdi/psp103.osdi"
+   }
+  ],
+  "ngspice_init": [
+   "set measureprec=12",
+   "set numdgt=12"
+  ],
+  "timeout_s": 1800
+ }
+}

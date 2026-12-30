@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "imports": [
+    {
+      "from": "2AMLogic/sg13g2-comparator",
+      "commit": "2722e6182f2db88c92fe2dda7dee476f385daf8f",
+      "mode": "vendored",
+      "files": [
+        {
+          "upstream": "design/comparator.spice",
+          "local": "design/comparator-sibling/comparator.spice",
+          "sha256": "b31b936dd78634b224d882e5f43ceb3b43eb34e5c3400336f09213cef8a39b90",
+          "upstream_sha256": "b31b936dd78634b224d882e5f43ceb3b43eb34e5c3400336f09213cef8a39b90"
+        },
+        {
+          "upstream": "layout/comparator/comparator.pex.spice",
+          "local": "design/comparator-sibling/comparator.pex.spice",
+          "sha256": "9bd443bec862e96a3cae3bf3651506e75c8ceeb6a534789ef794c5defe58980a",
+          "upstream_sha256": "9bd443bec862e96a3cae3bf3651506e75c8ceeb6a534789ef794c5defe58980a"
+        },
+        {
+          "upstream": "sim/comparator-regeneration/testbench/tb_regeneration.spice",
+          "local": "sim/comparator-reuse/vendor/tb_regeneration.spice",
+          "sha256": "e7877bd74198947dbc12a3441847792865af72cac26487e60f4f76f18a777315",
+          "upstream_sha256": "e7877bd74198947dbc12a3441847792865af72cac26487e60f4f76f18a777315"
+        }
+      ]
+    }
+  ]
+}
