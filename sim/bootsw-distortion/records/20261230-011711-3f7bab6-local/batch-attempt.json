@@ -1,0 +1,48 @@
+{
+  "status": "error",
+  "corner_count": 45,
+  "passed": 0,
+  "failed": 0,
+  "errored": 45,
+  "inconclusive": 0,
+  "diagnostic_counts": {
+    "by_code": {
+      "batch_launch_credentials": 45
+    },
+    "by_severity": {
+      "error": 45
+    },
+    "corners_with_diagnostics": 45
+  },
+  "environment": {
+    "backend": {
+      "resolved": "batch",
+      "source": "flag",
+      "requested": "batch"
+    },
+    "request_identity": "sha256:c2e40de54bcacde2aafc3dfe31cb28183c67e7dbb392cc675b18d594c6e4e37a",
+    "netlist_closure": [
+      {
+        "path": "sim/bootsw-distortion/tb_bootsw.spice",
+        "scope": "repo",
+        "sha256": "e46777adeb6d967c3301c976808de74fdf93b797359b0fd974c37c778f40982d"
+      },
+      {
+        "path": "design/bootsw/bootsw.spice",
+        "scope": "repo",
+        "sha256": "0b8e80d10dfd265ceaf8bd0395d2d1efa087a77eb280c3aecb5982edc5a90264"
+      }
+    ]
+  },
+  "first_corner": {
+    "corner_id": "mos_tt/1.080V/-40C",
+    "status": "error",
+    "diagnostics": [
+      {
+        "severity": "error",
+        "code": "batch_launch_credentials",
+        "message": "shard 0: AWS credential resolution failed during aws s3 cp (3 input(s)) (exit 255): configured AWS profile was not found. Check your profile selection and AWS config. To finish the outstanding corners, rerun klt sim with --resume and the same output directory."
+      }
+    ]
+  }
+}

@@ -7,7 +7,10 @@ before ratification rests on the `proceed` decision recorded on issue #42
 (auto-selected, not an operator ruling).
 
 Design under test: [`design/bootsw/bootsw.spice`](../../design/bootsw/bootsw.spice).
-Results are under [`records/`](records/); the first record covers 38 of the 45 grid points.
+The [baseline](records/20261229-222351-e69a7ab.md) covers 38 PVT points.
+The [isolated-well switch record](records/20261230-011711-3f7bab6-local.md)
+covers all 45 locally and compares both tones against the baseline. Fleet
+confirmation is pending on #50.
 
 ## Switch
 

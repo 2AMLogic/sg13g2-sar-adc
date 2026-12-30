@@ -314,6 +314,10 @@ def summary_markdown(results: list[dict]) -> str:
             e = ex[(dev, p)]
             cells.append(f"**{e['peak_v']:.3f}**" if e["over"] else f"{e['peak_v']:.3f}")
         lines.append(f"| {dev} | " + " | ".join(cells) + " |")
+    if not any(e["over"] for e in ex.values()):
+        lines += ["", f"All {len(ex)} device/terminal pairs stayed within the applied figures "
+                  f"({LIMIT_VDS_HEADER_V} V for vds and {LIMIT_MODEL_V} V for the other pairs)."]
+        return "\n".join(lines) + "\n"
     lines += ["", f"Bold exceeds its limit ({LIMIT_MODEL_V} V; {LIMIT_VDS_HEADER_V} V for vds).",
               "", "Excesses:", "",
               "| device | pair | peak (V) | limit (V) | worst corner | corners over |",
@@ -346,7 +350,7 @@ def main(argv: list[str] | None = None) -> int:
         args.out.write_text(json.dumps(
             {"spec_commit": SPEC_COMMIT, "corners": results,
              "stress": excesses(results)}, indent=1) + "\n")
-    print(summary_markdown(results))
+    print(summary_markdown(results), end="")
     return 0
 
 
