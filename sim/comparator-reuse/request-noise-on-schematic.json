@@ -86,6 +86,6 @@
    "set measureprec=12",
    "set numdgt=12"
   ],
-  "timeout_s": 3600
+  "timeout_s": 3400
  }
 }

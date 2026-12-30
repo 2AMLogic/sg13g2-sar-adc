@@ -5,7 +5,7 @@ Vdd vdd 0 DC 1.2
 Bcm cm 0 V=v(vdd)/2
 Vu u 0 PULSE(0 1 2.0n 0.1n 0.1n 3.025n 6.25n)
 Bclk clk 0 V=v(vdd)*v(u)
-Vn0 sn0 0 DC 0 trnoise(0 20p 0 0)
+Vn0 sn0 0 DC 0
 Vl0 sp0 sn0 PWL(0 0 0.2n 0 0.3n -0.0015)
 Vm0 sm0 0 PWL(0 0 0.2n 0 0.3n 0.0015)
 Rp0 inp0 cm 1g
@@ -17,7 +17,7 @@ X0 inp0 inn0 clk ib0 dout0 doutb0 vdd 0 comparator_dut
 CLp0 dout0 0 20f
 CLn0 doutb0 0 20f
 Bq0 q0 0 V=v(dout0)/v(vdd)
-Vn1 sn1 0 DC 0 trnoise(0 20p 0 0)
+Vn1 sn1 0 DC 0
 Vl1 sp1 sn1 PWL(0 0 0.2n 0 0.3n -0.001125)
 Vm1 sm1 0 PWL(0 0 0.2n 0 0.3n 0.001125)
 Rp1 inp1 cm 1g
@@ -29,7 +29,7 @@ X1 inp1 inn1 clk ib1 dout1 doutb1 vdd 0 comparator_dut
 CLp1 dout1 0 20f
 CLn1 doutb1 0 20f
 Bq1 q1 0 V=v(dout1)/v(vdd)
-Vn2 sn2 0 DC 0 trnoise(0 20p 0 0)
+Vn2 sn2 0 DC 0
 Vl2 sp2 sn2 PWL(0 0 0.2n 0 0.3n -0.00075)
 Vm2 sm2 0 PWL(0 0 0.2n 0 0.3n 0.00075)
 Rp2 inp2 cm 1g
@@ -41,7 +41,7 @@ X2 inp2 inn2 clk ib2 dout2 doutb2 vdd 0 comparator_dut
 CLp2 dout2 0 20f
 CLn2 doutb2 0 20f
 Bq2 q2 0 V=v(dout2)/v(vdd)
-Vn3 sn3 0 DC 0 trnoise(0 20p 0 0)
+Vn3 sn3 0 DC 0
 Vl3 sp3 sn3 PWL(0 0 0.2n 0 0.3n -0.000375)
 Vm3 sm3 0 PWL(0 0 0.2n 0 0.3n 0.000375)
 Rp3 inp3 cm 1g
@@ -53,7 +53,7 @@ X3 inp3 inn3 clk ib3 dout3 doutb3 vdd 0 comparator_dut
 CLp3 dout3 0 20f
 CLn3 doutb3 0 20f
 Bq3 q3 0 V=v(dout3)/v(vdd)
-Vn4 sn4 0 DC 0 trnoise(0 20p 0 0)
+Vn4 sn4 0 DC 0
 Vl4 sp4 sn4 PWL(0 0 0.2n 0 0.3n 0)
 Vm4 sm4 0 PWL(0 0 0.2n 0 0.3n -0)
 Rp4 inp4 cm 1g
@@ -65,7 +65,7 @@ X4 inp4 inn4 clk ib4 dout4 doutb4 vdd 0 comparator_dut
 CLp4 dout4 0 20f
 CLn4 doutb4 0 20f
 Bq4 q4 0 V=v(dout4)/v(vdd)
-Vn5 sn5 0 DC 0 trnoise(0 20p 0 0)
+Vn5 sn5 0 DC 0
 Vl5 sp5 sn5 PWL(0 0 0.2n 0 0.3n 0.000375)
 Vm5 sm5 0 PWL(0 0 0.2n 0 0.3n -0.000375)
 Rp5 inp5 cm 1g
@@ -77,7 +77,7 @@ X5 inp5 inn5 clk ib5 dout5 doutb5 vdd 0 comparator_dut
 CLp5 dout5 0 20f
 CLn5 doutb5 0 20f
 Bq5 q5 0 V=v(dout5)/v(vdd)
-Vn6 sn6 0 DC 0 trnoise(0 20p 0 0)
+Vn6 sn6 0 DC 0
 Vl6 sp6 sn6 PWL(0 0 0.2n 0 0.3n 0.00075)
 Vm6 sm6 0 PWL(0 0 0.2n 0 0.3n -0.00075)
 Rp6 inp6 cm 1g
@@ -89,7 +89,7 @@ X6 inp6 inn6 clk ib6 dout6 doutb6 vdd 0 comparator_dut
 CLp6 dout6 0 20f
 CLn6 doutb6 0 20f
 Bq6 q6 0 V=v(dout6)/v(vdd)
-Vn7 sn7 0 DC 0 trnoise(0 20p 0 0)
+Vn7 sn7 0 DC 0
 Vl7 sp7 sn7 PWL(0 0 0.2n 0 0.3n 0.001125)
 Vm7 sm7 0 PWL(0 0 0.2n 0 0.3n -0.001125)
 Rp7 inp7 cm 1g
@@ -101,7 +101,7 @@ X7 inp7 inn7 clk ib7 dout7 doutb7 vdd 0 comparator_dut
 CLp7 dout7 0 20f
 CLn7 doutb7 0 20f
 Bq7 q7 0 V=v(dout7)/v(vdd)
-Vn8 sn8 0 DC 0 trnoise(0 20p 0 0)
+Vn8 sn8 0 DC 0
 Vl8 sp8 sn8 PWL(0 0 0.2n 0 0.3n 0.0015)
 Vm8 sm8 0 PWL(0 0 0.2n 0 0.3n -0.0015)
 Rp8 inp8 cm 1g

@@ -53,6 +53,7 @@ BIG_MV = 50.0
 # noise: nine differential levels, one comparator instance each
 LEVELS_MV = [-3.0, -2.25, -1.5, -0.75, 0.0, 0.75, 1.5, 2.25, 3.0]
 N_STROBES = 100
+N_STROBES_OFF = 5
 VN_NA, VN_TS = 5.735e-3, "20p"                  # the sibling's 36.27 nV/rtHz
 
 NOISE_BOUND_MV = 0.50
@@ -264,16 +265,15 @@ def ladder(dut: str, levels: list[float] | None = None) -> tuple[str, dict]:
 # ---- noise -----------------------------------------------------------------
 
 def noise(dut: str, noise_on: bool) -> tuple[str, dict]:
-    n = N_STROBES if noise_on else 20
+    n = N_STROBES if noise_on else N_STROBES_OFF
     t0 = T2_NS                                   # first strobe is discarded
     t1 = t0 + n * PERIOD_NS
     lines = header(dut, f"noise decision statistics, noise {'on' if noise_on else 'OFF'}")
     meas, save = [], []
-    na = VN_NA if noise_on else 0
     for i, mv in enumerate(LEVELS_MV):
         half = mv / 2e3
         lines += [
-            f"Vn{i} sn{i} 0 DC 0 trnoise({na} {VN_TS} 0 0)",
+            f"Vn{i} sn{i} 0 DC 0" + (f" trnoise({VN_NA} {VN_TS} 0 0)" if noise_on else ""),
             f"Vl{i} sp{i} sn{i} PWL(0 0 0.2n 0 0.3n {half:g})",
             f"Vm{i} sm{i} 0 PWL(0 0 0.2n 0 0.3n {-half:g})",
         ]
@@ -288,7 +288,7 @@ def noise(dut: str, noise_on: bool) -> tuple[str, dict]:
     corners = None if noise_on else {"process": ["mos_tt"], "temperature_c": [27],
                                      "supply_v": {"vdd": [1.2]}}
     return "\n".join(lines) + "\n", request(
-        name, f"20p {t1 + 0.1}n 0 20p", meas, 3600, corners)
+        name, f"20p {t1 + 0.1}n 0 20p", meas, 3400, corners)
 
 
 def benches() -> dict[str, tuple[str, dict]]:
@@ -317,9 +317,19 @@ def corner_key(c: dict) -> str:
     return f"{c['process'].removeprefix('mos_')}_{c['temperature_c']:g}c_{vdd:.2f}v"
 
 
+def lost(c: dict) -> bool:
+    """A unit the fleet never ran: it says nothing about the circuit."""
+    return (all(m.get("value") is None for m in c["measurements"])
+            and any(d.get("code") == "lost_shard" for d in c.get("diagnostics", [])))
+
+
 def values(report: dict) -> dict[str, dict[str, float | None]]:
     return {corner_key(c): {m["name"]: m.get("value") for m in c["measurements"]}
-            for c in report["corners"]}
+            for c in report["corners"] if not lost(c)}
+
+
+def not_run(report: dict) -> list[str]:
+    return sorted(corner_key(c) for c in report["corners"] if lost(c))
 
 
 def phi(x: float) -> float:
@@ -466,9 +476,9 @@ def analyze(out_dir: Path) -> None:
         summary = {f: span(rows, f) for f in fields}
         results[f"decision_{dut}"] = {"points": len(rows), "unresolved": unresolved,
                                       "over_bound": over, "summary": summary,
-                                      "rows": rows}
+                                      "not_run": not_run(rep), "rows": rows}
         md += [f"## Decision time and kickback, {dut} netlist", "",
-               f"{len(rows)} points; {len(unresolved)} with a non-resolving ±0.1 mV "
+               f"{len(rows)} points run, {len(not_run(rep))} not run; {len(unresolved)} with a non-resolving ±0.1 mV "
                f"decision; {len(over)} resolved points over {TD_BOUND_NS} ns.", "",
                "| quantity | n | min | at | max | at |", "|---|---|---|---|---|---|"]
         for f in fields:
@@ -499,9 +509,10 @@ def analyze(out_dir: Path) -> None:
         summary = {f: span(rows, f) for f in fields}
         results["ladder_extracted"] = {
             "levels_mv": LADDER_MV, "points": len(rows), "unresolved": unresolved,
-            "over_bound": over, "summary": summary, "rows": rows}
+            "over_bound": over, "summary": summary, "not_run": not_run(rep),
+            "rows": rows}
         md += ["## Decision time from each point's trip point, extracted netlist", "",
-               f"{len(rows)} points; {len(unresolved)} without a decision at both "
+               f"{len(rows)} points run, {len(not_run(rep))} not run; {len(unresolved)} without a decision at both "
                f"trip ±0.1 mV; {len(over)} resolved points over {TD_BOUND_NS} ns.", "",
                "| quantity | n | min | at | max | at |", "|---|---|---|---|---|---|"]
         for f in fields:
@@ -531,8 +542,10 @@ def analyze(out_dir: Path) -> None:
                 row.update(sigma_mv=sig, trip_mv=mu)
             rows[key] = row
         results[f"noise_{tag}"] = {"levels_mv": LEVELS_MV, "rows": rows,
-                                   "strobes_per_level": N_STROBES if tag == "on" else 20}
-        md += [f"## Noise decision statistics, noise {tag}", ""]
+                                   "strobes_per_level": N_STROBES if tag == "on" else N_STROBES_OFF,
+                                   "not_run": not_run(rep)}
+        md += [f"## Noise decision statistics, noise {tag}", "",
+               f"{len(rows)} points run, {len(not_run(rep))} not run.", ""]
         if tag == "on":
             s = span(rows, "sigma_mv")
             results["noise_on"]["sigma_mv"] = s
