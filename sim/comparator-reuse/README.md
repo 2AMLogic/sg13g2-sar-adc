@@ -57,9 +57,15 @@ klt sim request-noise-off-schematic.json --backend local \
 python3 bench.py analyze OUT
 ```
 
+If the fleet leaves points unrun, `python3 bench.py remainder RECORD_DIR...`
+writes `request-*-rest.json` for just those points, and
+`python3 bench.py analyze NEW_DIR --prior RECORD_DIR` merges old and new.
+
 A decision that does not resolve makes its `.meas` fail, so `klt sim` reports
 that corner as `error`. `analyze` lists it as non-resolving.
 
 Committed reports, `results.json` and `summary.md` are under `records/`.
-[`records/20261230-partial/record.md`](records/20261230-partial/record.md)
-states what ran and what did not: the grids are **incomplete**.
+[`records/20261230-partial/record.md`](records/20261230-partial/record.md) is
+the first, incomplete run;
+[`records/20261230-complete/record.md`](records/20261230-complete/record.md)
+adds the remaining points, so every grid has all 45.

@@ -14,7 +14,7 @@ converter, `bootsw-distortion` is an exploratory block-level bench, and
 | `smoke-cap-corners/` | A one-capacitor testbench that shows the MIM capacitor corners change the capacitance the simulator uses. Disposable like `smoke-pdk`: not a design netlist, never recorded. |
 | `bootsw-distortion/` | Exploratory distortion and voltage-stress bench for `design/bootsw`, run through `klt sim` (see [its README](bootsw-distortion/README.md)). |
 | `cdac-linearity/` | Exploratory DNL / INL of the capacitor DAC array from PDK unit mismatch, run through `klt sim` (see [cdac-linearity/README.md](cdac-linearity/README.md)). |
-| `comparator-reuse/` | Exploratory check of the sibling repo's comparator at this ADC's conditions; partial grids (see [comparator-reuse/README.md](comparator-reuse/README.md)). |
+| `comparator-reuse/` | Exploratory check of the sibling repo's comparator at this ADC's conditions; all 45 points (see [comparator-reuse/README.md](comparator-reuse/README.md)). |
 | `tests/` | Hermetic unit tests (`unittest`, also runnable under pytest) plus the PDK- and tool-dependent smoke tests, which skip with an explicit reason when their tools are absent. |
 
 ## PDK

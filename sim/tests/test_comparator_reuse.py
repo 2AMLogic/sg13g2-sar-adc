@@ -76,6 +76,20 @@ class Analysis(unittest.TestCase):
         self.assertFalse(row["resolved"])
         self.assertIsNone(row["trip_mv"])
 
+    def test_merging_keeps_run_points_over_lost_ones(self):
+        def point(temp, value):
+            diags = [] if value is not None else [{"code": "lost_shard"}]
+            return {"process": "mos_tt", "temperature_c": temp,
+                    "supply_v": {"vdd": 1.2}, "diagnostics": diags,
+                    "measurements": [{"name": "m", "value": value}]}
+        old = {"corners": [point(-40, 1.0), point(27, None), point(125, None)]}
+        new = {"corners": [point(-40, None), point(27, 2.0)]}
+        merged = bench.merge([old, new])
+        self.assertEqual(bench.values(merged), {
+            "tt_-40c_1.20v": {"m": 1.0}, "tt_27c_1.20v": {"m": 2.0}})
+        self.assertEqual(bench.not_run(merged), ["tt_125c_1.20v"])
+        self.assertIsNone(bench.merge([]))
+
 
 if __name__ == "__main__":
     unittest.main()
