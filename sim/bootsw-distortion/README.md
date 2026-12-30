@@ -7,7 +7,9 @@ before ratification rests on the `proceed` decision recorded on issue #42
 (auto-selected, not an operator ruling).
 
 Design under test: [`design/bootsw/bootsw.spice`](../../design/bootsw/bootsw.spice).
-Results are under [`records/`](records/); the first record covers 38 of the 45 grid points.
+Results are under [`records/`](records/). The current grid record is
+[`20261230-025323-25e1dbc`](records/20261230-025323-25e1dbc.md) (all 45 points);
+it supersedes the 38-point record `20261229-222351-e69a7ab`.
 
 ## Method
 
@@ -50,7 +52,7 @@ ideal, so overshoot from supply or clock wiring is not seen.
 These are model-file statements, not a published reliability rating. The
 simulator does not enforce them (`SWSOA = 0`).
 
-The first record finds devices above these figures. Resolving or accepting the
+The records find devices above these figures. Resolving or accepting the
 excesses is tracked in
 [issue #50](https://github.com/2AMLogic/sg13g2-sar-adc/issues/50).
 

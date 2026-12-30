@@ -64,6 +64,10 @@ class Analysis(unittest.TestCase):
         with self.assertRaises(ValueError):
             bench.analyze_report({"status": "error", "corners": []})
 
+    def test_summary_is_labelled_exploratory(self):
+        text = bench.summary_markdown([bench.corner_result(fake_corner(), VDD)])
+        self.assertTrue(text.startswith("**Exploratory**"))
+
     def test_voltage_above_a_limit_is_listed(self):
         within = bench.excesses([bench.corner_result(fake_corner(stress_v=1.4), VDD)])
         self.assertFalse([e for e in within if e["over"]])
