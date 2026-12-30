@@ -7,7 +7,7 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-29T00:43:10Z (snapshot; compare against live labels)_
+_Generated: 2026-12-30T01:12:54Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -24,13 +24,14 @@ _None._
 
 `loom:important`; taken before unlabelled work.
 
-_None._
+- **#43**: Test the sibling comparator at the ADC's operating conditions and decide whether to reuse it
+- **#47**: Run the remaining 7 PVT points of the bootstrapped-switch bench
 
 ## Ready
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-_None._
+- **#47**: Run the remaining 7 PVT points of the bootstrapped-switch bench
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -43,6 +44,7 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#1**: Draft and ratify the target spec
+- **#50**: Resolve terminal-voltage excesses in the bootstrapped input switch
 
 ## PRs Awaiting Review
 
@@ -61,10 +63,17 @@ PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-me
 Issues carrying `loom:curated`.
 
 - **#1**: Draft and ratify the target spec *(curated)*
+- **#42**: Design the bootstrapped input switch and measure its distortion *(curated)* *(held)*
+- **#43**: Test the sibling comparator at the ADC's operating conditions and decide whether to reuse it *(curated)*
+- **#47**: Run the remaining 7 PVT points of the bootstrapped-switch bench *(curated)*
+- **#50**: Resolve terminal-voltage excesses in the bootstrapped input switch *(curated)*
 
 ## Proposed (Architect / Hermit)
 
 - **#38**: Share per-axis spread limit keys between manifest validation and reporting *(hermit)*
+- **#45**: Remove unused extension hooks from sim/harness *(hermit)*
+- **#49**: Use one gate simulation setup for regression and negative controls *(hermit)*
+- **#51**: Share the bootstrapped-switch terminal pair mapping *(hermit)*
 
 ## Epics
 
@@ -76,13 +85,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 1 |
 | Very important | 0 |
-| Important | 0 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 1 |
+| Important | 2 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
+| In Progress (`loom:building`) | 2 |
 | Held, no other bucket | 3 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 1 |
-| Curated | 1 |
-| Architect / Hermit proposals | 1 |
+| Curated | 5 |
+| Architect / Hermit proposals | 4 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
