@@ -245,7 +245,7 @@ def mc_linearity(
         e = threshold_errors(scheme, nodes, sig, rng, order)
         sum_e = sum(e)
         mean_e = sum_e / len(e)
-        slope = (sum(t * x for t, x in zip(IDEAL_T, e)) - mean_e * sum_e) / SS_T
+        slope = (sum(t * x for t, x in zip(IDEAL_T, e)) - MEAN_T * sum_e) / SS_T
         # Actual LSB of the draw: slope of the fitted line, as analyze_ramp.
         lsb = 1.0 + slope
         worst_inl = 0.0

@@ -93,6 +93,12 @@ budget (5 ps at stretch) until a `sim/` record quantifies the headroom at
 the limiting dynamic corner. A record changing sampling rate, `ENOB`,
 `SFDR` or comparator noise must re-derive both noise allocations.
 
+The clock allocation is graded on the sampling instants themselves. A
+bit-clock spectrum can pass while they fail: a 25 ps peak modulation at 5 MHz
+is 17.7 ps rms over all edges at 160 MHz but 25 ps rms on every 16th edge.
+`SFDR` is graded on the worst seeded run at each point, not on a mean, so a
+spur seen in any recorded run counts against the bound.
+
 ### 1. The rows against the public record
 
 | Source | Node | Supply | Resolution | Rate | SNDR | SFDR | INL / DNL | Power | `FoM_W` | Area |

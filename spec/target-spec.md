@@ -89,11 +89,17 @@ for the acquisition check below.
 
 **Clock (external).** Full-swing `VDD`/`VSS` CMOS clock, duty cycle 45–55 %,
 edges ≤ 2 ns. The jitter bound is on the
-time error of the sampling edge, not on period jitter: the rms deviation of
-the sampling instants from the best-fit uniform `f_S` grid, equivalently the
-clock's phase noise integrated from `f_S / 4096` (the reciprocal of the record
-length; 2.44 kHz at 10 MS/s, 6.10 kHz at 25 MS/s) to `f_CLK / 2` (80 MHz,
-200 MHz). Budget ≤ 20 ps rms for the external source (≤ 5 ps at stretch).
+time error of the sampling edge, not on period jitter. It is graded on one
+quantity: the rms deviation of 4096 consecutive sampling instants (the one
+clock edge in 16 that samples) from their best-fit uniform `f_S` grid.
+Budget ≤ 20 ps rms for the external source (≤ 5 ps at stretch).
+A phase-noise spectrum of the `f_CLK` clock is an estimate of that quantity,
+and qualifies as evidence only if it reproduces the 16 × sampling: integrate
+from `f_S / 4096` (2.44 kHz at 10 MS/s, 6.10 kHz at 25 MS/s) to `f_CLK / 2`
+(80 MHz, 200 MHz), fold every offset above `f_S / 2` to its alias, add folded
+random noise in power, and add spurs synchronous with `f_S` (including those
+that alias onto each other or to `f_S / 2`) as time errors at their actual
+phase at the sampling edge. An estimate without those phases does not qualify.
 This allocation is a design target pending closure of the dynamic noise
 budget. The block's own `ENOB` evidence uses an ideal clock. The integrator
 accounts for the source's contribution to sampling error separately.
@@ -112,9 +118,11 @@ coprime with the record length) and −1 dBFS. Record: 4096 consecutive output
 codes after at least 512 discarded conversions, rectangular window (coherent
 sampling, window `none`). Noise: device thermal noise enabled through
 ngspice transient-noise sources, ≥ 3 seeded runs per point, each run's seed
-and run count recorded; the row is graded on the mean `SNDR` of the runs.
-Report the clock condition with `ENOB` and report `SFDR` in dBc using the
-largest spur, including harmonics.
+and run count recorded; `ENOB` is graded at each point on the mean `SNDR` of
+the runs. `SFDR` is reported in dBc for every run using that run's largest
+spur, including harmonics, and is graded at each point on the smallest of
+those values. Every seed and its `SFDR` is retained; no run is dropped or
+replaced. Report the clock condition with `ENOB`.
 
 **Comparator noise and decision time.** The comparator is
 extracted from its committed layout (`klt pex`) and simulated with both

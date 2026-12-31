@@ -178,6 +178,13 @@ DEFAULT_CORNER_SET = "mos"
 #: only when every bundle of model sections in it ran at every PVT tuple.
 SPEC_MATRIX_SETS = ("spec_pvt", "spec_mc")
 
+#: The specification's temperature and supply axes, and the binding point
+#: (temperature, supply) of the ``spec_acquisition`` capacitor extremes. These
+#: are fixed by ``spec/target-spec.md``, never derived from a testbench.
+SPEC_TEMPERATURES_C: tuple[float, ...] = (-40.0, 27.0, 125.0)
+SPEC_SUPPLIES_V: tuple[float, ...] = (1.08, 1.20, 1.32)
+SPEC_ACQUISITION_POINT: tuple[float, float] = (125.0, 1.08)
+
 
 def register_corner(
     name: str, sections: tuple[str, ...], description: str = "", *, sets: tuple[str, ...] = ()

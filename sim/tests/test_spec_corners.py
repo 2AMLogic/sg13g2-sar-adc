@@ -56,6 +56,37 @@ class SpecCornerSelections(unittest.TestCase):
     def test_mismatch_off_run_does_not_cover_the_statistical_matrix(self):
         self.assertFalse(self.conformance("spec_mc", ["spec_pvt"])["full"])
 
+    def test_bench_supply_does_not_move_the_required_supplies(self):
+        for declared in corners.SPEC_MATRIX_SETS:
+            with self.subTest(declared=declared):
+                bench = types.SimpleNamespace(corners=(declared,), nominal_supply_v=1.1)
+                grid = corners.build_grid(corners.resolve_corners([declared]), (-40, 27, 125),
+                                          corners.supply_points(1.1))
+                result = report.matrix_conformance(bench, grid)
+                self.assertFalse(result["full"])
+                self.assertEqual(result["coverage"]["observed"], 0)
+                self.assertIn("1.08 V, 1.20 V, 1.32 V", result["missing"][0])
+
+    def acquisition(self, run):
+        bench = types.SimpleNamespace(corners=("spec_pvt", "spec_acquisition"),
+                                      nominal_supply_v=1.2)
+        grid = corners.build_grid(corners.resolve_corners(run), (-40, 27, 125), [1.08, 1.20, 1.32])
+        return report.matrix_conformance(bench, grid)
+
+    def test_omitting_the_declared_acquisition_extremes_is_a_subset(self):
+        result = self.acquisition(["spec_pvt"])
+        self.assertFalse(result["full"])
+        self.assertEqual(result["coverage"]["expected"], 47)
+        self.assertEqual(result["coverage"]["absent"], 2)
+
+    def test_pvt_grid_with_acquisition_extremes_is_full(self):
+        result = self.acquisition(["spec_pvt", "spec_acquisition"])
+        self.assertTrue(result["full"], result["missing"])
+        self.assertEqual(result["coverage"]["observed"], 47)
+
+    def test_acquisition_extremes_alone_are_not_the_matrix(self):
+        self.assertFalse(self.conformance("spec_acquisition", ["spec_acquisition"])["full"])
+
 
 if __name__ == "__main__":
     unittest.main()
