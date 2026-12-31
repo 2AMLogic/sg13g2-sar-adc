@@ -170,9 +170,7 @@ def run(
             Path(build_dir) / "netlist",
             verbose=verbose,
             get_runner=get_runner,
-            sources=netlist_sources(netlist),
-            sample_cycles=NETLIST_SAMPLE_CYCLES,
-            gate=True,
+            netlist=netlist,
         )
         return code
     status = 0
@@ -192,16 +190,20 @@ def run_results(
     build_dir: Path = DEFAULT_BUILD_DIR,
     verbose: bool = False,
     get_runner=None,
-    sources=SOURCES,
-    sample_cycles: int = SAMPLE_CYCLES_VALUES[0],
-    gate: bool = False,
+    sample_cycles: int | None = None,
+    rtl: Path = RTL,
+    netlist: Path | None = None,
 ) -> tuple[int, Path | None]:
     """Build and run at one ``SAMPLE_CYCLES``; returns ``(exit status, results file)``.
 
     The results file is ``None`` when the build or the simulator failed, so a
     caller can tell a failing test apart from a run that never got that far.
-    ``sources`` is what gets compiled (the negative controls swap in a broken
-    controller). ``gate`` says they hold a netlist rather than the RTL.
+    ``rtl`` is the controller compiled into :data:`SOURCES` (the negative
+    controls swap in a broken copy), at ``sample_cycles``, by default the first
+    of :data:`SAMPLE_CYCLES_VALUES`. ``netlist`` instead runs on the gates: it
+    alone selects the sources, :data:`NETLIST_DEFINE` and
+    :data:`NETLIST_SAMPLE_CYCLES`, so ``rtl`` and ``sample_cycles`` must be left
+    out (``ValueError``).
 
     ``get_runner`` defaults to :func:`load_runner`; the hermetic unit tests
     inject a stand-in so this function's calls are checked without a simulator.
@@ -214,6 +216,17 @@ def run_results(
     verdict read from whatever results were written; a non-zero exit
     status is never turned into a pass by those results.
     """
+    if netlist is None:
+        sources = [Path(rtl) if source == RTL else source for source in SOURCES]
+        defines = []
+        if sample_cycles is None:
+            sample_cycles = SAMPLE_CYCLES_VALUES[0]
+    else:
+        if sample_cycles is not None or rtl != RTL:
+            raise ValueError("a netlist run takes neither rtl nor sample_cycles")
+        sources = netlist_sources(netlist)
+        defines = [NETLIST_DEFINE]
+        sample_cycles = NETLIST_SAMPLE_CYCLES
     get_runner = get_runner if get_runner is not None else load_runner()
     build_dir = Path(build_dir)
     build_dir.mkdir(parents=True, exist_ok=True)
@@ -225,10 +238,10 @@ def run_results(
     exit_failed = False
     try:
         runner.build(
-            sources=list(sources),
+            sources=sources,
             hdl_toplevel=TOPLEVEL,
             build_dir=build_dir,
-            build_args=[*BUILD_ARGS, *([NETLIST_DEFINE] if gate else [])],
+            build_args=[*BUILD_ARGS, *defines],
             parameters={"SAMPLE_CYCLES": sample_cycles},
             always=True,
             verbose=verbose,

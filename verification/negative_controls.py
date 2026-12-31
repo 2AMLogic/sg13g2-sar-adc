@@ -179,26 +179,17 @@ def escaped(fault: Fault, code: int, results: Path | None, tests: set[str]) -> s
     return None
 
 
-def run_copy(rtl: str, build_dir: Path, sample_cycles: int) -> tuple[int, Path | None]:
-    """Run the regression with ``rtl`` in place of ``rtl/sar_ctrl.v``."""
+def run_copy(
+    text: str, build_dir: Path, sample_cycles: int, gate: bool
+) -> tuple[int, Path | None]:
+    """Run the regression on a copy holding ``text``: the controller RTL, or with
+    ``gate`` the netlist, whose sample window is fixed."""
     build_dir.mkdir(parents=True, exist_ok=True)
-    copy = build_dir / RTL.name
-    copy.write_text(rtl, encoding="utf-8")
-    sources = [copy if source == RTL else source for source in regression.SOURCES]
-    return regression.run_results(build_dir, sources=sources, sample_cycles=sample_cycles)
-
-
-def run_netlist_copy(netlist: str, build_dir: Path) -> tuple[int, Path | None]:
-    """Run the regression on a copy holding the netlist text ``netlist``."""
-    build_dir.mkdir(parents=True, exist_ok=True)
-    copy = build_dir / "netlist.v"
-    copy.write_text(netlist, encoding="utf-8")
-    return regression.run_results(
-        build_dir,
-        sources=regression.netlist_sources(copy),
-        sample_cycles=regression.NETLIST_SAMPLE_CYCLES,
-        gate=True,
-    )
+    copy = build_dir / ("netlist.v" if gate else RTL.name)
+    copy.write_text(text, encoding="utf-8")
+    if gate:
+        return regression.run_results(build_dir, netlist=copy)
+    return regression.run_results(build_dir, rtl=copy, sample_cycles=sample_cycles)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -213,23 +204,22 @@ def main(argv: list[str] | None = None) -> int:
             print(f"ERROR: {reason}")
         return 2
     build_dir = Path(args.build_dir).resolve()
-    if args.netlist:
+    gate = bool(args.netlist)
+    if gate:
         text = Path(args.netlist).read_text(encoding="utf-8")
         what, faults = "netlist", NETLIST_FAULTS
         values = (regression.NETLIST_SAMPLE_CYCLES,)
-        run_text = lambda source, path, _cycles: run_netlist_copy(source, path)
     else:
         text = RTL.read_text(encoding="utf-8")
         what, faults = "controller", FAULTS
         values = regression.SAMPLE_CYCLES_VALUES
-        run_text = run_copy
 
     report = []
     status = 0
     for sample_cycles in values:
         at = f"SAMPLE_CYCLES = {sample_cycles}"
         sample_dir = build_dir / f"sample{sample_cycles}"
-        code, results = run_text(text, sample_dir / "unmodified", sample_cycles)
+        code, results = run_copy(text, sample_dir / "unmodified", sample_cycles, gate)
         if code != 0 or results is None:
             print(f"FAIL: the unmodified {what} does not pass at {at}; no control means anything")
             return 1
@@ -246,7 +236,7 @@ def main(argv: list[str] | None = None) -> int:
                 why = str(exc)
             else:
                 why = escaped(
-                    fault, *run_text(broken, sample_dir / fault.name, sample_cycles), tests
+                    fault, *run_copy(broken, sample_dir / fault.name, sample_cycles, gate), tests
                 )
             if why is None:
                 report.append(f"caught: {fault.name} at {at} ({fault.caught_by} failed)")

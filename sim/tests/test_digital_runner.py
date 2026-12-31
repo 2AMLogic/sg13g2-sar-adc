@@ -264,6 +264,34 @@ class TestRun(unittest.TestCase):
         self.assertEqual(test["plusargs"], [f"+SAR_SAMPLE_CYCLES={last}"])
         self.assertTrue(Path(test["test_dir"]).is_dir())
 
+    def test_a_netlist_alone_selects_the_gate_setup(self):
+        netlist = self.tmp / "netlist.v"
+        fake = FakeRunner(junit([CASES["pass"]]))
+        with contextlib.redirect_stdout(io.StringIO()):
+            code, _ = run.run_results(
+                self.tmp / "build", get_runner=lambda simulator: fake, netlist=netlist
+            )
+        self.assertEqual(code, 0)
+        build = fake.calls["build"]
+        self.assertEqual(build["sources"], run.netlist_sources(netlist))
+        self.assertNotIn(run.RTL, build["sources"])
+        self.assertEqual(build["build_args"], ["-g2012", "-Wall", "-DGATE_NETLIST"])
+        self.assertEqual(build["parameters"], {"SAMPLE_CYCLES": 4})
+        self.assertEqual(fake.calls["test"]["plusargs"], ["+SAR_SAMPLE_CYCLES=4"])
+
+    def test_a_netlist_run_rejects_rtl_only_settings(self):
+        for setting in ({"sample_cycles": 4}, {"rtl": self.tmp / "sar_ctrl.v"}):
+            with self.subTest(setting=setting), self.assertRaises(ValueError):
+                run.run_results(self.tmp / "build", netlist=self.tmp / "netlist.v", **setting)
+
+    def test_a_substituted_controller_replaces_only_the_rtl(self):
+        copy = self.tmp / "sar_ctrl.v"
+        fake = FakeRunner(junit([CASES["pass"]]))
+        with contextlib.redirect_stdout(io.StringIO()):
+            run.run_results(self.tmp / "build", get_runner=lambda simulator: fake, rtl=copy)
+        self.assertEqual(fake.calls["build"]["sources"], [copy, *run.SOURCES[1:]])
+        self.assertEqual(fake.calls["build"]["build_args"], ["-g2012", "-Wall"])
+
     def test_failing_results_exit_one(self):
         cases = [CASES["pass"]] * 5 + [CASES["fail"]]
         code, _, text = self._run(cases)
