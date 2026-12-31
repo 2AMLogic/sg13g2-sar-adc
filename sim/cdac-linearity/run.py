@@ -148,7 +148,8 @@ def summarise_die(values: dict) -> dict:
 
 
 def population(rows: list[dict]) -> dict:
-    dies = [cdac.evaluate(cdac.deltas(r)) for r in rows]
+    die_deltas = [cdac.deltas(row) for row in rows]
+    dies = [cdac.evaluate(values) for values in die_deltas]
     n = len(dies)
     out: dict = {"n": n}
     for line in ("best_fit", "endpoint"):
@@ -156,7 +157,7 @@ def population(rows: list[dict]) -> dict:
             out[f"{line}.{key}"] = spread([d[line][key] for d in dies])
         out[f"{line}.dies_with_missing_codes"] = sum(d[line]["missing_code_count"] > 0 for d in dies)
     out["gain"] = spread([d["gain"] for d in dies])
-    out["composition_residual_lsb_max"] = max(cdac.check_residual_lsb(cdac.deltas(r)) for r in rows)
+    out["composition_residual_lsb_max"] = max(cdac.check_residual_lsb(values) for values in die_deltas)
 
     hand = dict(zip(("dnl_lsb", "inl_lsb"), cdac.hand_sigma()))
     for key, sigmas in hand.items():
@@ -170,7 +171,7 @@ def population(rows: list[dict]) -> dict:
     groups = {}
     sizes = gen_cdac.group_sizes(cdac.WEIGHTS, cdac.UNITS)
     for side in gen_cdac.SIDES:
-        caps = [cdac.group_capacitances_f(cdac.deltas(r), side, C_PAR_F) for r in rows]
+        caps = [cdac.group_capacitances_f(values, side, C_PAR_F) for values in die_deltas]
         for i, (name, w) in enumerate(zip(gen_cdac.group_names(cdac.WEIGHTS), sizes)):
             column = [c[i] for c in caps]
             rel = statistics.stdev(column) / statistics.fmean(column)
