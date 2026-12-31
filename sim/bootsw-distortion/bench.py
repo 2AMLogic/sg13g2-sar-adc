@@ -18,6 +18,7 @@ import json
 import math
 import re
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -126,18 +127,28 @@ def sample_name(sw: str, fk: str, side: str, k: int) -> str:
     return f"s_{sw}_{fk}_{side}_{k:02d}"
 
 
-def stress_specs() -> dict[str, tuple[str, str]]:
-    """Unique node pairs to probe: {measure stem: (node_a, node_b)}."""
-    pairs: dict[tuple[str, str], str] = {}
+def boot_terminal_pairs() -> Iterator[tuple[str, str, tuple[str, str] | None]]:
+    """(device, terminal pair, nodes) over every boot instance.
+
+    The two nodes are in probe order, ground last; None for tied terminals.
+    """
+    devs = devices()
     for inst, sw, _fk, side in instances():
         if sw != "boot":
             continue
-        for _dev, t in devices():
+        for dev, t in devs:
             for pair in TERMINAL_PAIRS:
                 a, b = (node_of(t[x], inst, side) for x in pair[1:])
-                if a != b:
-                    key = tuple(sorted((a, b), key=lambda n: (n == "0", n)))
-                    pairs.setdefault(key, f"v{len(pairs):03d}")
+                nodes = None if a == b else tuple(sorted((a, b), key=lambda n: (n == "0", n)))
+                yield dev, pair, nodes
+
+
+def stress_specs() -> dict[str, tuple[str, str]]:
+    """Unique node pairs to probe: {measure stem: (node_a, node_b)}."""
+    pairs: dict[tuple[str, str], str] = {}
+    for _dev, _pair, nodes in boot_terminal_pairs():
+        if nodes:
+            pairs.setdefault(nodes, f"v{len(pairs):03d}")
     return {stem: key for key, stem in pairs.items()}
 
 
@@ -215,18 +226,12 @@ def device_peaks(values: dict[str, float]) -> dict[str, dict[str, float]]:
     """Peak |voltage| per device and terminal pair over the boot instances."""
     by_nodes = {nodes: stem for stem, nodes in stress_specs().items()}
     peaks: dict[str, dict[str, float]] = {}
-    for inst, sw, _fk, side in instances():
-        if sw != "boot":
-            continue
-        for dev, t in devices():
-            row = peaks.setdefault(dev, {p: 0.0 for p in TERMINAL_PAIRS})
-            for pair in TERMINAL_PAIRS:
-                a, b = (node_of(t[x], inst, side) for x in pair[1:])
-                if a == b:
-                    continue
-                stem = by_nodes[tuple(sorted((a, b), key=lambda n: (n == "0", n)))]
-                peak = max(abs(values[f"{stem}_max"]), abs(values[f"{stem}_min"]))
-                row[pair] = max(row[pair], peak)
+    for dev, pair, nodes in boot_terminal_pairs():
+        row = peaks.setdefault(dev, {p: 0.0 for p in TERMINAL_PAIRS})
+        if nodes:
+            stem = by_nodes[nodes]
+            peak = max(abs(values[f"{stem}_max"]), abs(values[f"{stem}_min"]))
+            row[pair] = max(row[pair], peak)
     return peaks
 
 
