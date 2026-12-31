@@ -22,6 +22,13 @@ class SpecCornerSelections(unittest.TestCase):
     def test_deterministic_grid_holds_passives_typical(self):
         self.check("spec_pvt", "")
 
+    def test_acquisition_extremes_keep_slow_mos_and_typical_resistors(self):
+        selected = corners.resolve_corners(["spec_acquisition"])
+        self.assertEqual(
+            [c.sections for c in selected],
+            [("mos_ss", cap, "res_typ") for cap in ("cap_bcs", "cap_wcs")],
+        )
+
     def test_statistical_rows_use_typical_passive_mismatch(self):
         self.check("spec_mc", "_mismatch")
 

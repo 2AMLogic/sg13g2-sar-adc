@@ -43,6 +43,9 @@ F_S = 10e6
 F_S_STRETCH = 25e6
 CLOCK_MULTIPLE = 16
 SAMPLE_CYCLES = 4
+SOURCE_OHM = 100.0  # per input
+SWITCH_AND_WIRE_OHM = 300.0  # allocated maximum over input and PVT
+TRACK_PARASITIC_F = 0.30e-12  # switch and routing per side
 HALF_LSB_TIME_CONSTANTS = math.log(2 * CODES)  # settling from a full-scale step
 P_TARGET = 1.2e-3
 P_STRETCH = 0.6e-3
@@ -57,7 +60,6 @@ INL_TARGET = 1.0
 DNL_MISMATCH_SHARE = 0.50
 INL_MISMATCH_SHARE = 0.70
 COMP_DECISION_NS_50MV = 0.85  # sg13g2-comparator, worst of 45 PVT points
-COMP_DECISION_NS_01MV = 1.66
 COMP_DECISION_BOUND_NS = 1.7  # Comparator design target
 # Grading condition of the dynamic rows: -1 dBFS stimulus, lowest supply (VREF = VDD).
 STIMULUS_DBFS = -1.0
@@ -87,6 +89,14 @@ def cap_ff(side_um_value: float) -> float:
         CAP_AREA_DENSITY_FF_PER_UM2 * side_um_value**2
         + 4 * CAP_PERIMETER_FF_PER_UM * side_um_value
     )
+
+
+def hot_wcs_array_f(side_um: float) -> float:
+    """Per-side cap_cmim array at cap_wcs and 125 C (cornerCAP.lib, cmim_core)."""
+    # cap_wcs scales CJ alone. CJSW stays at 40 aF/um.
+    unit_ff = cap_ff(side_um) + 0.1 * CAP_AREA_DENSITY_FF_PER_UM2 * side_um**2
+    delta_c = T_HOT - (27 + 273.15)
+    return UNITS_PER_SIDE * unit_ff * 1e-15 * (1 + 3.6e-6 * delta_c + 2e-9 * delta_c**2)
 
 
 def max_acquisition_load_f(sample_rate_hz: float, path_ohm: float) -> float:
@@ -461,7 +471,14 @@ def main() -> None:
         "Timing budget (synchronous, M = 16 clocks per conversion: 4 sample + 10 bit trials + 2 output/reset)"
     )
     c_block_max = (1 << (N_BITS - 2)) * cu * 1e-15
-    path_ohm = 100.0 + 300.0  # maximum external source + assumed switch R_on
+    path_ohm = SOURCE_OHM + SWITCH_AND_WIRE_OHM
+    hot_array = hot_wcs_array_f(PLATE_SIDE_UM)
+    track_load = hot_array + TRACK_PARASITIC_F
+    print(
+        f"ss, 125 C, 1.08 V, cap_wcs: {hot_array * 1e12:.3f} pF array + "
+        f"{TRACK_PARASITIC_F * 1e12:.3f} pF parasitics per side; "
+        f"{SOURCE_OHM:g} Ohm source + {SWITCH_AND_WIRE_OHM:g} Ohm switch and wiring budget"
+    )
     for label, fs in (("target", F_S), ("stretch", F_S_STRETCH)):
         t_bit = 1 / (CLOCK_MULTIPLE * fs)
         t_acq = SAMPLE_CYCLES * t_bit
@@ -476,7 +493,7 @@ def main() -> None:
             f"for the {c_block_max * 1e12:.2f} pF MSB block"
         )
         print(
-            f"         acquisition: (R_source + R_on) C_in = {tau_acq * 1e9:.2f} ns -> {HALF_LSB_TIME_CONSTANTS * tau_acq * 1e9:.1f} ns to 0.5 LSB "
+            f"         nominal array alone: (R_source + R_on + R_wire) C_in = {tau_acq * 1e9:.2f} ns -> {HALF_LSB_TIME_CONSTANTS * tau_acq * 1e9:.1f} ns to 0.5 LSB "
             f"(needs <= {t_acq * 1e9:.1f} ns); one period at 12 x f_s is {1e9 / (12 * fs):.2f} ns"
         )
         print(
@@ -485,11 +502,14 @@ def main() -> None:
             f"(C_u <= {max_load / UNITS_PER_SIDE * 1e15:.2f} fF with zero parasitics)"
         )
         print(
-            f"         nominal array alone: R_source + R_on <= {path_ohm * max_load / c_side:.1f} Ohm"
+            f"         hot cap_wcs: settle in {HALF_LSB_TIME_CONSTANTS * path_ohm * track_load * 1e9:.3f} ns; "
+            f"residual {CODES * math.exp(-t_acq / (path_ohm * track_load)):.3f} LSB; "
+            f"parasitic margin after array {(max_load - hot_array) * 1e12:.3f} pF at budgeted R; "
+            f"R_on + R_wire ceiling {path_ohm * max_load / track_load - SOURCE_OHM:.2f} Ohm at budgeted C"
         )
         print(
             f"         logic allowance = T_bit - settle - comparator: {t_bit * 1e9 - 0.5 * t_bit * 1e9 - COMP_DECISION_BOUND_NS:.3f} ns "
-            f"(comparator design-target bound {COMP_DECISION_BOUND_NS} ns; sibling measured {COMP_DECISION_NS_01MV} ns at 0.1 mV overdrive, "
+            f"(comparator design-target bound {COMP_DECISION_BOUND_NS} ns; sibling at 0.1 mV: 1.662 ns nominal CM, 1.705 ns size sweep; "
             f"{COMP_DECISION_NS_50MV} ns at 50 mV)"
         )
 

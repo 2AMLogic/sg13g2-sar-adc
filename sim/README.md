@@ -132,6 +132,8 @@ family; `fs` and `sf` skew only the MOS; `cap_ff` / `cap_ss` and `res_ff` /
 `res_ss` skew one passive family. Corner sets: `tt`, `mos` (the default),
 `cap`, `res`. For the five MOS corners in `spec_pvt`, including `ff_captyp`
 and `ss_captyp`, the harness holds both passives at `cap_typ` and `res_typ`.
+For acquisition, add `spec_acquisition` at 125 °C and 1.08 V. It pairs
+`mos_ss` with `cap_bcs` and `cap_wcs`, keeping `res_typ` in both cases.
 The `spec_mc` population uses the same five bundles with each family's
 `_mismatch` section. `smoke-cap-corners` checks that `cap_ff` and `cap_ss`
 move a `cap_cmim`.
@@ -187,8 +189,10 @@ Monte Carlo with the `*_stat` sections is not supported.
 
 `harness/dynamic.py` grades a coherently sampled code stream (SNDR, ENOB,
 SFDR, THD) and `harness/static.py` grades DNL / INL from transition levels or
-a code-density histogram, against an endpoint or a best-fit line. Both are
-pure Python and carry no specification value: a result is checked with
+a code-density histogram, against an endpoint or a best-fit line. For the
+[target specification](../spec/target-spec.md), pass `line="best_fit"` explicitly
+and supply `input_range=(-VREF, VREF)` to `analyze_ramp` for rail coverage.
+Both graders are pure Python and carry no specification value: a result is checked with
 `grade(result, limits)`, where `limits` comes from a JSON file
 (`harness.grade.load_limits`). Once issue #1 ratifies the bounds, they become
 that file; until then there is no limits file, by design.

@@ -2,7 +2,7 @@
 
 - **Status**: RATIFIED in part — the rows marked `ratified` in the target
   table. Rows marked `design target` are proposed, not ratified.
-- **Date**: 2026-12-15, revised before merge on 2026-12-24 and 2026-12-29
+- **Date**: 2026-12-15, revised before merge on 2026-12-24, 2026-12-29 and 2026-12-31
   after EE and market review. The revisions distinguish design targets from
   architecture decisions, ground `VREFN`, define sampling-edge time error,
   align the statistical decks, and bind CDAC sizing to the acquisition window.
@@ -178,8 +178,8 @@ What the comparison shows, row by row:
   0.01 LSB to spare on a derating that nothing has confirmed, and the floor
   may be lowered only by a record with extracted-layout evidence. A larger
   plate improves matching but increases input load, settling time and area.
-  Before adopting one, repeat the acquisition calculation below with the
-  proposed load and switch resistance over input and PVT. An earlier draft
+  The acquisition budget below applies to the selected unit and must be
+  repeated for any resize. An earlier draft
   omitted the two-side average and overstated the mismatch figures by `√2`.
 - **Sampling: bottom-plate (ratified), through bootstrapped input switches
   (design target).**
@@ -195,17 +195,22 @@ What the comparison shows, row by row:
   2 output/reset clocks.** Asynchronous self-timing avoids a clock above
   the sample rate and gives each bit only the time its own decision needs
   [5]; here that buys nothing — at 6.25 ns per trial the logic has ≥ 1.42 ns
-  after settling and a worst-case 1.7 ns comparator decision — and it would
+  after settling and the proposed 1.7 ns comparator decision — and it would
   put the comparator → logic → CDAC loop inside every analog Monte Carlo
   run.
   The gf180 sibling reached the same conclusion for the same reasons (its
   DR-0008). The controller implements the schedule with `SAMPLE_CYCLES = 4`.
   At 10 MS/s those four clocks give 25 ns for a full-scale step to settle
-  to 0.5 LSB. With 7.16 pF per side and 400 Ω of source plus switch
-  resistance, the first-order estimate is 21.8 ns. The RC ceiling is
-  `25 ns / ln(2048)`. At 400 Ω that permits about 8.197 pF total per side,
-  or 16.01 fF per unit with zero parasitics. Corner capacitance and track
-  parasitics spend the same allowance. At 400 MHz neither
+  to 0.5 LSB. At 100 Ω per source, allocate 300 Ω per side to the switch
+  and wiring across input and PVT and 0.30 pF to their combined capacitance.
+  The nominal array alone takes 21.8 ns. At the settling-limited point
+  (`mos_ss`, 125 °C, 1.08 V) the `cap_wcs` area term increases by 10 %.
+  Including perimeter and temperature gives 7.852 pF per side before
+  parasitics. The loaded estimate is 24.862 ns against 25 ns, with just
+  0.138 ns to spare. The spec requires both capacitor extremes here in
+  addition to the 45-point grid for the selected plate and every resize.
+  Switch sizing, extracted loading and actual track time remain to be
+  demonstrated by transient simulation. At 400 MHz neither
   acquisition (10 ns) nor the logic slack (−0.45 ns) closes, so 25 MS/s stays
   proposed.
 - **Comparator: a StrongARM-class dynamic latch designed in this block.**
@@ -223,7 +228,11 @@ All facts in this section are read from the IHP-Open-PDK v0.3.0 install
   `L = 0.13–10 µm`, `W = 0.15–10 µm`, `TNOM = 27 °C`; corners `mos_tt`,
   `mos_ss`, `mos_ff`, `mos_sf`, `mos_fs`, each with a `_mismatch` section
   (`sg13g2_moslv_mismatch.lib`, `delvto_mm` 0.0039 for NMOS and 0.0022 for
-  PMOS). The PDK has no 1.8 V family; its 3.3 V devices are
+  PMOS). The `sg13g2_moslv_parm.lib` LV cards set
+  `VGS_MAX`, `VGD_MAX`, `VGB_MAX`, `VDS_MAX`, `VDB_MAX` and `VSB_MAX` to
+  1.6 V under `SWSOA`. The model file `sg13g2_moslv_mod.lib` defaults
+  `SWSOA` to zero, so check each terminal pair explicitly, including the
+  tighter 1.5 V drain-source rating. The PDK has no 1.8 V family; its 3.3 V devices are
   I/O devices and are not used.
 - **Capacitor: `cap_cmim`** (`capacitors_mod.lib`, corner library
   `cornerCAP.lib`): `CJ = 1.5 fF/µm²`, `CJSW = 40 aF/µm`, `TC1 = 3.6 × 10⁻⁶
@@ -280,6 +289,15 @@ All facts in this section are read from the IHP-Open-PDK v0.3.0 install
 | `2AMLogic/sg13g2-comparator` (as of `0001cadf1`) | Bench methodology — offset Monte Carlo with committed seeds, transient-noise decision statistics, decision time versus overdrive ladder, kickback charge measurement — and its PDK findings: the LV models' mismatch terms are real and exercisable, and a single-tail StrongARM latch works at `VCM = 0.6 V` at all 45 PVT points (decision 0.596–0.850 ns at 50 mV overdrive). This is the evidence behind the constant-common-mode switching choice. | Its netlist as the ADC's comparator: input-referred noise 1.305 mV rms is 0.56 LSB at `VREF = 1.2 V`, above the whole non-quantization budget of 0.42 LSB, and its worst PVT point is 1.773 mV, 3.5 × this block's 0.50 mV design target; a 20 µA static tail-bias branch (≈ 24 µW) is most of its power; and it is characterised at a 33.3 MHz strobe, not this block's 160 MHz. Its DR-0001 topology (single-tail StrongARM, no preamp) is the starting point. |
 | `2AMLogic/sky130-sar-adc` (as of `334e6cd3`) | The evidence-record discipline (append-only records, FFT metadata, Monte Carlo seed and negative control, `klt yield` grading), and the lesson that linearity targets set before mismatch evidence existed had to be revised once the Monte Carlo ran (its DR-007). | Its numbers: `VREF = 1.8 V`, `C_u = 8.66 fF` from a 2.8 %·µm constant, `ENOB` targets that were later revised. None carries to a 1.2 V rail with a 1.0 %·µm constant. |
 | `2AMLogic/gf180-sar-adc` (as of `de37b5b6`) | MCS switching (its DR-0011) with the closed-form energy comparison; bottom-plate sampling (its DR-0014, later DR-0045) and the measured reason for it; synchronous 16 × clocking with the 4 + 10 + 2 allocation (its DR-0008); the five evidence extension groups of its `sim/harness/evidence.py` (FFT metadata, linearity method, Monte Carlo scope and sigma, noise method, data provenance), which the harness bootstrap here copies; the reference, clock and input rows' habit of stating the external condition instead of assuming it. | Its numbers: a 3.3 V rail, `C_u = 35.65 fF` sized on a 2 %·µm placeholder on a PDK with no mismatch model, a 1 MS/s rate. |
+
+At 0.1 mV overdrive the comparator sibling at `0001cadf1` reports two
+45-point maxima for the baseline latch. The nominal common-mode sweep
+(`sim/comparator-decision-cm-band/campaigns/20261011-94b6bc5b4/comparison.md`,
+`vcm-nom`) reaches 1.662 ns. The size sweep
+(`sim/klt-corner-verification/campaigns/20261009-issue92/full_w8_l034/grading.md`,
+row 3c) reaches 1.705 ns at `ss` / −40 °C / 1.08 V. The latter exceeds the
+1.7 ns allocation by 5 ps. The controller budget uses the allocation and
+requires a fresh measurement of the integrated comparator.
 
 The sibling's later noise study, its DR-0034 (`spec/decision-records/0034-row2-noise-design-direction.md`
 at `0001cadf1`, itself proposed and unratified), found that no measured
@@ -351,9 +369,10 @@ ratified`.
   goes to settling, leaving 1.25 ns for the comparator and logic together.
 - The `VCM`-based scheme makes three reference pins, each with its own
   source-impedance bound (proposed), an integration requirement of the block.
-- The bootstrapped input switch's device stress is unresolved and the PDK
-  publishes no limit; a later record must either accept it with evidence or
-  narrow the input range, which changes `LSB`.
+- At a boosted gate of 2.64 V and a grounded body, `VGB` exceeds the
+  1.6 V model limit by 1.04 V. The switch design must demonstrate compliance
+  with the terminal limits in §3 or revisit the input range in a later
+  record. Narrowing that range changes `LSB`.
 - The MIM-on-TopMetal1 stack constrains the floorplan: the digital PDN
   straps and the CDAC cannot share TopMetal1 without `MIM.e` clearance.
 
@@ -366,6 +385,10 @@ ratified`.
   gain error must already leave each rail transition inside `±VREF`; with no
   trim or calibration in this record, that is unproven and may prove the
   tighter constraint on the comparator.
+- Before the first `flow/request-par.json`, the digital flow owner must
+  update gate 1 in `flow/README.md` to cover the SG13G2 tapless case in §3.
+  Require `power.pdn: true`, `power.tapless: true` and a null tap master
+  together. Keep the named-master check for libraries that insert taps.
 - The bootstrap stress question, above.
 - The final comparator design against the 0.50 mV rms and 1.7 ns design
   targets. The noise target is 3.5 × below the sibling's worst measured point

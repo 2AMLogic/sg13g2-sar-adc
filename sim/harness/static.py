@@ -1,6 +1,7 @@
 """Static linearity graders: DNL / INL of an ADC from code transitions.
 
-BLOCK-SPECIFIC (sg13g2-sar-adc), following the endpoint-line INL of
+For DR-0001 use line="best_fit" and input_range=(-VREF, VREF) with analyze_ramp.
+The default endpoint reference follows
 ``2AMLogic/sky130-sar-adc``'s ``sim/cdac-array-transfer/run_mc.py`` and the
 ``gen_extracted_inl_dnl_tb.py`` bench of ``2AMLogic/gf180-sar-adc``. Standard
 library only.

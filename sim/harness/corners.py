@@ -138,6 +138,9 @@ _BASE_CORNERS: dict[str, Corner] = {
     # The spec sweeps only MOS process. Global ff/ss above also skew the passives.
     "ff_captyp": _skew("ff_captyp", {_MOS: "mos_ff"}, "fast MOS, passives typical"),
     "ss_captyp": _skew("ss_captyp", {_MOS: "mos_ss"}, "slow MOS, passives typical"),
+    # Acquisition checks hold MOS slow while sweeping the MIM process.
+    "ss_capbcs": _skew("ss_capbcs", {_MOS: "mos_ss", _CAP: "cap_bcs"}, "slow MOS, low C, typical R"),
+    "ss_capwcs": _skew("ss_capwcs", {_MOS: "mos_ss", _CAP: "cap_wcs"}, "slow MOS, high C, typical R"),
 }
 
 #: Every mismatch-off corner, plus its ``_mismatch`` twin (same process
@@ -165,6 +168,7 @@ CORNER_SETS: dict[str, tuple[str, ...]] = {
     "cap_mismatch": ("cap_ff_mismatch", "cap_ss_mismatch"),
     "res_mismatch": ("res_ff_mismatch", "res_ss_mismatch"),
     # spec/target-spec.md corner matrix: 45-point grid and statistical rows.
+    "spec_acquisition": ("ss_capbcs", "ss_capwcs"),
     "spec_pvt": _SPEC_MOS_CORNERS,
     "spec_mc": tuple(name + MISMATCH_SUFFIX for name in _SPEC_MOS_CORNERS),
 }

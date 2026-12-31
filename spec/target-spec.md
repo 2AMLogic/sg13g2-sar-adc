@@ -57,7 +57,7 @@ PDK's own models) and the reproducible arithmetic in
 | Walden FoM (`FoM_W`) | ≤ 250 fJ/conv-step across all PVT corners | — | design target |
 | Area | ≤ 0.08 mm² | ≤ 0.045 mm² | design target |
 | Area efficiency (`AREA-EFF`) | Block: `bbox_tightness` = 1.0, dead margin ≤ 5 µm on every edge, largest empty region ≤ 10% of the block, `utilization` ≥ 0.40; digital partition `utilization` ≥ 0.70; `economy-review` verdict `pass` | — | design target |
-| CDAC architecture & unit capacitor | MIM `cap_cmim`, 512 units per side, `C_u = 13.98 fF` nominal (3.0 µm square plate, 9.0 µm² floor), VCM-based merged-capacitor switching, bottom-plate sampling. A larger unit must settle a full-scale step to 0.5 LSB within the four acquisition clocks. | — | ratified |
+| CDAC architecture & unit capacitor | MIM `cap_cmim`, 512 units per side, `C_u = 13.98 fF` nominal (3.0 µm square plate, 9.0 µm² floor), VCM-based merged-capacitor switching, bottom-plate sampling. The selected unit and any resize must settle a full-scale step to 0.5 LSB within four acquisition clocks across PVT, including both capacitor extremes at slow MOS, 125 °C, 1.08 V. | — | ratified |
 | Comparator topology | Dynamic latched (StrongARM class) | — | ratified |
 | Comparator noise & decision time | Input-referred noise ≤ 0.50 mV rms and decision ≤ 1.7 ns at 0.1 mV overdrive, both at every PVT point | ≤ 0.30 mV rms | design target |
 | Digital controller & PDN | `sg13g2_stdcell` RTL flow (`klt synthesize`, `klt place-and-route`); every P&R request carries `power: {preset: sg13g2}` with the library declared tapless (`tapcell: null`) | — | ratified |
@@ -138,8 +138,9 @@ found by bisection on the differential input over `−VREF` to `+VREF` at each
 analog PVT point, without noise, trim or calibration, on the schematic netlist
 and again post-layout. A transition with no crossing strictly inside that range
 leaves at least one code unreachable. Record every code with no positive-width
-overlap with that range as missing (pass `input_range=(-VREF, VREF)` to
-`analyze_ramp` when transition levels are available). The
+overlap with that range as missing. Grade measured levels with
+`analyze_ramp(levels, 10, line="best_fit", input_range=(-VREF, VREF))`.
+Use the same least-squares fit for every mismatch draw. The
 deterministic sweep is repeated at the capacitor process corners `cap_bcs`
 and `cap_wcs` at each row's binding point.
 
@@ -197,7 +198,7 @@ published active-core areas.
 | Process (MOS) | `tt`, `ss`, `ff`, `sf`, `fs` | `cornerMOSlv.lib` sections `mos_*` |
 | Temperature | `-40`, `27`, `125 °C` (`27 °C` is the models' `TNOM`) | analog grid; the `sg13g2_stdcell` libraries are characterised at `-40`, `25`, `125 °C` |
 | Supply | `1.08`, `1.20`, `1.32 V` | ± 10 % of the 1.2 V `sg13_lv` core; matches the library corners `1p08V`, `1p20V`, `1p32V` |
-| Capacitor process | `cap_typ`, `cap_bcs` (0.9 ×), `cap_wcs` (1.1 ×) | `cornerCAP.lib`; the ± 10 % corners at each row's binding point |
+| Capacitor process | `cap_typ`, `cap_bcs` (0.9 ×), `cap_wcs` (1.1 ×) | `cornerCAP.lib`; ± 10 % on the area term at each row's binding point |
 | Resistor process | `res_typ` at every analog point | `cornerRES.lib` |
 | Mismatch | `mos_<corner>_mismatch`, `cap_typ_mismatch`, `res_typ_mismatch` | the statistical rows, at every analog point |
 | Harness selection | `spec_pvt` (45-point grid), `spec_mc` (statistical rows) | [`sim/harness/corners.py`](../sim/harness/corners.py); the generic `ff` / `ss` corners also skew the passives |
@@ -212,9 +213,8 @@ point for `DNL` / `INL`.
 
 - **CDAC.** Two 512-unit `cap_cmim` arrays (Metal5 bottom plate, TopMetal1
   top plate), `C_u = 13.98 fF` nominal from a 3.0 µm × 3.0 µm plate. The plate
-  area floor is `9.0 µm²`. Before adopting a larger unit, re-derive the
-  four-clock acquisition budget below using its corner capacitance, track
-  parasitics and worst-case switch resistance over the full input range.
+  area floor is `9.0 µm²`. Apply the acquisition check below to the selected
+  unit and repeat it before adopting any resize.
   A size that misses the window is ineligible under this schedule. Lowering
   the area floor requires a new decision record.
 - **Controller-to-CDAC decode.** Each side samples on the bottom plates. In
@@ -318,8 +318,8 @@ or 34 µW at 10 MS/s. Budget that load on the external drivers. The core's
 **Timing.** A bit trial is
 6.25 ns. Settling to 0.5 LSB in half of it needs `R_eff ≤ 115 Ω` for the
 3.58 pF MSB block; the comparator is allowed ≤ 1.7 ns at 0.1 mV overdrive (a
-design target; the comparator sibling measured 1.66 ns over 45 points on this
-PDK); the logic has the remaining ≥ 1.42 ns at 50 % duty. The 115 Ω
+design target, see DR-0001 §4 for the two sibling campaigns that bracket
+it); the logic has ≥ 1.42 ns at 50 % duty if that target is met. The 115 Ω
 figure budgets the MSB settling path for the nominal unit. Recalculate it
 for the selected 256-unit load when resizing the array. The three external
 reference pins each need their own drive and bypass analysis.
@@ -327,23 +327,38 @@ reference pins each need their own drive and bypass analysis.
 **Acquisition.** At 10 MS/s the four sample clocks give `t_track = 25 ns`.
 A full-scale step must settle to 0.5 differential LSB by the sampling edge.
 For a single-pole track path the residual fraction is `exp(−t_track / RC)`,
-so `(R_source + R_on) · C_in ≤ t_track / ln(2048)` (about 3.279 ns).
-At the maximum 100 Ω source resistance and an assumed 300 Ω switch,
-the total load ceiling is about 8.197 pF per side. With zero parasitics
-that allows `C_u ≈ 16.01 fF` at the ceiling. The nominal 13.98 fF unit takes
-21.8 ns under those assumptions. At a 12 × clock the ten trials and two
-handshake cycles use the entire schedule. Even one recovered cycle would
-provide only 8.33 ns of track time.
+so `(R_source + R_on + R_wire) · C_in ≤ t_track / ln(2048)` (about 3.279 ns).
+At the 100 Ω source limit, allocate at most 300 Ω per side to the switch
+and series wiring over input and PVT. Reserve 0.30 pF per side for switch
+and routing capacitance. These allocations await device sizing and extraction.
+The 400 Ω path permits 8.197 pF total per side.
 
-For a resize use `C_in = 512 · C_u(corner) + C_parasitic` per side. Include
-switch and routing load, the specified source impedance and the slowest
-track path. Verify full-scale steps in both directions at the sampling edge
-over the analog grid and at the capacitor extremes at the settling-limited
-point. The transient check uses the actual track window and switch model.
+At `mos_ss` / 125 °C / 1.08 V with `cap_wcs`, the 3.0 µm plate contributes
+`9 × 1.65 + 12 × 0.04 = 15.33 fF` at 27 °C. Only the area term scales.
+The `cmim_core` temperature factor is `1 + 3.6e-6 × 98 + 2e-9 × 98²`.
+The 512 units therefore load each side by 7.852 pF at 125 °C. Including
+0.30 pF gives 8.152 pF, 24.862 ns to settle and 0.479 LSB residual at 25 ns.
+At 300 Ω the parasitic ceiling is 0.345 pF, leaving 45 fF above the allocation.
+At 0.30 pF the switch and wiring resistance ceiling is 302.22 Ω. Spending
+both ceilings together exceeds the window.
 
-The 25 MS/s stretch does not close on this budget: at 400 MHz four clocks are
-10 ns against the 21.8 ns acquisition needs, and a 2.5 ns trial leaves
-−0.45 ns for logic after settling and a 1.7 ns decision. It is proposed only.
+For the selected unit and every resize, compute
+`C_in = 512 · C_u(corner, temperature) + C_parasitic` per side and check the
+joint RC limit with the maximum source resistance and worst on-path resistance
+over the input swing, including wiring. Verify full-scale steps in both
+directions at the sampling edge on the schematic and again with extracted
+parasitics. Run all 45
+`spec_pvt` points plus `spec_acquisition` (`cap_bcs` and `cap_wcs` at
+`mos_ss` / 125 °C / 1.08 V with `res_typ`). Use the actual switch model and
+available track time including clock and switch delays. Require ≤ 0.5 LSB
+differential error at every point. The single-pole estimate leaves only
+0.138 ns for lost track time at the allocated limits.
+
+At a 12 × clock the ten trials and two handshake cycles use the entire
+schedule. Even one recovered cycle would provide only 8.33 ns of track time.
+The 25 MS/s stretch gives 10 ns against 21.8 ns for the nominal array alone
+at 400 Ω. A 2.5 ns trial leaves −0.45 ns for logic after settling and a
+1.7 ns decision. The stretch remains proposed.
 
 ## Deferred rows — named, not specified
 
@@ -355,12 +370,13 @@ above. The no-missing-codes condition of the `DNL` row does constrain offset
 and gain error at the two ends of the range (each rail transition must stay
 inside `±VREF`), without specifying either as a row. The rail-to-rail input range and the bootstrapped switches are therefore a
 design target: ratifying them needs the terminal-pair voltage extrema against
-applicable limits and acquisition settling across input and PVT. The
-bootstrapped input switch puts `VIN + VDD` (up to `2.64 V` at
-`VDD = 1.32 V`) on its gate node, so some of its 1.2 V LV devices see
-terminal voltages beyond the LV model's documented 1.5 V maximum
-drain-source voltage, and the PDK publishes no reliability limit for that
-stress: it is recorded here as an open integration risk, not resolved.
+applicable limits and acquisition settling across input and PVT. At `VDD = 1.32 V`
+the boosted gate can reach `VIN + VDD = 2.64 V`. A grounded body would
+then see 2.64 V gate-to-body. Record signed terminal differences for every
+device through startup, tracking, turn-off and conversion. Check the LV
+model's documented 1.5 V drain-source maximum and the six 1.6 V safe
+operating area parameters in DR-0001 §3. The bootstrap still needs
+reliability evidence across input and PVT.
 
 ## Reproducing the numbers
 
