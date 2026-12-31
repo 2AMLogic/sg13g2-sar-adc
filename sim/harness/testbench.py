@@ -199,6 +199,10 @@ def directive_kind(word: str) -> str | None:
             return kind
     return None
 
+#: The per-axis spread limit keys, floor then ceiling. Each maps axis name to
+#: limit; shared by validation here and evaluation in ``report``.
+AXIS_LIMIT_KEYS = ("min_spread_pct_by_axis", "max_spread_pct_by_axis")
+
 #: Keys a ``checks`` entry may carry. Anything else is a typo that would
 #: otherwise be silently ignored.
 CHECK_KEYS = (
@@ -206,8 +210,7 @@ CHECK_KEYS = (
     "max",
     "max_spread_pct",
     "min_spread_pct",
-    "min_spread_pct_by_axis",
-    "max_spread_pct_by_axis",
+    *AXIS_LIMIT_KEYS,
     "description",
 )
 
@@ -625,7 +628,7 @@ def _validate_checks(checks: dict[str, dict], measure: dict[str, str], path: Pat
                 f"{path}: check {name!r} has unknown key(s) {', '.join(unknown)}; "
                 f"known: {', '.join(CHECK_KEYS)}"
             )
-        for axis_key in ("min_spread_pct_by_axis", "max_spread_pct_by_axis"):
+        for axis_key in AXIS_LIMIT_KEYS:
             axes = spec.get(axis_key)
             if axes is None:
                 continue
@@ -646,7 +649,7 @@ def _validate_checks(checks: dict[str, dict], measure: dict[str, str], path: Pat
                         f"{path}: check {name!r}: 'description' must be a string, "
                         f"got {type(limit).__name__}"
                     )
-            elif key not in ("min_spread_pct_by_axis", "max_spread_pct_by_axis"):
+            elif key not in AXIS_LIMIT_KEYS:
                 _finite_number(limit, f"check {name!r}: {key!r}", path)
 
 
@@ -659,8 +662,7 @@ def has_executable_limit(checks: dict) -> bool:
     ``*_by_axis`` objects do not count."""
     for spec in checks.values():
         for key in LIMIT_KEYS:
-            if key in spec and (spec[key] or key not in (
-                    "min_spread_pct_by_axis", "max_spread_pct_by_axis")):
+            if key in spec and (spec[key] or key not in AXIS_LIMIT_KEYS):
                 return True
     return False
 
