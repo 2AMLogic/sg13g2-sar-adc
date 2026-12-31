@@ -46,7 +46,7 @@ from .evidence import BaseExtensions
 from .numeric import finite_real
 from .pdk import Pdk
 from .runner import PointResult
-from .testbench import AXES, Testbench
+from .testbench import AXES, AXIS_LIMIT_KEYS, Testbench
 
 #: Subdirectories of ``sim/<experiment-slug>/`` this module writes into.
 SNAPSHOT_DIR = "netlist-snapshots"
@@ -348,11 +348,9 @@ def evaluate_checks(
                 failures.append(
                     {"measurement": name, "kind": kind, "limit": limit, "value": observed, "at": "grid"}
                 )
-        for kind, key, reduce_key in (
-            ("min_spread_pct_by_axis", "min_spread_pct_by_axis", "min_pct"),
-            ("max_spread_pct_by_axis", "max_spread_pct_by_axis", "max_pct"),
-        ):
-            for axis, limit in (spec.get(key) or {}).items():
+        floor_key, ceiling_key = AXIS_LIMIT_KEYS
+        for kind, reduce_key in ((floor_key, "min_pct"), (ceiling_key, "max_pct")):
+            for axis, limit in (spec.get(kind) or {}).items():
                 stats = (sensitivity.get(name) or {}).get(axis) or {}
                 if stats.get("levels", 0) < 2:
                     if allow_unswept_axes:
@@ -379,8 +377,8 @@ def evaluate_checks(
                     continue
                 violated = (
                     observed is None
-                    or (kind == "min_spread_pct_by_axis" and observed < limit)
-                    or (kind == "max_spread_pct_by_axis" and observed > limit)
+                    or (kind == floor_key and observed < limit)
+                    or (kind == ceiling_key and observed > limit)
                 )
                 if violated:
                     failures.append(
