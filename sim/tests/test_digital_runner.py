@@ -280,9 +280,15 @@ class TestRun(unittest.TestCase):
         self.assertEqual(fake.calls["test"]["plusargs"], ["+SAR_SAMPLE_CYCLES=4"])
 
     def test_a_netlist_run_rejects_rtl_only_settings(self):
-        for setting in ({"sample_cycles": 4}, {"rtl": self.tmp / "sar_ctrl.v"}):
+        get_runner = mock.Mock(side_effect=AssertionError("invalid settings reached the simulator"))
+        for setting in ({"sample_cycles": 4}, {"rtl": self.tmp / "sar_ctrl.v"}, {"rtl": run.RTL}):
             with self.subTest(setting=setting), self.assertRaises(ValueError):
-                run.run_results(self.tmp / "build", netlist=self.tmp / "netlist.v", **setting)
+                run.run_results(
+                    self.tmp / "build",
+                    netlist=self.tmp / "netlist.v",
+                    get_runner=get_runner,
+                    **setting,
+                )
 
     def test_a_substituted_controller_replaces_only_the_rtl(self):
         copy = self.tmp / "sar_ctrl.v"

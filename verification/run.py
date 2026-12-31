@@ -191,7 +191,7 @@ def run_results(
     verbose: bool = False,
     get_runner=None,
     sample_cycles: int | None = None,
-    rtl: Path = RTL,
+    rtl: Path | None = None,
     netlist: Path | None = None,
 ) -> tuple[int, Path | None]:
     """Build and run at one ``SAMPLE_CYCLES``; returns ``(exit status, results file)``.
@@ -217,12 +217,13 @@ def run_results(
     status is never turned into a pass by those results.
     """
     if netlist is None:
-        sources = [Path(rtl) if source == RTL else source for source in SOURCES]
+        controller = RTL if rtl is None else Path(rtl)
+        sources = [controller, *SOURCES[1:]]
         defines = []
         if sample_cycles is None:
             sample_cycles = SAMPLE_CYCLES_VALUES[0]
     else:
-        if sample_cycles is not None or rtl != RTL:
+        if sample_cycles is not None or rtl is not None:
             raise ValueError("a netlist run takes neither rtl nor sample_cycles")
         sources = netlist_sources(netlist)
         defines = [NETLIST_DEFINE]
