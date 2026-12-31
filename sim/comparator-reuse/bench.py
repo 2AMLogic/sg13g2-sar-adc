@@ -499,72 +499,64 @@ def analyze(out_dir: Path, prior: list[Path] = []) -> None:
                f"{got:.5f} ({rel * 100:+.3f} %, tolerance ±{CONTROL_TOLERANCE * 100:g} %): "
                f"**{'PASS' if results['control']['pass'] else 'MISS'}**", ""]
 
-    for dut in ("schematic", "extracted"):
-        rep = load(dirs, f"decision_{dut}")
+    def fmt(value: float | None, precision: str = ".3f") -> str:
+        return "non-resolving" if value is None else format(value, precision)
+
+    for name in ("decision_schematic", "decision_extracted", "ladder_extracted"):
+        rep = load(dirs, name)
         if not rep:
             continue
-        rows = decision_rows(values(rep))
-        unresolved = sorted(k for k, r in rows.items() if not r["resolved"])
-        over = sorted(k for k, r in rows.items()
-                      if r["resolved"] and r["td_worst_ns"] > TD_BOUND_NS)
-        fields = ["td_worst_ns", "td_pos_ns", "td_neg_ns", "td_big_ns"]
-        fields += [f"{n}_{w}_{c}_mv" for n in ("kd", "kc") for w in ("peak", "resid")
-                   for c in ("pos", "neg", "big")]
-        summary = {f: span(rows, f) for f in fields}
-        results[f"decision_{dut}"] = {"points": len(rows), "unresolved": unresolved,
-                                      "over_bound": over, "summary": summary,
-                                      "not_run": not_run(rep), "rows": rows}
-        md += [f"## Decision time and kickback, {dut} netlist", "",
-               f"{len(rows)} points run, {len(not_run(rep))} not run; {len(unresolved)} with a non-resolving ±0.1 mV "
-               f"decision; {len(over)} resolved points over {TD_BOUND_NS} ns.", "",
-               "| quantity | n | min | at | max | at |", "|---|---|---|---|---|---|"]
-        for f in fields:
-            s = summary[f]
-            md.append(f"| `{f}` | 0 | - | - | - | - |" if s is None else
-                      f"| `{f}` | {s['n']} | {s['min']:.4g} | {s['min_at']} | "
-                      f"{s['max']:.4g} | {s['max_at']} |")
-        md += ["", "| point | td +0.1 mV (ns) | td -0.1 mV (ns) | td +50 mV (ns) | "
-               "kickback diff peak, +0.1 / +50 mV (mV) | kickback CM peak (mV) | "
-               "diff residual at next strobe, +50 mV (mV) |",
-               "|---|---|---|---|---|---|---|"]
-        for k in sorted(rows):
-            r = rows[k]
-            f = lambda x, p=".3f": "non-resolving" if x is None else format(x, p)
-            md.append(f"| `{k}` | {f(r['td_pos_ns'])} | {f(r['td_neg_ns'])} | "
-                      f"{f(r['td_big_ns'])} | {f(r.get('kd_peak_pos_mv'))} / "
-                      f"{f(r.get('kd_peak_big_mv'))} | {f(r.get('kc_peak_pos_mv'))} | "
-                      f"{f(r.get('kd_resid_big_mv'), '.4f')} |")
-        md.append("")
+        vals = values(rep)
+        fields = ["td_worst_ns", "td_pos_ns", "td_neg_ns"]
+        report: dict = {}
+        if name == "ladder_extracted":
+            rows = {k: ladder_row(v, LADDER_MV) for k, v in vals.items()}
+            fields.append("trip_mv")
+            report["levels_mv"] = LADDER_MV
+            heading = "Decision time from each point's trip point, extracted netlist"
+            unresolved_text = "without a decision at both trip ±0.1 mV"
+            point_table = ["| point | trip (mV) | td trip+0.1 mV (ns) | td trip-0.1 mV (ns) |",
+                           "|---|---|---|---|"]
+            for k in sorted(rows):
+                r = rows[k]
+                point_table.append(f"| `{k}` | {fmt(r['trip_mv'])} | {fmt(r['td_pos_ns'])} | "
+                                   f"{fmt(r['td_neg_ns'])} |")
+        else:
+            rows = decision_rows(vals)
+            fields.append("td_big_ns")
+            fields += [f"{n}_{w}_{c}_mv" for n in ("kd", "kc") for w in ("peak", "resid")
+                       for c in ("pos", "neg", "big")]
+            dut = name.removeprefix("decision_")
+            heading = f"Decision time and kickback, {dut} netlist"
+            unresolved_text = "with a non-resolving ±0.1 mV decision"
+            point_table = ["| point | td +0.1 mV (ns) | td -0.1 mV (ns) | td +50 mV (ns) | "
+                           "kickback diff peak, +0.1 / +50 mV (mV) | kickback CM peak (mV) | "
+                           "diff residual at next strobe, +50 mV (mV) |",
+                           "|---|---|---|---|---|---|---|"]
+            for k in sorted(rows):
+                r = rows[k]
+                point_table.append(f"| `{k}` | {fmt(r['td_pos_ns'])} | {fmt(r['td_neg_ns'])} | "
+                                   f"{fmt(r['td_big_ns'])} | {fmt(r.get('kd_peak_pos_mv'))} / "
+                                   f"{fmt(r.get('kd_peak_big_mv'))} | {fmt(r.get('kc_peak_pos_mv'))} | "
+                                   f"{fmt(r.get('kd_resid_big_mv'), '.4f')} |")
 
-    rep = load(dirs, "ladder_extracted")
-    if rep:
-        rows = {k: ladder_row(v, LADDER_MV) for k, v in values(rep).items()}
         unresolved = sorted(k for k, r in rows.items() if not r["resolved"])
         over = sorted(k for k, r in rows.items()
                       if r["resolved"] and r["td_worst_ns"] > TD_BOUND_NS)
-        fields = ["td_worst_ns", "td_pos_ns", "td_neg_ns", "trip_mv"]
-        summary = {f: span(rows, f) for f in fields}
-        results["ladder_extracted"] = {
-            "levels_mv": LADDER_MV, "points": len(rows), "unresolved": unresolved,
-            "over_bound": over, "summary": summary, "not_run": not_run(rep),
-            "rows": rows}
-        md += ["## Decision time from each point's trip point, extracted netlist", "",
-               f"{len(rows)} points run, {len(not_run(rep))} not run; {len(unresolved)} without a decision at both "
-               f"trip ±0.1 mV; {len(over)} resolved points over {TD_BOUND_NS} ns.", "",
+        missing = not_run(rep)
+        summary = {field: span(rows, field) for field in fields}
+        report.update(points=len(rows), unresolved=unresolved, over_bound=over,
+                      summary=summary, not_run=missing, rows=rows)
+        results[name] = report
+        md += [f"## {heading}", "",
+               f"{len(rows)} points run, {len(missing)} not run; {len(unresolved)} {unresolved_text}; "
+               f"{len(over)} resolved points over {TD_BOUND_NS} ns.", "",
                "| quantity | n | min | at | max | at |", "|---|---|---|---|---|---|"]
-        for f in fields:
-            s = summary[f]
-            md.append(f"| `{f}` | 0 | - | - | - | - |" if s is None else
-                      f"| `{f}` | {s['n']} | {s['min']:.4g} | {s['min_at']} | "
+        for field, s in summary.items():
+            md.append(f"| `{field}` | 0 | - | - | - | - |" if s is None else
+                      f"| `{field}` | {s['n']} | {s['min']:.4g} | {s['min_at']} | "
                       f"{s['max']:.4g} | {s['max_at']} |")
-        md += ["", "| point | trip (mV) | td trip+0.1 mV (ns) | td trip-0.1 mV (ns) |",
-               "|---|---|---|---|"]
-        for k in sorted(rows):
-            r = rows[k]
-            f = lambda x: "non-resolving" if x is None else f"{x:.3f}"
-            md.append(f"| `{k}` | {f(r['trip_mv'])} | {f(r['td_pos_ns'])} | "
-                      f"{f(r['td_neg_ns'])} |")
-        md.append("")
+        md += ["", *point_table, ""]
 
     for tag in ("on", "off"):
         rep = load(dirs, f"noise_{tag}_schematic")
