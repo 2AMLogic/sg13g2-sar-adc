@@ -1,8 +1,9 @@
 """The harness selections for the populations ``spec/target-spec.md`` grades."""
 
+import types
 import unittest
 
-from harness import corners
+from harness import corners, report
 
 
 class SpecCornerSelections(unittest.TestCase):
@@ -31,6 +32,29 @@ class SpecCornerSelections(unittest.TestCase):
 
     def test_statistical_rows_use_typical_passive_mismatch(self):
         self.check("spec_mc", "_mismatch")
+
+    def conformance(self, declared, run):
+        bench = types.SimpleNamespace(corners=(declared,), nominal_supply_v=1.2)
+        grid = corners.build_grid(corners.resolve_corners(run), (-40, 27, 125), [1.08, 1.20, 1.32])
+        return report.matrix_conformance(bench, grid)
+
+    def test_one_mos_process_is_not_the_declared_matrix(self):
+        # Three corner names, 27 points, every one on mos_ss.
+        result = self.conformance("spec_pvt", ["ss_captyp", "ss_capbcs", "ss_capwcs"])
+        self.assertFalse(result["full"])
+        self.assertIn("mos_tt/cap_typ/res_typ", result["missing"][0])
+        self.assertEqual(result["coverage"]["expected"], 45)
+        self.assertEqual(result["coverage"]["observed"], 9)
+
+    def test_declared_matrix_is_full_when_run(self):
+        for declared in corners.SPEC_MATRIX_SETS:
+            with self.subTest(declared=declared):
+                result = self.conformance(declared, [declared])
+                self.assertTrue(result["full"], result["missing"])
+                self.assertEqual(result["coverage"]["observed"], 45)
+
+    def test_mismatch_off_run_does_not_cover_the_statistical_matrix(self):
+        self.assertFalse(self.conformance("spec_mc", ["spec_pvt"])["full"])
 
 
 if __name__ == "__main__":

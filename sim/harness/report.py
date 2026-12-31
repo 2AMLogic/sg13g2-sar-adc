@@ -41,7 +41,12 @@ from collections import defaultdict
 from pathlib import Path
 
 from . import HARNESS_VERSION, UPSTREAM_PATTERN
-from .corners import DEFAULT_SUPPLY_TOLERANCE, DEFAULT_TEMPERATURES_C
+from .corners import (
+    DEFAULT_SUPPLY_TOLERANCE,
+    DEFAULT_TEMPERATURES_C,
+    SPEC_MATRIX_SETS,
+    resolve_corners,
+)
 from .evidence import BaseExtensions
 from .numeric import finite_real
 from .pdk import Pdk
@@ -534,10 +539,17 @@ def matrix_conformance(tb: Testbench, points) -> dict:
     field to state the full matrix unless the record states why a subset was
     used; this returns what is missing so the caller can insist on a written
     justification instead of quietly recording a thinner run.
+
+    A testbench declaring a specification matrix (:data:`SPEC_MATRIX_SETS`) is
+    held to that declaration's model sections: corner names that differ only
+    in passives do not count as MOS processes. Other testbenches need
+    :data:`MIN_PROCESS_CORNERS` distinct corners.
     """
     temps = {round(p.temp_c, 6) for p in points}
     supplies = {round(p.vdd, 6) for p in points}
     process = {p.corner.name for p in points}
+    declared_sets = [name for name in tb.corners if name in SPEC_MATRIX_SETS]
+    declared = resolve_corners(declared_sets) if declared_sets else []
 
     required_temps = {round(t, 6) for t in DEFAULT_TEMPERATURES_C}
     nominal = tb.nominal_supply_v
@@ -556,7 +568,16 @@ def matrix_conformance(tb: Testbench, points) -> dict:
         missing.append(
             "supply: missing " + ", ".join(f"{v:.2f} V" for v in sorted(required_supplies - supplies))
         )
-    if len(process) < MIN_PROCESS_CORNERS:
+    if declared:
+        name_of = {c.sections: c.name for c in declared}
+        observed = {p.corner.sections for p in points}
+        absent = [c for c in declared if c.sections not in observed]
+        if absent:
+            missing.append(
+                "process: missing declared model sections "
+                + ", ".join("/".join(c.sections) for c in absent)
+            )
+    elif len(process) < MIN_PROCESS_CORNERS:
         missing.append(
             f"process: only {len(process)} corner(s) ({', '.join(sorted(process))}); "
             f"at least {MIN_PROCESS_CORNERS} expected"
@@ -565,7 +586,15 @@ def matrix_conformance(tb: Testbench, points) -> dict:
     # Tuple coverage: every observed process must appear at every required
     # temperature/supply, and the observed axes must form a full Cartesian
     # product (holes involving extra temperatures/supplies count too).
-    tuples = {(p.corner.name, round(p.temp_c, 6), round(p.vdd, 6)) for p in points}
+    if declared:
+        process = set(name_of.values())
+        tuples = {
+            (name_of[p.corner.sections], round(p.temp_c, 6), round(p.vdd, 6))
+            for p in points
+            if p.corner.sections in name_of
+        }
+    else:
+        tuples = {(p.corner.name, round(p.temp_c, 6), round(p.vdd, 6)) for p in points}
     expected = {
         (c, t, v)
         for c in process

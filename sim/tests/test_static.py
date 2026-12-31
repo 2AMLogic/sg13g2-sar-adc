@@ -113,8 +113,12 @@ class TestInputRange(unittest.TestCase):
         for line in st.LINES:
             with self.subTest(shift=shift, line=line):
                 result = st.analyze_ramp(levels, N_BITS, line, input_range=self.FULL)
-                self.assertAlmostEqual(result["dnl_abs_max"], 0.0, places=9)
-                self.assertAlmostEqual(result["inl_abs_max"], 0.0, places=9)
+                if result["unobserved_transitions"]:
+                    self.assertIsNone(result["dnl_abs_max"])
+                    self.assertIsNone(result["inl_abs_max"])
+                else:
+                    self.assertAlmostEqual(result["dnl_abs_max"], 0.0, places=9)
+                    self.assertAlmostEqual(result["inl_abs_max"], 0.0, places=9)
                 self.assertEqual(result["missing_codes"], expected)
                 self.assertEqual(result["missing_code_count"], len(expected))
                 self.assertFalse(result["non_monotonic"])
@@ -147,7 +151,27 @@ class TestInputRange(unittest.TestCase):
                 self.assertEqual(result["missing_codes"], [0, 1, 500])
                 self.assertEqual(result["missing_code_count"], 3)
                 self.assertEqual(result["non_monotonic"], width < 0)
-                self.assertEqual(result["dnl_lsb"][500], width - 1.0)
+                self.assertEqual(result["unobserved_transitions"], [1, 2])
+                self.assertIsNone(result["inl_abs_max"])
+
+    def test_unobservable_crossing_has_no_inl_wherever_it_lies(self):
+        # T[1] at or below the lower rail: every observable code is the same.
+        levels = [float(k - 1) for k in range(1, CODES)]
+        for first in (-0.25, -3.0, 0.0, float("-inf")):
+            levels[0] = first
+            with self.subTest(first=first):
+                result = st.analyze_ramp(levels, N_BITS, "best_fit", input_range=self.FULL)
+                self.assertEqual(result["unobserved_transitions"], [1])
+                self.assertEqual(result["missing_codes"], [0])
+                self.assertIsNone(result["inl_abs_max"])
+                failed = {f["metric"] for f in st.grade(result, IDEAL_LIMITS)}
+                self.assertEqual(failed, {"dnl_abs_max", "inl_abs_max", "missing_code_count"})
+
+    def test_infinite_level_needs_an_input_range(self):
+        levels = st.ideal_ramp(N_BITS)
+        levels[-1] = float("inf")
+        with self.assertRaises(ValueError):
+            st.analyze_ramp(levels, N_BITS)
 
     def test_bad_input_range_is_refused(self):
         with self.assertRaises(ValueError):

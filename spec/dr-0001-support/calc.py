@@ -246,16 +246,18 @@ def mc_linearity(
         sum_e = sum(e)
         mean_e = sum_e / len(e)
         slope = (sum(t * x for t, x in zip(IDEAL_T, e)) - mean_e * sum_e) / SS_T
+        # Actual LSB of the draw: slope of the fitted line, as analyze_ramp.
+        lsb = 1.0 + slope
         worst_inl = 0.0
         for k, x in enumerate(e):
-            v = x - mean_e - slope * (IDEAL_T[k] - MEAN_T)
+            v = (x - mean_e - slope * (IDEAL_T[k] - MEAN_T)) / lsb
             inl_s2[k] += v * v
             a = abs(v)
             worst_inl = max(worst_inl, a)
         worst_dnl = 0.0
         lo = 0.0
         for k in range(CODES - 2):
-            d = e[k + 1] - e[k]
+            d = (e[k + 1] - e[k] - slope) / lsb
             dnl_s2[k] += d * d
             a = abs(d)
             worst_dnl = max(worst_dnl, a)

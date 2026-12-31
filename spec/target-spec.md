@@ -102,9 +102,12 @@ accounts for the source's contribution to sampling error separately.
 outputs loaded with ≤ 20 fF per pin.
 
 **Dynamic rows (`ENOB`, `SFDR`, and with them the rate, power and `FoM_W`
-rows).** Post-layout: the netlist extracted from the committed layout
-(`klt pex`), including top-plate and routing parasitics, at every analog PVT
-point. Stimulus: a differential sine at `f_in = (2047/4096) · f_S` (bin 2047,
+rows).** Post-layout: the netlist extracted from the committed block layout
+(`klt pex`) with the routed controller placed, including top-plate, routing and
+digital-to-analog coupling parasitics, at every analog PVT point. The
+extracted controller drives the CDAC and switches throughout the record.
+A run of the extracted analog partition alone, or with behavioural SAR
+decisions, is partial coverage and not evidence for these rows. Stimulus: a differential sine at `f_in = (2047/4096) · f_S` (bin 2047,
 coprime with the record length) and −1 dBFS. Record: 4096 consecutive output
 codes after at least 512 discarded conversions, rectangular window (coherent
 sampling, window `none`). Noise: device thermal noise enabled through
@@ -137,9 +140,13 @@ points.
 found by bisection on the differential input over `−VREF` to `+VREF` at each
 analog PVT point, without noise, trim or calibration, on the schematic netlist
 and again post-layout. A transition with no crossing strictly inside that range
-leaves at least one code unreachable. Record every code with no positive-width
-overlap with that range as missing. Grade measured levels with
+is unobserved and leaves at least one code unreachable. Record its index and
+side, passing `-inf` (below) or `inf` (above) in its place, never a rail
+voltage. A model draw's level outside the range is unobserved too. Record every
+code with no positive-width overlap with that range as missing. Grade levels with
 `analyze_ramp(levels, 10, line="best_fit", input_range=(-VREF, VREF))`.
+A sweep or draw with any unobserved transition has no `max|DNL|` or `max|INL|`
+and fails both linearity rows.
 Use the same least-squares fit for every mismatch draw. The
 deterministic sweep is repeated at the capacitor process corners `cap_bcs`
 and `cap_wcs` at each row's binding point.
@@ -155,12 +162,16 @@ on a CDAC error model calibrated against the transistor-level netlist, and
 and gain error, which affect code reachability within the input range.
 Seeds are recorded. The negative control uses the same seeds with mismatch
 disabled (`mm_ok=0`, non-mismatch model sections), which must show zero spread.
-The `INL` row passes at a point when
-the 99.73rd percentile of the per-draw `max|INL|` is inside its bound. The
+Draws with an unobserved transition
+stay in the total draw count and rank above every finite maximum. The `INL`
+row passes at a point when the 99.73rd percentile of the per-draw `max|INL|`
+is inside its bound. The
 `DNL` row passes when at least 99.73 % of draws have both `max|DNL|` inside
 its bound and no missing code, rail codes included. Report the percentile of
 each all-code maximum, the number of draws passing each row (and, for `DNL`,
-the number with a missing code) and the total draw count at each point.
+the number with a missing code), the number with an unobserved transition and
+the total draw count at each point. A percentile that falls on an unobserved
+draw is reported as unobserved.
 
 **Schedule condition.** The controller is instantiated with
 `SAMPLE_CYCLES = 4`; with `start` and `ready` held high a conversion then takes

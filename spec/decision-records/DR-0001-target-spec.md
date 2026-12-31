@@ -130,7 +130,9 @@ What the comparison shows, row by row:
   temperature [3]. `|DNL| < 0.75 LSB` is inside every `DNL` limit listed;
   `|INL| < 1.0 LSB` trails the ADS7884's 0.8 LSB maximum. Ours are 99.73 %
   mismatch-yield bounds and theirs are datasheet limits. Both are the DRAFT
-  table's own values, kept.
+  table's own values, kept. A sweep or draw with a transition outside the input
+  range fails `INL` as well as `DNL`: no conversion can observe that level, so
+  it has no measured linearity, and dropping it would flatter the yield.
 - **Power and area.** Power is not a strength of the target. `≤ 1.2 mW` at
   10 MS/s is `FoM_W = 234 fJ` at `ENOB 9.0`, against 29 fJ [1] and about
   23 fJ [19] on the same node class; the stretch `≤ 0.6 mW` is 117 fJ, still

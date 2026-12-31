@@ -174,6 +174,10 @@ CORNER_SETS: dict[str, tuple[str, ...]] = {
 }
 DEFAULT_CORNER_SET = "mos"
 
+#: Sets that name a specification matrix. A testbench declaring one is complete
+#: only when every bundle of model sections in it ran at every PVT tuple.
+SPEC_MATRIX_SETS = ("spec_pvt", "spec_mc")
+
 
 def register_corner(
     name: str, sections: tuple[str, ...], description: str = "", *, sets: tuple[str, ...] = ()
