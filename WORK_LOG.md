@@ -11,6 +11,15 @@ _None yet._
 
 ## Entries
 
+### 2026-12-30
+
+- **PR #55**: Complete the sibling-comparator grids to 45 points (#43)
+- **PR #54**: Test the sibling comparator at ADC conditions and propose a new design (partial grids)
+- **PR #53**: Complete the 45-point bootstrapped-switch PVT grid (#47)
+- **Issue #43** (closed): Test the sibling comparator at the ADC's operating conditions and decide whether to reuse it
+- **Issue #42** (closed): Design the bootstrapped input switch and measure its distortion
+- **Issue #47** (closed): Run the remaining 7 PVT points of the bootstrapped-switch bench
+
 ### 2026-12-29
 
 - **PR #48**: Bootstrapped input switch and distortion bench (exploratory, 38/45 corners)
