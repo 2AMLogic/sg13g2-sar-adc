@@ -7,12 +7,12 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-31T01:35:38Z (snapshot; compare against live labels)_
+_Generated: 2027-01-01T04:20:34Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#5**: docs: add the target specification and its first decision record *(held: champion merge-risk hold)*
+_None._
 
 ## Very Important
 
@@ -54,7 +54,7 @@ _None._
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides), and PRs marked `*(draft: not queued)*` are drafts the Champion queue skips.
 
-- **#5**: docs: add the target specification and its first decision record — closes #1 *(held: champion merge-risk hold)*
+_None._
 
 ## Proposed
 
@@ -65,10 +65,9 @@ Issues carrying `loom:curated`.
 
 ## Proposed (Architect / Hermit)
 
-- **#38**: Share per-axis spread limit keys between manifest validation and reporting *(hermit)*
-- **#45**: Remove unused extension hooks from sim/harness *(hermit)*
-- **#49**: Use one gate simulation setup for regression and negative controls *(hermit)*
-- **#51**: Share the bootstrapped-switch terminal pair mapping *(hermit)*
+- **#45**: Remove unused extension hooks from sim/harness *(hermit)* *(held)*
+- **#64**: Drop redundant known=METRICS in static and dynamic grading wrappers *(hermit)*
+- **#65**: Remove unused imports and node_of parameter from the bootsw-distortion bench *(hermit)*
 
 ## Epics
 
@@ -78,15 +77,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 1 |
+| Operator merge-risk holds | 0 |
 | Very important | 0 |
 | Important | 0 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 1 |
-| Held, no other bucket | 3 |
+| Held, no other bucket | 4 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 1 |
+| Approved PRs awaiting merge | 0 |
 | Curated | 2 |
-| Architect / Hermit proposals | 4 |
+| Architect / Hermit proposals | 3 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->

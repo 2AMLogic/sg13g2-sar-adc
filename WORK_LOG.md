@@ -11,6 +11,19 @@ _None yet._
 
 ## Entries
 
+### 2026-12-31
+
+- **PR #63**: Share decision-time reporting across comparator reuse benches
+- **PR #62**: Share per-axis spread limit keys between manifest validation and reporting
+- **PR #61**: Use one gate simulation setup for regression and negative controls
+- **PR #60**: Compute CDAC voltage differences once per mismatch die
+- **PR #59**: Share the bootstrapped-switch terminal pair mapping
+- **Issue #57** (closed): Use one decision-time reporting loop for comparator reuse
+- **Issue #58** (closed): Compute each CDAC die’s voltage differences once
+- **Issue #49** (closed): Use one gate simulation setup for regression and negative controls
+- **Issue #51** (closed): Share the bootstrapped-switch terminal pair mapping
+- **Issue #38** (closed): Share per-axis spread limit keys between manifest validation and reporting
+
 ### 2026-12-30
 
 - **PR #55**: Complete the sibling-comparator grids to 45 points (#43)
