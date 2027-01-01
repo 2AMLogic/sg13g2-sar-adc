@@ -2,10 +2,12 @@
 
 - **Status**: RATIFIED in part — the rows marked `ratified` in the target
   table. Rows marked `design target` are proposed, not ratified.
-- **Date**: 2026-12-15, revised before merge on 2026-12-24, 2026-12-29 and 2026-12-31
+- **Date**: 2026-12-15, revised before merge on 2026-12-24, 2026-12-29, 2026-12-31 and 2027-01-01
   after EE and market review. The revisions distinguish design targets from
   architecture decisions, ground `VREFN`, define sampling-edge time error,
-  align the statistical decks, and bind CDAC sizing to the acquisition window.
+  align the statistical decks, and size the CDAC against the acquisition window.
+  The 2027-01-01 revision marks the settling bound a design target, unchanged
+  in value, and defines the sampling sequence and comparator polarity.
 - **Decided by**: Builder agent, issue #1; ratified through the route in
   `CLAUDE.md` — an EE review and a market review by two reviewers who are
   distinct from each other and from the author, recorded against this head,
@@ -74,7 +76,8 @@ part.** This record fixes the four choices that produced it.
 - **Design targets** (not ratified): sampling rate, `ENOB`, `SFDR`,
   `DNL`/`INL`, active power, `FoM_W`, area, `AREA-EFF`, comparator noise and
   decision time, external clock sampling-edge time error, reference drive,
-  input range and sampling switches, digital timing. No `sim/` record backs
+  input range and sampling switches, acquisition settling, digital timing.
+  No `sim/` record backs
   them: published parts show what others built, not what this design does,
   and `calc.py` covers capacitor mismatch only. Design works toward these
   values and may not loosen them; a later record ratifies each once a `sim/`
@@ -83,7 +86,9 @@ part.** This record fixes the four choices that produced it.
   same-PDK measurements do not show the pair is reachable (§4). The reference
   drive limits await a switched-charge and droop derivation for each rail (the
   gf180 sibling's DR-0002 method); the input range and bootstrapped switches
-  await device-stress and settling evidence; digital timing awaits
+  await device-stress and settling evidence; acquisition settling awaits
+  schematic and extracted full-scale step records in both directions (the
+  estimate in §2 leaves 0.138 ns and measures no switch); digital timing awaits
   three-corner STA.
 
 The digital schedule fixes the 16 × clock. The 20 ps rms sampling-edge
@@ -198,7 +203,15 @@ What the comparison shows, row by row:
   with the same choice). Bootstrapped because a CMOS transfer gate's
   on-resistance depends strongly on the voltage it passes [8]; the
   bootstrapped switch is the standard remedy, and its stress on 1.2 V
-  devices is recorded as an open risk in the spec.
+  devices is recorded as an open risk in the spec. The spec fixes the order:
+  the top-plate clamp opens first (the aperture), then the bottom plates leave
+  the input, then they go to `VCM`. Charge on each top node is then
+  `C (VCM − VIN) + C_p VCM`, so with `k = C / (C + C_p)`
+  `V_top = VCM − k (VIN − VCM)` on each side and
+  `V_top,p − V_top,n = −k (VINP − VINN)` (the charge derivation of the gf180
+  sibling's DR-0014). Hence `cmp = 1` must mean `V_top,n > V_top,p` for
+  [`rtl/sar_ctrl.v`](../../rtl/sar_ctrl.v), which keeps a bit on `cmp = 1`.
+  `sim/tests/test_spec_decode.py` checks this arithmetic, not a circuit.
 - **Controller: synchronous, external 16 × clock, 4 sample + 10 bit trial +
   2 output/reset clocks.** Asynchronous self-timing avoids a clock above
   the sample rate and gives each bit only the time its own decision needs
@@ -254,7 +267,9 @@ All facts in this section are read from the IHP-Open-PDK v0.3.0 install
   (`sg13g2_maximal.drc`): `MIM.a` minimum width 1.14 µm, `MIM.b` minimum
   space 0.60 µm, `MIM.e` TopMetal1-to-MIM space 0.60 µm, `MIM.f` minimum
   area 1.30 µm², `MIM.g` maximum area 5625 µm², `MIM.h` `TopVia1` over
-  MIM. The 3.0 µm plate clears every one of them.
+  MIM. A 3.0 µm square plate meets the width and area rules (`MIM.a`,
+  `MIM.f`, `MIM.g`). `MIM.b`, `MIM.e` and `MIM.h` depend on neighbouring
+  geometry and have to be verified on the drawn layout.
 - **Why not MOM.** The PDK ships no MOM device: no model, no mismatch data,
   no entry in the extraction decks, so a MOM's value and its matching would
   rest on parasitic extraction alone. A matching-limited array whose
@@ -288,7 +303,9 @@ All facts in this section are read from the IHP-Open-PDK v0.3.0 install
   from the CDAC and the
   digital partition's grid stays inside the digital region. Wells and
   substrate in the analog partition have no tap cell to lean on: their ties
-  are drawn geometry, declared in the ERC spec's `ties[]`.
+  are drawn geometry, declared in the ERC spec's `ties[]`. These are
+  acceptance criteria; item 11 closes only on the routed grid and its LVS
+  and ERC results.
 
 ### 4. Sibling adopt-or-keep
 

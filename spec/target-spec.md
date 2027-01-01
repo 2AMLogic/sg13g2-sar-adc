@@ -9,8 +9,8 @@ column of the target table says which rows are which.
   `Stretch` entry is ratified, and no feasible timing budget for the 25 MS/s
   stretch exists yet (see *Timing* below).
 - **`design target`** — rows whose bound has no evidence behind it yet
-  (performance, area, reference drive, input range and switches, external
-  clock time error, digital timing): proposed, not ratified. Design works
+  (performance, area, reference drive, input range and switches, acquisition
+  settling, external clock time error, digital timing): proposed, not ratified. Design works
   toward the stated value under the test conditions below and may not loosen
   it to make a result pass. A later decision record ratifies such a row once
   a `sim/` record backs it.
@@ -57,7 +57,8 @@ PDK's own models) and the reproducible arithmetic in
 | Walden FoM (`FoM_W`) | ≤ 250 fJ/conv-step across all PVT corners | — | design target |
 | Area | ≤ 0.08 mm² | ≤ 0.045 mm² | design target |
 | Area efficiency (`AREA-EFF`) | Block: `bbox_tightness` = 1.0, dead margin ≤ 5 µm on every edge, largest empty region ≤ 10% of the block, `utilization` ≥ 0.40; digital partition `utilization` ≥ 0.70; `economy-review` verdict `pass` | — | design target |
-| CDAC architecture & unit capacitor | MIM `cap_cmim`, 512 units per side, `C_u = 13.98 fF` nominal (3.0 µm square plate, 9.0 µm² floor), VCM-based merged-capacitor switching, bottom-plate sampling. The selected unit and any resize must settle a full-scale step to 0.5 LSB within four acquisition clocks across PVT, including both capacitor extremes at slow MOS, 125 °C, 1.08 V. | — | ratified |
+| CDAC architecture & unit capacitor | MIM `cap_cmim`, 512 units per side, `C_u = 13.98 fF` nominal (3.0 µm square plate, 9.0 µm² floor), VCM-based merged-capacitor switching, bottom-plate sampling | — | ratified |
+| Acquisition settling | The selected unit and any resize must settle a full-scale step to 0.5 LSB within four acquisition clocks across PVT, including both capacitor extremes at slow MOS, 125 °C, 1.08 V. | — | design target |
 | Comparator topology | Dynamic latched (StrongARM class) | — | ratified |
 | Comparator noise & decision time | Input-referred noise ≤ 0.50 mV rms and decision ≤ 1.7 ns at 0.1 mV overdrive, both at every PVT point | ≤ 0.30 mV rms | design target |
 | Digital controller & PDN | `sg13g2_stdcell` RTL flow (`klt synthesize`, `klt place-and-route`); every P&R request carries `power: {preset: sg13g2}` with the library declared tapless (`tapcell: null`) | — | ratified |
@@ -233,10 +234,32 @@ point for `DNL` / `INL`.
 - **CDAC.** Two 512-unit `cap_cmim` arrays (Metal5 bottom plate, TopMetal1
   top plate), `C_u = 13.98 fF` nominal from a 3.0 µm × 3.0 µm plate. The plate
   area floor is `9.0 µm²`. Apply the acquisition check below to the selected
-  unit and repeat it before adopting any resize.
+  unit and repeat it before adopting any resize (the bound is the
+  *Acquisition settling* design target: not yet ratified, not to be loosened).
   A size that misses the window is ineligible under this schedule. Lowering
   the area floor requires a new decision record.
-- **Controller-to-CDAC decode.** Each side samples on the bottom plates. In
+- **Sampling sequence and aperture.** Each side's 512 units, dummy included,
+  share one top-plate node, which is a comparator input. While `sample_en` is
+  high (track), a clamp switch holds both top-plate nodes at `VCM` and the
+  bottom plates of the `VINP` side and the `VINN` side connect to `VINP` and
+  `VINN`. The `CLK` edge that drops `sample_en` starts this order, each step
+  non-overlapping with the next:
+  1. Both top-plate clamps open together. This is the sampling instant (the
+     aperture): the top-plate charge is fixed here.
+  2. The bottom plates disconnect from `VINP` and `VINN`.
+  3. The bottom plates connect to `VCM`.
+  Steps 2 and 3 and the first trial's settling share the first trial clock.
+  The switch design has to demonstrate that they fit.
+- **Latch-output mapping.** With `C` the array capacitance per side, `C_p` the
+  top-node parasitic (taken equal on both sides) and `k = C / (C + C_p)`,
+  charge conservation after step 3 gives
+  `V_top,p − V_top,n = −k (VINP − VINN)`, where `V_top,p` is the top node of
+  the `VINP` side. The controller keeps a bit when `cmp = 1`, so the
+  comparator and its output logic give **`cmp = 1` when `V_top,n > V_top,p`**
+  (`V_top,p` on the latch's inverting sense). A positive differential input
+  therefore keeps the MSB and a negative one clears it. The circuit bench
+  checks both signs.
+- **Controller-to-CDAC decode.** In
   the first trial (`dac = 10'b1000000000`), all bottom plates are at `VCM`
   and the comparison is at midscale. The nine switchable groups on each side
   contain 256, 128, 64, 32, 16, 8, 4, 2 and 1 units. One dummy stays at
@@ -258,7 +281,7 @@ point for `DNL` / `INL`.
   ([`rtl/sar_ctrl.v`](../rtl/sar_ctrl.v) with `SAMPLE_CYCLES = 4`). RTL, synthesized with
   Yosys and placed and routed with OpenROAD through `klt`, in
   `sg13g2_stdcell`.
-- **Digital PDN plan (closes T1 item 11 for the digital partition).**
+- **Digital PDN plan (acceptance criteria for T1 item 11, digital partition).**
   `sg13g2_stdcell` ships no tap or endcap cells (IHP's own LibreLane
   configuration says so and sets `FP_TAPCELL_DIST 0`), so the plan is the
   library's own grid, not a tap insertion: Metal1 follow-pin rails 0.44 µm
@@ -282,6 +305,8 @@ point for `DNL` / `INL`.
   (`MIM.e`, 0.60 µm) from the CDAC: the digital partition's PDN stays inside
   the digital region. Wells and substrate in the analog partition are tied
   by drawn geometry declared in the same ERC spec's `ties[]`.
+  Item 11 closes only on the measured artifacts: the routed grid and its
+  supply-aware LVS and ERC results.
 
 ## Budgets behind the rows
 
@@ -343,12 +368,16 @@ figure budgets the MSB settling path for the nominal unit. Recalculate it
 for the selected 256-unit load when resizing the array. The three external
 reference pins each need their own drive and bypass analysis.
 
-**Acquisition.** At 10 MS/s the four sample clocks give `t_track = 25 ns`.
+**Acquisition (design target).** No switch or CDAC netlist exists, so the
+figures below are allocations and arithmetic, not a measurement of switch
+resistance, parasitic loading or available track time. At 10 MS/s the four sample clocks give `t_track = 25 ns`.
 A full-scale step must settle to 0.5 differential LSB by the sampling edge.
 For a single-pole track path the residual fraction is `exp(−t_track / RC)`,
 so `(R_source + R_on + R_wire) · C_in ≤ t_track / ln(2048)` (about 3.279 ns).
 At the 100 Ω source limit, allocate at most 300 Ω per side to the switch
-and series wiring over input and PVT. Reserve 0.30 pF per side for switch
+and series wiring over input and PVT. That
+allocation includes the top-plate clamp, which is in series with each side's
+track path. Reserve 0.30 pF per side for switch
 and routing capacitance. These allocations await device sizing and extraction.
 The 400 Ω path permits 8.197 pF total per side.
 

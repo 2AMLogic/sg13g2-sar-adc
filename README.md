@@ -33,8 +33,8 @@ Design stage: spec
 
 **Specification phase: the target specification is partially ratified.** Scope
 and derived rows are ratified; rows without evidence yet (performance, area,
-reference drive, input range, external clock time error, digital timing)
-are design targets.
+reference drive, input range, acquisition settling, external clock time
+error, digital timing) are design targets.
 Nothing is designed yet, nothing has been taped out, and nothing has been
 measured.
 
@@ -72,7 +72,8 @@ using IHP SG13G2, not just this repo.
 | Walden FoM (`FoM_W`) | ≤ 250 fJ/conv-step across all PVT corners | — | design target |
 | Area | ≤ 0.08 mm² | ≤ 0.045 mm² | design target |
 | Area efficiency (`AREA-EFF`) | Block: `bbox_tightness` = 1.0, dead margin ≤ 5 µm on every edge, largest empty region ≤ 10% of the block, `utilization` ≥ 0.40; digital partition `utilization` ≥ 0.70; `economy-review` verdict `pass` | — | design target |
-| CDAC architecture & unit capacitor | MIM `cap_cmim`, 512 units per side, `C_u = 13.98 fF` nominal (3.0 µm square plate, 9.0 µm² floor), VCM-based merged-capacitor switching, bottom-plate sampling. The selected unit and any resize must settle a full-scale step to 0.5 LSB within four acquisition clocks across PVT, including both capacitor extremes at slow MOS, 125 °C, 1.08 V. | — | ratified |
+| CDAC architecture & unit capacitor | MIM `cap_cmim`, 512 units per side, `C_u = 13.98 fF` nominal (3.0 µm square plate, 9.0 µm² floor), VCM-based merged-capacitor switching, bottom-plate sampling | — | ratified |
+| Acquisition settling | The selected unit and any resize must settle a full-scale step to 0.5 LSB within four acquisition clocks across PVT, including both capacitor extremes at slow MOS, 125 °C, 1.08 V. | — | design target |
 | Comparator topology | Dynamic latched (StrongARM class) | — | ratified |
 | Comparator noise & decision time | Input-referred noise ≤ 0.50 mV rms and decision ≤ 1.7 ns at 0.1 mV overdrive, both at every PVT point | ≤ 0.30 mV rms | design target |
 | Digital controller & PDN | `sg13g2_stdcell` RTL flow (`klt synthesize`, `klt place-and-route`); every P&R request carries `power: {preset: sg13g2}` with the library declared tapless (`tapcell: null`) | — | ratified |
