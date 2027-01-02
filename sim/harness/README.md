@@ -281,7 +281,12 @@ selection error) than it did before.
 
 The mandated matrix is at least three process corners at -40/27/125 C and
 nominal supply +/-10 %, with every process/temperature/supply tuple present
-(`report.matrix_conformance`). A **recorded** `run` whose selected points
+(`report.matrix_conformance`). A testbench whose manifest declares `spec_pvt`
+or `spec_mc` instead needs each of that set's model-section bundles at -40/27/125 C
+and 1.08/1.20/1.32 V, whatever its `nominal_supply_v`, so corners that differ
+only in passives do not count as MOS processes. Declaring `spec_acquisition`
+requires the `spec_pvt` grid plus both capacitor extremes at 125 C and 1.08 V.
+A **recorded** `run` whose selected points
 fall short of that is refused — one-line `error:` naming the gaps, exit 2 —
 unless it carries a nonblank justification:
 

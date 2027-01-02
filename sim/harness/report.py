@@ -41,7 +41,15 @@ from collections import defaultdict
 from pathlib import Path
 
 from . import HARNESS_VERSION, UPSTREAM_PATTERN
-from .corners import DEFAULT_SUPPLY_TOLERANCE, DEFAULT_TEMPERATURES_C
+from .corners import (
+    DEFAULT_SUPPLY_TOLERANCE,
+    DEFAULT_TEMPERATURES_C,
+    SPEC_ACQUISITION_POINT,
+    SPEC_MATRIX_SETS,
+    SPEC_SUPPLIES_V,
+    SPEC_TEMPERATURES_C,
+    resolve_corners,
+)
 from .evidence import BaseExtensions
 from .numeric import finite_real
 from .pdk import Pdk
@@ -525,6 +533,67 @@ def reconcile_results(points, results) -> dict:
     }
 
 
+def _spec_requirement(declared: list[str]) -> dict:
+    """The (model sections, temperature, supply) tuples the specification
+    requires of a bench declaring the sets ``declared``, mapped to the corner
+    name that supplies each. Nothing here depends on the run or on the
+    bench's own supply settings. ``spec_acquisition`` adds its two capacitor
+    extremes, at the binding point only, to the ``spec_pvt`` grid.
+    """
+    grid_sets = [name for name in declared if name in SPEC_MATRIX_SETS]
+    acquisition = "spec_acquisition" in declared
+    if acquisition and "spec_pvt" not in grid_sets:
+        grid_sets.append("spec_pvt")
+    required = {
+        (c.sections, t, v): c.name
+        for c in resolve_corners(grid_sets)
+        for t in SPEC_TEMPERATURES_C
+        for v in SPEC_SUPPLIES_V
+    }
+    if acquisition:
+        for c in resolve_corners(["spec_acquisition"]):
+            required[(c.sections, *SPEC_ACQUISITION_POINT)] = c.name
+    return required
+
+
+def _spec_conformance(required: dict, points) -> dict:
+    observed = {(p.corner.sections, round(p.temp_c, 6), round(p.vdd, 6)) for p in points}
+    missing: list[str] = []
+    absent_temps = {t for _, t, _ in required} - {t for _, t, _ in observed}
+    if absent_temps:
+        missing.append(
+            "temperature: missing " + ", ".join(f"{t:g} C" for t in sorted(absent_temps))
+        )
+    absent_supplies = {v for _, _, v in required} - {v for _, _, v in observed}
+    if absent_supplies:
+        missing.append(
+            "supply: missing " + ", ".join(f"{v:.2f} V" for v in sorted(absent_supplies))
+        )
+    absent_sections = {s for s, _, _ in required} - {s for s, _, _ in observed}
+    if absent_sections:
+        missing.append(
+            "process: missing declared model sections "
+            + ", ".join("/".join(s) for s in sorted(absent_sections))
+        )
+    coverage = _tuple_coverage(
+        {(name, t, v) for (s, t, v), name in required.items() if (s, t, v) in observed},
+        {(name, t, v) for (_, t, v), name in required.items()},
+    )
+    if coverage["absent"]:
+        missing.append(_absent_tuples(coverage))
+    return {"full": not missing, "missing": missing, "coverage": coverage}
+
+
+def _absent_tuples(coverage: dict) -> str:
+    shown = ", ".join(_fmt_tuple(x) for x in coverage["absent_samples"])
+    more = coverage["absent"] - len(coverage["absent_samples"])
+    return (
+        f"tuples: {coverage['absent']} of {coverage['expected']} "
+        f"process/temperature/supply combinations absent (e.g. {shown}"
+        + (f", and {more} more" if more > 0 else "") + ")"
+    )
+
+
 def matrix_conformance(tb: Testbench, points) -> dict:
     """Is this run the full PVT matrix, or a subset?
 
@@ -532,7 +601,19 @@ def matrix_conformance(tb: Testbench, points) -> dict:
     field to state the full matrix unless the record states why a subset was
     used; this returns what is missing so the caller can insist on a written
     justification instead of quietly recording a thinner run.
+
+    A testbench declaring a specification matrix (:data:`SPEC_MATRIX_SETS` or
+    ``spec_acquisition``) is held to the specification's own tuples
+    (:func:`_spec_requirement`). Other testbenches need
+    :data:`MIN_PROCESS_CORNERS` distinct corners at their own supply rails.
     """
+    declared = [
+        name for name in tb.corners
+        if name in SPEC_MATRIX_SETS or name == "spec_acquisition"
+    ]
+    if declared:
+        return _spec_conformance(_spec_requirement(declared), points)
+
     temps = {round(p.temp_c, 6) for p in points}
     supplies = {round(p.vdd, 6) for p in points}
     process = {p.corner.name for p in points}
@@ -572,13 +653,7 @@ def matrix_conformance(tb: Testbench, points) -> dict:
     }
     coverage = _tuple_coverage(tuples, expected)
     if coverage["absent"]:
-        shown = ", ".join(_fmt_tuple(x) for x in coverage["absent_samples"])
-        more = coverage["absent"] - len(coverage["absent_samples"])
-        missing.append(
-            f"tuples: {coverage['absent']} of {coverage['expected']} "
-            f"process/temperature/supply combinations absent (e.g. {shown}"
-            + (f", and {more} more" if more > 0 else "") + ")"
-        )
+        missing.append(_absent_tuples(coverage))
     return {"full": not missing, "missing": missing, "coverage": coverage}
 
 

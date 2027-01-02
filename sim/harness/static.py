@@ -1,6 +1,7 @@
 """Static linearity graders: DNL / INL of an ADC from code transitions.
 
-BLOCK-SPECIFIC (sg13g2-sar-adc), following the endpoint-line INL of
+For DR-0001 use line="best_fit" and input_range=(-VREF, VREF) with analyze_ramp.
+The default endpoint reference follows
 ``2AMLogic/sky130-sar-adc``'s ``sim/cdac-array-transfer/run_mc.py`` and the
 ``gen_extracted_inl_dnl_tb.py`` bench of ``2AMLogic/gf180-sar-adc``. Standard
 library only.
@@ -30,7 +31,8 @@ which the output code crosses from ``k-1`` to ``k``. An ideal ADC has
   for the endpoint line).
 
 INPUT FORMS. :func:`analyze_ramp` takes measured transition levels directly
-(a ramp or servo test); :func:`analyze_histogram` takes a code-density
+(a ramp or servo test; pass ``input_range`` to check reachability of every code);
+:func:`analyze_histogram` takes a code-density
 histogram (a linear ramp or servo sweep over the full scale, where
 ``T[k]`` is the cumulative count up to code ``k-1`` divided by the total,
 expressed as a fraction of full scale). Both share :func:`linearity`.
@@ -120,7 +122,7 @@ def histogram_from_codes(codes, n_bits: int) -> list[int]:
     return histogram
 
 
-def _check_transitions(transitions, n_bits: int) -> list[float]:
+def _check_transitions(transitions, n_bits: int, allow_infinite: bool = False) -> list[float]:
     _check_n_bits(n_bits)
     expected = 2**n_bits - 1
     if isinstance(transitions, (str, bytes)) or not hasattr(transitions, "__len__"):
@@ -131,7 +133,8 @@ def _check_transitions(transitions, n_bits: int) -> list[float]:
         )
     levels: list[float] = []
     for k, value in enumerate(transitions, start=1):
-        if not finite_real(value):
+        unbounded = allow_infinite and value in (float("-inf"), float("inf"))
+        if not (unbounded or finite_real(value)):
             raise ValueError(f"transition level T[{k}] is missing or non-finite ({value!r})")
         levels.append(float(value))
     return levels
@@ -176,7 +179,7 @@ def _fit_line(levels: list[float]) -> tuple[float, float]:
     return mean_t - slope * mean_k, slope
 
 
-def linearity(transitions, n_bits: int, line: str = "endpoint") -> dict:
+def linearity(transitions, n_bits: int, line: str = "endpoint", input_range=None) -> dict:
     """DNL and INL of a converter with the given transition levels.
 
     ``transitions`` holds ``T[1] .. T[M-1]`` in any consistent input unit
@@ -184,35 +187,66 @@ def linearity(transitions, n_bits: int, line: str = "endpoint") -> dict:
     ``line`` selects the INL reference line (:data:`LINES`). Raises
     ValueError for a malformed characteristic -- a non-positive actual LSB
     makes every LSB-referred figure meaningless -- rather than reporting one.
+
+    With ``input_range`` ``(low, high)``, in the unit of ``transitions``, a
+    code is missing if its interval has no positive-width overlap with that
+    range. This includes the two rail codes, whose intervals extend to
+    infinity. Without a range only non-positive interior widths are checked.
+
+    A transition not strictly inside ``input_range`` is unobservable. A bench
+    that found no crossing passes ``-inf`` (below the range) or ``inf``
+    (above), never a rail value. ``unobserved_transitions`` lists their ``k``.
+    If there is any, the reference line and so every DNL and INL figure is
+    ``None``, which :func:`grade` fails; missing codes are still reported.
     """
-    levels = _check_transitions(transitions, n_bits)
+    levels = _check_transitions(transitions, n_bits, allow_infinite=input_range is not None)
     _check_line(line)
-    if line == "endpoint":
-        lsb = (levels[-1] - levels[0]) / (len(levels) - 1)
-        base = levels[0] - lsb
-    else:
-        base, lsb = _fit_line(levels)
-    # ``base + lsb * k`` is the reference line's value at transition ``k``.
-    if not lsb > 0:
-        raise ValueError(
-            f"the {line} LSB is {lsb!r}: the transition levels do not increase across the "
-            "range, so no LSB-referred figure is meaningful"
-        )
+    low, high = float("-inf"), float("inf")
+    if input_range is not None:
+        low, high = input_range
+        if not (finite_real(low) and finite_real(high) and low < high):
+            raise ValueError(f"input_range {input_range!r} is not a finite (low, high) pair")
+    unobserved: list[int] = []
+    if input_range is not None:
+        unobserved = [k for k, t in enumerate(levels, start=1) if not low < t < high]
+
+    base = lsb = None
+    if not unobserved:
+        if line == "endpoint":
+            lsb = (levels[-1] - levels[0]) / (len(levels) - 1)
+            base = levels[0] - lsb
+        else:
+            base, lsb = _fit_line(levels)
+        # ``base + lsb * k`` is the reference line's value at transition ``k``.
+        if not lsb > 0:
+            raise ValueError(
+                f"the {line} LSB is {lsb!r}: the transition levels do not increase across the "
+                "range, so no LSB-referred figure is meaningful"
+            )
 
     count = 2**n_bits
     dnl: list[float | None] = [None] * count
     inl: list[float | None] = [None] * count
     missing: list[int] = []
     non_monotonic = False
+
+    if levels[0] <= low:
+        missing.append(0)
+
     # Code k spans transitions k and k+1: T[k-1] and T[k] in the 0-based list.
     for k in range(1, count - 1):
-        width = levels[k] - levels[k - 1]
-        dnl[k] = width / lsb - 1.0
-        if width <= 0:
+        lower, upper = levels[k - 1], levels[k]
+        width = upper - lower
+        if lsb is not None:
+            dnl[k] = width / lsb - 1.0
+        if min(upper, high) <= max(lower, low):
             missing.append(k)
-            non_monotonic = non_monotonic or width < 0
-    for k in range(1, count):
-        inl[k] = (levels[k - 1] - (base + lsb * k)) / lsb
+        non_monotonic = non_monotonic or width < 0
+    if levels[-1] >= high:
+        missing.append(count - 1)
+    if lsb is not None:
+        for k in range(1, count):
+            inl[k] = (levels[k - 1] - (base + lsb * k)) / lsb
     defined_dnl = [v for v in dnl if v is not None]
     defined_inl = [v for v in inl if v is not None]
     return {
@@ -221,21 +255,22 @@ def linearity(transitions, n_bits: int, line: str = "endpoint") -> dict:
         "lsb": lsb,
         "dnl_lsb": dnl,
         "inl_lsb": inl,
-        "dnl_max": max(defined_dnl),
-        "dnl_min": min(defined_dnl),
-        "inl_max": max(defined_inl),
-        "inl_min": min(defined_inl),
-        "dnl_abs_max": max(abs(v) for v in defined_dnl),
-        "inl_abs_max": max(abs(v) for v in defined_inl),
+        "dnl_max": max(defined_dnl, default=None),
+        "dnl_min": min(defined_dnl, default=None),
+        "inl_max": max(defined_inl, default=None),
+        "inl_min": min(defined_inl, default=None),
+        "dnl_abs_max": max((abs(v) for v in defined_dnl), default=None),
+        "inl_abs_max": max((abs(v) for v in defined_inl), default=None),
+        "unobserved_transitions": unobserved,
         "missing_codes": missing,
         "missing_code_count": len(missing),
         "non_monotonic": non_monotonic,
     }
 
 
-def analyze_ramp(transitions, n_bits: int, line: str = "endpoint") -> dict:
+def analyze_ramp(transitions, n_bits: int, line: str = "endpoint", input_range=None) -> dict:
     """:func:`linearity` on measured transition levels (a ramp / servo test)."""
-    return linearity(transitions, n_bits, line)
+    return linearity(transitions, n_bits, line, input_range)
 
 
 def analyze_histogram(counts, n_bits: int, line: str = "endpoint") -> dict:

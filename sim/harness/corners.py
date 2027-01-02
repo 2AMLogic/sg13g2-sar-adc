@@ -135,6 +135,12 @@ _BASE_CORNERS: dict[str, Corner] = {
     "cap_ss": _skew("cap_ss", {_CAP: "cap_wcs"}, "MIM caps high (worst case), rest typical"),
     "res_ff": _skew("res_ff", {_RES: "res_bcs"}, "resistors low (best case), rest typical"),
     "res_ss": _skew("res_ss", {_RES: "res_wcs"}, "resistors high (worst case), rest typical"),
+    # The spec sweeps only MOS process. Global ff/ss above also skew the passives.
+    "ff_captyp": _skew("ff_captyp", {_MOS: "mos_ff"}, "fast MOS, passives typical"),
+    "ss_captyp": _skew("ss_captyp", {_MOS: "mos_ss"}, "slow MOS, passives typical"),
+    # Acquisition checks hold MOS slow while sweeping the MIM process.
+    "ss_capbcs": _skew("ss_capbcs", {_MOS: "mos_ss", _CAP: "cap_bcs"}, "slow MOS, low C, typical R"),
+    "ss_capwcs": _skew("ss_capwcs", {_MOS: "mos_ss", _CAP: "cap_wcs"}, "slow MOS, high C, typical R"),
 }
 
 #: Every mismatch-off corner, plus its ``_mismatch`` twin (same process
@@ -146,6 +152,8 @@ for _name, _corner in _BASE_CORNERS.items():
         sections=tuple(section + MISMATCH_SUFFIX for section in _corner.sections),
         description=_corner.description + ", mismatch ON",
     )
+
+_SPEC_MOS_CORNERS = ("tt", "ff_captyp", "ss_captyp", "fs", "sf")
 
 CORNER_SETS: dict[str, tuple[str, ...]] = {
     # Minimum bar for a quick smoke run. Not a valid evidence matrix on its own.
@@ -159,8 +167,23 @@ CORNER_SETS: dict[str, tuple[str, ...]] = {
     "mos_mismatch": ("tt_mismatch", "ff_mismatch", "ss_mismatch", "fs_mismatch", "sf_mismatch"),
     "cap_mismatch": ("cap_ff_mismatch", "cap_ss_mismatch"),
     "res_mismatch": ("res_ff_mismatch", "res_ss_mismatch"),
+    # spec/target-spec.md corner matrix: 45-point grid and statistical rows.
+    "spec_acquisition": ("ss_capbcs", "ss_capwcs"),
+    "spec_pvt": _SPEC_MOS_CORNERS,
+    "spec_mc": tuple(name + MISMATCH_SUFFIX for name in _SPEC_MOS_CORNERS),
 }
 DEFAULT_CORNER_SET = "mos"
+
+#: Sets that name a specification matrix. A testbench declaring one is complete
+#: only when every bundle of model sections in it ran at every PVT tuple.
+SPEC_MATRIX_SETS = ("spec_pvt", "spec_mc")
+
+#: The specification's temperature and supply axes, and the binding point
+#: (temperature, supply) of the ``spec_acquisition`` capacitor extremes. These
+#: are fixed by ``spec/target-spec.md``, never derived from a testbench.
+SPEC_TEMPERATURES_C: tuple[float, ...] = (-40.0, 27.0, 125.0)
+SPEC_SUPPLIES_V: tuple[float, ...] = (1.08, 1.20, 1.32)
+SPEC_ACQUISITION_POINT: tuple[float, float] = (125.0, 1.08)
 
 
 def register_corner(
