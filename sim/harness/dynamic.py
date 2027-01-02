@@ -289,4 +289,4 @@ def analyze(codes, tone_bin: int, n_bits: int, n_harmonics: int = 9) -> dict:
 def grade(result: dict, limits: dict) -> list[dict]:
     """Check an :func:`analyze` result's :data:`METRICS` against ``limits``
     (``{"enob_bit": {"min": ..}, ...}``); returns the failures, empty == pass."""
-    return _grade({name: result[name] for name in METRICS}, limits, known=METRICS)
+    return _grade({name: result[name] for name in METRICS}, limits)
