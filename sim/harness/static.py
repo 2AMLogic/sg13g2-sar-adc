@@ -256,4 +256,4 @@ def grade(result: dict, limits: dict) -> list[dict]:
     """Check a :func:`linearity` result's :data:`METRICS` against ``limits``
     (``{"dnl_abs_max": {"exclusive_max": ..}, "dnl_max": {"max_abs": ..}, ...}``);
     returns the failures, empty == pass."""
-    return _grade({name: result[name] for name in METRICS}, limits, known=METRICS)
+    return _grade({name: result[name] for name in METRICS}, limits)
