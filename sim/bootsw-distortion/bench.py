@@ -15,8 +15,6 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
-import math
-import re
 import sys
 from collections.abc import Iterator
 from pathlib import Path
@@ -61,7 +59,7 @@ def devices() -> list[tuple[str, dict[str, str]]]:
     return out
 
 
-def node_of(node: str, inst: str, side: str) -> str:
+def node_of(node: str, inst: str) -> str:
     """Testbench node name of subcircuit node ``node`` in boot instance."""
     ports = {"in": f"in_{inst}", "out": f"out_{inst}", "clk": "clk",
              "clkb": "clkb", "vdd": "vdd", "0": "0"}
@@ -133,12 +131,12 @@ def boot_terminal_pairs() -> Iterator[tuple[str, str, tuple[str, str] | None]]:
     The two nodes are in probe order, ground last; None for tied terminals.
     """
     devs = devices()
-    for inst, sw, _fk, side in instances():
+    for inst, sw, _fk, _side in instances():
         if sw != "boot":
             continue
         for dev, t in devs:
             for pair in TERMINAL_PAIRS:
-                a, b = (node_of(t[x], inst, side) for x in pair[1:])
+                a, b = (node_of(t[x], inst) for x in pair[1:])
                 nodes = None if a == b else tuple(sorted((a, b), key=lambda n: (n == "0", n)))
                 yield dev, pair, nodes
 
